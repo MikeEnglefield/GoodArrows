@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Good Arrows</title>
-<meta name="claude:search" content="Darts practice app with three games: Lock On (consecutive hits on one number), Checkout (finish a random score with suggested darts) and Barney (1 to 20, three darts each). You tap a dartboard or big buttons to log darts, and it saves personal bests on the device. Bold red, green and orange screens around a large dartboard.">
+<meta name="claude:search" content="Darts practice app with a warm-up timer and three games: Lock On (consecutive hits on one number), Checkout (finish a random score with suggested darts) and Barney (1 to 20, three darts each). You tap a dartboard or big buttons to log darts, and it saves personal bests on the device. Bold yellow, red, green and orange screens around a large dartboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1822">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -51,9 +51,9 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hero .icon{background:var(--bone);color:var(--ink)}
 .band{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;width:100%;text-align:left;
-  padding:18px 20px;background:var(--c);color:var(--on)}
+  padding:14px 20px;background:var(--c);color:var(--on)}
 .band:last-child{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-.band h2{font-size:46px}
+.band h2{font-size:42px}
 .band .best{font-weight:800}
 .band svg{grid-column:2;grid-row:1/4;width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
 .band:hover svg{transform:translateX(6px)}
@@ -62,7 +62,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
   .home{grid-template:1fr/minmax(0,1.15fr) minmax(0,1fr)}
   .bands{display:grid;grid-auto-rows:1fr}
   .band{padding:24px 40px;align-content:center}
-  .band h2{font-size:clamp(60px,7.5vw,104px)}
+  .band h2{font-size:clamp(48px,min(7vw,11.5vh),100px)}
   .band svg{width:64px;height:64px}
   .hero{padding:36px 40px}
   .hero h1{font-size:clamp(110px,14vw,210px)}
@@ -94,6 +94,13 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .key.dark{background:var(--ink);color:#fff}
 .key.hot{background:var(--aim);color:var(--ink)}
 .key:active{transform:translateY(2px)}
+.num.clock{font-size:clamp(84px,25vw,190px)}
+.score h3{font:900 34px/1 var(--big);margin:12px 0 -4px}
+.steps{display:flex;gap:5px;margin-top:14px}
+.steps i{flex:1;height:9px;border-radius:9px;background:rgb(26 24 34/.2);overflow:hidden}
+.steps u{display:block;height:100%;background:var(--ink)}
+.key.go{background:var(--red);color:#fff}
+.ctl [aria-pressed=true]{background:var(--ink);color:#fff}
 .slots{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
 .slot{min-width:48px;height:34px;padding:0 6px;border-radius:8px;display:grid;place-items:center;font:900 23px/1 var(--big);border:2px dashed currentColor}
 .slot.f{background:var(--ink);color:#fff;border-color:var(--ink);border-style:solid}
@@ -113,6 +120,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 }
 @media(min-width:800px) and (min-height:561px) and (orientation:landscape){
   .num{font-size:clamp(170px,23vw,330px)}
+  .num.clock{font-size:clamp(130px,15vw,230px)}.score h3{font-size:56px}
   .side b{font-size:56px}.side{font-size:19px}.top h2{font-size:42px}
   .key{min-height:92px;font-size:42px}.key small{font-size:16px}
   .say{font-size:22px}.route span{font-size:38px}.slot{height:44px;min-width:60px;font-size:29px}
@@ -120,6 +128,8 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 @media(min-width:600px) and (min-height:800px) and (orientation:portrait){.num{font-size:200px}.key{min-height:88px;font-size:40px}.route span{font-size:36px}.say{font-size:20px}.side b{font-size:54px}}
 @media(max-height:560px) and (orientation:landscape){.hero h1{font-size:92px}.game{height:auto;min-height:100dvh}.brd{position:sticky;top:12px;height:calc(100dvh - 32px)}.num{font-size:92px}.key{min-height:52px;font-size:26px}}
 @media(max-width:799px) and (max-height:700px) and (orientation:portrait){.num{font-size:92px}.key{min-height:56px;font-size:28px}.say{margin-top:6px}}
+
+@media(max-height:700px){.num.clock{font-size:84px}.score h3{font-size:28px;margin-top:8px}.steps{margin-top:8px}}
 
 /* ---------- sheets and celebration ---------- */
 dialog{border:0;padding:0;color:var(--ink);background:var(--bone);width:min(520px,100%);max-width:none;max-height:92dvh;overflow:auto;
@@ -283,7 +293,67 @@ const numName = n => n === 25 ? 'the bull' : n;
 const PTS = ['Miss', 'Single', 'Double', 'Treble'];
 const key = (act, big, small, cls = '', k = '') => `<button class="key ${cls}" data-act="${act}"${k !== '' ? ` data-key="${k}"` : ''}>${big}${small ? `<small>${small}</small>` : ''}</button>`;
 
+/* Warm up: each block lasts five minutes and moves to a new target every minute. */
+const BLOCK = 5 * 60000;
+const DRILLS = {
+  loose: { name: 'Loosen up', tip: 'No scoring. Easy throws at the 20s and let your arm settle.', aim: ['20', '20', '20', '20', '20'] },
+  move: { name: 'Move around', tip: 'Three darts at the lit number, then again. It moves every minute.', aim: ['19', '18', '17', '16', '15'] },
+  corners: { name: 'Four corners', tip: 'Top, right, bottom, left. Reset your aim every time it moves.', aim: ['20', '6', '3', '11', '25'] },
+  group: { name: 'Tight groups', tip: 'Forget the score. Land your second and third darts next to the first.', aim: ['20', '19', '18', '19', '20'] },
+  trebles: { name: 'Trebles', tip: 'Go for the treble. Same throw, smaller target.', aim: ['T20', 'T19', 'T18', 'T17', 'T20'] },
+  bull: { name: 'Bull', tip: 'Three at the bull. Count any that land in the 25 as good ones.', aim: ['25', '25', 'D25', 'D25', 'D25'] },
+  doubles: { name: 'Doubles', tip: 'Finish on doubles, so you’re ready for the ones that count.', aim: ['D20', 'D16', 'D8', 'D10', 'D20'] }
+};
+const clock = ms => { const t = Math.ceil(Math.max(0, ms) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const aimName = a => a === '25' ? 'the 25' : a === 'D25' ? 'the bull' : a[0] === 'D' ? 'double ' + a.slice(1) : a[0] === 'T' ? 'treble ' + a.slice(1) : a + 's';
+function warmPlan(mins) {
+  const mid = ['move', 'corners', 'group', 'trebles', 'bull'];
+  const out = [];
+  while (out.length < mins / 5 - 2) out.push(mid.splice(Math.floor(Math.random() * mid.length), 1)[0]);
+  return ['loose', ...out, 'doubles'];
+}
+const warmAt = g => {
+  const el = Math.min(g.at + (g.t0 ? Date.now() - g.t0 : 0), g.plan.length * BLOCK);
+  const i = Math.min(Math.floor(el / BLOCK), g.plan.length - 1), m = Math.min(4, Math.floor((el - i * BLOCK) / 60000));
+  return { el, i, m, drill: DRILLS[g.plan[i]], left: (i + 1) * BLOCK - el, total: g.plan.length * BLOCK - el };
+};
+
 const MODES = [
+{
+  id: 'warm', name: 'Warm up', colour: 'var(--aim)', on: '#1a1822', timer: true,
+  blurb: 'A timer that keeps changing your target',
+  how: 'Pick 10, 20 or 30 minutes and press Start. Every five minutes you get something different to work on, and the lit target moves every minute. It starts gently and always ends on doubles, with a different mix in between each time. A bell tells you when to change, so leave the sound on. The timer pauses if you go back to the home screen.',
+  rec: () => ({ done: 0, mins: 0, log: [] }),
+  start: (r, p) => ({ mins: p ? p.mins : 20, plan: warmPlan(p ? p.mins : 20), at: 0, t0: 0, done: false, msg: '' }),
+  best: r => r.done ? `${plural(r.done, 'warm-up')} finished` : 'Start here before you play',
+  recent: () => ({ title: '', vals: [] }),
+  act(g, r, a, v) {
+    if (g.done) return;
+    if (a === 'mins') { g.mins = +v; g.plan = warmPlan(g.mins); }
+    if (a === 'toggle') { if (g.t0) this.pause(g); else { g.t0 = Date.now(); sound('hit'); } }
+    warmSpot = '';
+    if (a === 'skip') { g.at = (warmAt(g).i + 1) * BLOCK; if (g.t0) g.t0 = Date.now(); if (g.at >= g.plan.length * BLOCK) this.finish(g, r); else sound('bell'); }
+  },
+  pause(g) { if (g.t0) { g.at = warmAt(g).el; g.t0 = 0; } },
+  finish(g, r) { g.done = true; g.t0 = 0; g.at = g.plan.length * BLOCK; r.done++; r.mins += g.mins; countDarts(0); sound('win'); },
+  view(g) {
+    const w = warmAt(g), aim = w.drill.aim[w.m], n = +aim.replace(/\D/g, ''), k = aim[0], begun = g.at || g.t0;
+    const lit = (q, ring) => q === n && (k === 'D' ? ring === 'd' : k === 'T' ? ring === 't' : true);
+    g.msg = w.drill.tip;
+    const nxt = g.plan[w.i + 1];
+    return {
+      score: `<div class="line"><div class="num clock" id="clock" data-pop="${w.i}">${clock(w.left)}</div>
+        <div class="side">Aim for<b>${say(k === 'D' || k === 'T' ? aim : 'S' + n)}</b>${nxt ? `Next: ${DRILLS[nxt].name}` : 'Last one'}</div></div>
+        <div class="steps" aria-hidden="true">${g.plan.map((_, i) => `<i><u style="width:${i < w.i ? 100 : i > w.i ? 0 : (BLOCK - w.left) / BLOCK * 100}%"></u></i>`).join('')}</div>
+        <h3>${w.drill.name}</h3>`,
+      board: board({ seg: (q, ring) => ({ cls: lit(q, ring) ? 'aim' + (g.t0 ? ' pulse' : '') : k === 'D' || k === 'T' ? '' : 'dim' }), num: q => q === n ? 'aim' : '' }),
+      ctl: begun ? `<div class="row">${key('toggle', g.t0 ? 'Pause' : 'Carry on', `<span id="total">${clock(w.total)}</span> to go`, 'dark', 1)}${key('skip', nxt ? 'Skip' : 'Finish', nxt ? `to ${DRILLS[nxt].name.toLowerCase()}` : 'end warm-up', '', 2)}</div>`
+        : `<div class="row">${[10, 20, 30].map(x => `<button class="key" data-act="mins:${x}" aria-pressed="${g.mins === x}">${x}<small>minutes</small></button>`).join('')}</div>${key('toggle', 'Start', '', 'go', 1)}`
+    };
+  },
+  result: g => `<h2>You’re warmed up</h2><p>${g.mins} minutes done. Arm’s loose, eye’s in. What are you playing?</p>
+    ${MODES.filter(m => !m.timer).map(m => key('open:' + m.id, m.name)).join('')}${key('new', 'Warm up again', '', 'alt sm')}`
+},
 {
   id: 'lock', name: 'Lock On', colour: 'var(--red)', on: '#fff',
   blurb: 'Hit the same number again and again',
@@ -477,7 +547,7 @@ function render() {
   } else {
     const r = rec(m), g = db.play[m.id] ||= m.start(r), v = m.view(g, r);
     $('#app').innerHTML = `<div class="game" style="--c:${m.colour};--on:${m.on}">
-      <header class="top">${icon('home', 'Home', 'back')}<h2>${m.name}</h2>${icon('undo', 'Undo last tap', 'undo', !undoStack.length)}${icon('menu', 'Menu and how to play', 'more')}</header>
+      <header class="top">${icon('home', 'Home', 'back')}<h2>${m.name}</h2>${m.timer ? '' : icon('undo', 'Undo last tap', 'undo', !undoStack.length)}${icon('menu', 'Menu and how to play', 'more')}</header>
       <section class="score">${v.score}<p class="say" role="status">${g.msg}</p></section>
       <section class="brd">${v.board}</section><section class="ctl">${v.ctl}</section></div>`;
     const num = $('.num'), p = num.dataset.pop;
@@ -508,11 +578,11 @@ const settings = (note = '') => sheet(`<h2>Settings</h2>
    ===================================================================== */
 let ac;
 function sound(kind) {
-  if (navigator.vibrate) try { navigator.vibrate(kind === 'party' ? [60, 40, 60, 40, 160] : kind === 'miss' ? 40 : 12); } catch (e) {}
+  if (navigator.vibrate) try { navigator.vibrate(kind === 'party' ? [60, 40, 60, 40, 160] : kind === 'bell' ? [200, 100, 200] : kind === 'miss' ? 40 : 12); } catch (e) {}
   if (!db.sound) return;
   try {
     ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-    const notes = { hit: [[620, 0, .07]], miss: [[150, 0, .14]], win: [[523, 0, .12], [784, .11, .2]], party: [[523, 0, .13], [659, .11, .13], [784, .22, .13], [1047, .33, .5]] }[kind];
+    const notes = { hit: [[620, 0, .07]], miss: [[150, 0, .14]], win: [[523, 0, .12], [784, .11, .2]], bell: [[880, 0, .5], [1175, .18, .6], [880, .6, .5], [1175, .78, .9]], tick: [[880, 0, .18]], party: [[523, 0, .13], [659, .11, .13], [784, .22, .13], [1047, .33, .5]] }[kind];
     for (const [f, t, len] of notes) {
       const o = ac.createOscillator(), v = ac.createGain(), s = ac.currentTime + t;
       o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(.16, s); v.gain.exponentialRampToValueAtTime(.001, s + len);
@@ -562,8 +632,8 @@ document.addEventListener('visibilitychange', awake);
 let wipeArmed = false;
 function newGame(again) { const m = mode(); db.play[m.id] = m.start(rec(m), db.play[m.id], again); undoStack = []; popped = null; clearFx(); closeSheet(); }
 const SYSTEM = {
-  open(id) { db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0); showResult(); },
-  home() { const m = mode(); if (m && db.play[m.id]?.done) db.play[m.id] = m.start(rec(m), db.play[m.id]); db.view = 'home'; undoStack = []; closeSheet(); clearFx(); awake(); scrollTo(0, 0); },
+  open(id) { if (mode()) SYSTEM.home(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0); showResult(); },
+  home() { const m = mode(); if (m?.pause && db.play[m.id]) m.pause(db.play[m.id]); if (m && db.play[m.id]?.done) db.play[m.id] = m.start(rec(m), db.play[m.id]); db.view = 'home'; undoStack = []; closeSheet(); clearFx(); awake(); scrollTo(0, 0); },
   undo() { const s = undoStack.pop(); if (s) { const { sound: snd, keypad } = db; db = { ...JSON.parse(s), sound: snd, keypad }; } closeSheet(); clearFx(); },
   new() { newGame(false); }, again() { newGame(true); }, close() { closeSheet(); },
   keypad() { db.keypad = !db.keypad; }, mult(m) { db.mult = m; },
@@ -591,14 +661,14 @@ const SYSTEM = {
     wipeArmed = false; db = { ...fresh(), sound: db.sound }; undoStack = []; settings('All scores deleted.');
   }
 };
-function showResult() { const m = mode(), g = m && db.play[m.id]; if (g?.done && m.result) sheet(m.result(g) + '<button class="key alt sm" data-act="undo"' + (undoStack.length ? '' : ' hidden') + '>Undo last dart</button>'); }
+function showResult() { const m = mode(), g = m && db.play[m.id]; if (g?.done && m.result) sheet(m.result(g) + '<button class="key alt sm" data-act="undo"' + (undoStack.length && !m.timer ? '' : ' hidden') + '>Undo last dart</button>'); }
 
 function run(act) {
   const [a, ...args] = act.split(':');
   if (SYSTEM[a]) SYSTEM[a](...args);
   else {
     const m = mode(); if (!m) return;
-    undoStack.push(JSON.stringify(db)); if (undoStack.length > 80) undoStack.shift();
+    if (!m.timer) { undoStack.push(JSON.stringify(db)); if (undoStack.length > 80) undoStack.shift(); }
     m.act(db.play[m.id], rec(m), a, ...args);
     if (a === 'dart') db.mult = 'S';
     if (a === 'band') { undoStack = []; clearFx(); }
@@ -618,6 +688,25 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Backspace' || e.key.toLowerCase() === 'u') { if (undoStack.length) run('undo'); return; }
   const b = document.querySelector(`#app [data-key="${CSS.escape(e.key)}"]`); if (b) run(b.dataset.act);
 });
+/* Warm-up clock. It follows the real time, so it stays right if the screen sleeps. */
+let warmSpot = '';
+function tick() {
+  const m = mode(), g = m?.timer && db.play[m.id];
+  if (!g || !g.t0) { warmSpot = ''; return; }
+  const w = warmAt(g), spot = w.i + '.' + w.m;
+  if (w.total <= 0) { m.finish(g, rec(m)); closeSheet(); showResult(); save(); render(); return; }
+  if (warmSpot && spot !== warmSpot) {
+    const block = spot.split('.')[0] !== warmSpot.split('.')[0], a = w.drill.aim;
+    if (block) sound('bell'); else if (a[w.m] !== a[w.m - 1]) sound('tick');
+    save(); render();
+  }
+  warmSpot = spot;
+  $('#clock').textContent = clock(w.left); $('#total').textContent = clock(w.total);
+  $('.steps').children[w.i].firstChild.style.width = (BLOCK - w.left) / BLOCK * 100 + '%';
+}
+setInterval(tick, 250);
+// A warm-up left running after the app was closed starts afresh instead of counting as finished.
+{ const g = db.play.warm; if (g?.t0 && warmAt(g).total <= 0) delete db.play.warm; }
 if (!mode()) db.view = 'home';
 try { render(); } catch (e) { db.play = {}; db.view = 'home'; render(); }
 showResult(); awake();
