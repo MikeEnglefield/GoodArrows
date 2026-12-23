@@ -10,7 +10,7 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 ## The games
 
-**Lock On.** Pick a number and hit it as many times in a row as you can. Doubles and trebles count the same as singles. One miss and you're back to 0. The board shows your best run on every number.
+**Lock On.** Pick a number and hit it as many times in a row as you can. Doubles and trebles count the same as singles. Tap +1 for each hit, or +3 when all three darts land. One miss and you're back to 0. The board shows your best run on every number.
 
 **Checkout.** You get a random score of 170 or less and count how many darts it takes to finish on a double or the bull. The next dart to aim for lights up on the board, starting at T20, T20, Bull for 170, and changes with whatever you hit. One, two and three-dart finishes each keep their own best.
 
@@ -40,9 +40,9 @@ To move scores or keep them safe, open the menu on the home screen and use **Cop
 | Key | Lock On | Checkout | Barney |
 | --- | --- | --- | --- |
 | `0` | Missed | Miss | Miss |
-| `1` | 1 hit | Hit the suggested dart | Single |
-| `2` | 2 hits | | Double |
-| `3` | 3 hits | | Treble |
+| `1` | One dart hit | Hit the suggested dart | Single |
+| `2` | | | Double |
+| `3` | All three hit | | Treble |
 | `U` or `Backspace` | Undo | Undo | Undo |
 
 ## Hosting

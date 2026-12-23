@@ -287,7 +287,7 @@ const MODES = [
 {
   id: 'lock', name: 'Lock On', colour: 'var(--red)', on: '#fff',
   blurb: 'Hit the same number again and again',
-  how: 'Tap a number on the board to pick your target. Any part of it counts, doubles and trebles included. Tap how many you hit in a row, then Missed when one gets away. A miss takes you back to 0. The small figures on the board are your best run on each number.',
+  how: 'Tap a number on the board to pick your target. Any part of it counts, doubles and trebles included. Tap +1 for each dart that hits, or +3 when all three do. The moment a dart misses, tap Missed and you’re back to 0. The small figures on the board are your best run on each number.',
   rec: () => ({ best: {}, log: [] }),
   start: (r, p) => ({ n: p ? p.n : 20, run: 0, old: 0, msg: pick(CHEER.go) }),
   best: r => { const { n, b } = bestOn(r); return b ? `Best run ${b}, on ${numName(n)}` : 'No best yet. Set the first one.'; },
@@ -325,7 +325,7 @@ const MODES = [
         num: n => n === g.n ? 'aim' : '',
         inside: n => r.best[n] ? { text: r.best[n], fill: n === g.n ? '#1a1822' : '' } : null
       }),
-      ctl: `<div class="row">${key('hit:1', '+1', 'hit', '', 1)}${key('hit:2', '+2', 'hits', '', 2)}${key('hit:3', '+3', 'hits', '', 3)}</div>${key('miss', 'Missed', '', 'dark', 0)}`
+      ctl: `<div class="row">${key('hit:1', '+1', 'One dart hit', '', 1)}${key('hit:3', '+3', 'All three hit', '', 3)}</div>${key('miss', 'Missed', '', 'dark', 0)}`
     };
   }
 },
