@@ -4,7 +4,7 @@
 
 Darts practice games for your phone, tablet or computer. Pick a game, tap in your darts, and try to beat your best.
 
-**Play it: https://mikeenglefield.github.io/GoodArrows/** (once GitHub Pages is switched on, see [Hosting](#hosting))
+**Play it: https://mikeenglefield.github.io/GoodArrows/**
 
 ![The home screen, Lock On, Checkout and Barney on a phone](docs/screens.png)
 
@@ -47,7 +47,7 @@ To move scores or keep them safe, open the menu on the home screen and use **Cop
 
 ## Hosting
 
-It's a static site with no build step.
+It's a static site with no build step, served by GitHub Pages from the `main` branch. Push a change and the site updates itself. To host your own copy:
 
 1. In this repository, go to **Settings**, then **Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**.
