@@ -2,11 +2,21 @@
 
 # Good Arrows
 
-Darts practice games for your phone, tablet or computer. Pick a game, tap in your darts, and try to beat your best.
+Darts practice games for your phone, tablet or computer. Pick a game, tap in your darts, and try to beat your best. Created by Mike Englefield.
 
 **Play it: https://mikeenglefield.github.io/GoodArrows/**
 
-![The home screen, Lock On, Checkout and Barney on a phone](docs/screens.png)
+![The home screen, Checkout, Bob's 27 and Your board on a phone](docs/screens.png)
+
+## What's in it
+
+**Today's session.** One tap for a routine of about 15 minutes: five Lock On runs, five checkouts, then Barney or Bob's 27 on alternate days. Once it knows enough about your throwing, it starts you on your weakest number.
+
+**Your board.** Every dart you log builds a map of where you're strong and weak, for numbers and for doubles. Tap a number to see your hit rate and practise it.
+
+**Pass and play.** Two to four players take turns on one device, in any of the five games. You throw first, and your darts still count towards your own bests.
+
+**Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles.
 
 ## The games
 
@@ -15,6 +25,10 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 **Checkout.** You get a random score of 170 or less and count how many darts it takes to finish on a double or the bull. The next dart to aim for lights up on the board, starting at T20, T20, Bull for 170, and changes with whatever you hit. One, two and three-dart finishes each keep their own best.
 
 **Barney.** Inspired by Raymond van Barneveld's practice game. Go from 1 to 20 with three darts at each number. A single is 1 point, a double 2 and a treble 3, so a perfect round is 180. As you play, it shows whether you're ahead of your best round.
+
+**Ladder.** Start on 41 with nine darts to check out. Do it and the score goes up by one, miss out and it drops by one. How high can you climb?
+
+**Bob's 27.** The classic doubles game. Start with 27 points and throw three darts at every double from 1 to 20, then the bull. Hits add the double's value, and missing with all three takes it off. Drop below 1 and you're out.
 
 ## Put it on your home screen
 
@@ -33,17 +47,19 @@ Scores are saved in your browser, on your device. There's no account and nothing
 - Each device, and sometimes each browser or home screen app, keeps its own scores.
 - Safari can clear a website's data if you don't visit for a while. Adding the app to your home screen helps avoid that.
 
-To move scores or keep them safe, open the menu on the home screen and use **Copy backup** and **Restore**.
+To move scores or keep them safe, open Settings from the button on the home screen and use **Copy backup** and **Restore**. You can also add your name there, so the app knows who to cheer for.
+
+**Reload the app**, also in Settings, fetches the latest version without touching your scores.
 
 ## Keyboard shortcuts
 
-| Key | Lock On | Checkout | Barney |
-| --- | --- | --- | --- |
-| `0` | Missed | Miss | Miss |
-| `1` | One dart hit | Hit the suggested dart | Single |
-| `2` | | | Double |
-| `3` | All three hit | | Treble |
-| `U` or `Backspace` | Undo | Undo | Undo |
+| Key | Lock On | Checkout and Ladder | Barney | Bob's 27 | Warm up |
+| --- | --- | --- | --- | --- | --- |
+| `0` | Missed | Miss | Miss | None hit | |
+| `1` | One dart hit | Hit the suggested dart | Single | 1 hit | Start or pause |
+| `2` | | | Double | 2 hits | Skip |
+| `3` | All three hit | | Treble | 3 hits | |
+| `U` or `Backspace` | Undo | Undo | Undo | Undo | |
 
 ## Hosting
 
@@ -69,6 +85,10 @@ Every game is one object in the `MODES` list in `index.html`. Add another and th
 | `best(rec)` | The best score line on the home screen |
 | `recent(rec)` | Values for the recent results chart |
 | `result(game)`, `options(game)` | Optional: end of game panel, extra menu choices |
+| `match` | Optional: `turns`, `rule`, `score` and `show`, to allow pass and play. Add 1 to `game.tn` when a turn ends |
+
+Call `logDart(id, aim, got)` for each dart, and give the game a letter in `LETTER`, so it counts towards Your board.
+
 
 A button with `data-act="name:value"` calls `act` with that name and value. `board()` draws the dartboard and can light up, dim, label or make tappable any segment.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Good Arrows</title>
-<meta name="claude:search" content="Darts practice app with a warm-up timer and three games: Lock On (consecutive hits on one number), Checkout (finish a random score with suggested darts) and Barney (1 to 20, three darts each). You tap a dartboard or big buttons to log darts, and it saves personal bests on the device. Bold yellow, red, green and orange screens around a large dartboard.">
+<meta name="claude:search" content="Darts practice app with a warm-up timer, a daily session, pass and play, a map of your strong and weak numbers, and five games: Lock On (consecutive hits), Checkout, Ladder, Barney (1 to 20) and Bob's 27 (doubles). You tap a dartboard or big buttons to log darts, and it saves personal bests on the device. Bold colour screens around a large dartboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1822">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--ink:#1a1822;--bone:#f3ead7;--red:#d81f3e;--green:#00745a;--orange:#f7801e;--aim:#ffd21f;
+:root{--ink:#1a1822;--bone:#f3ead7;--red:#d81f3e;--green:#00745a;--orange:#f7801e;--plum:#80235f;--blue:#2348b8;--aim:#ffd21f;
   --big:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--ink);-webkit-text-size-adjust:100%}
@@ -41,34 +41,50 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 @keyframes pulse{50%{fill:#fff}}
 
 /* ---------- home ---------- */
-.home{min-height:100dvh;display:grid;grid-template-rows:minmax(250px,1fr) auto}
-.hero{position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 20px 18px}
-.hero .art{position:absolute;width:clamp(400px,112vw,960px);aspect-ratio:1;left:38%;top:9%}
+.home{min-height:100dvh;display:grid;grid-template-rows:minmax(330px,1fr) auto}
+.hero{position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 16px 14px;display:flex;flex-direction:column}
+.hero .art{position:absolute;width:clamp(400px,112vw,960px);aspect-ratio:1;left:43%;top:17%}
 .hero h1{position:relative;font-size:clamp(76px,23vw,150px);line-height:.78}
-.hero .foot{position:absolute;left:20px;right:20px;bottom:16px;display:flex;justify-content:space-between;align-items:end;gap:12px}
-.tally{font-weight:600;background:var(--ink);padding:4px 10px 4px 0}
+.hero .foot{position:relative;margin-top:auto;display:grid;gap:8px}
+.tally{font-weight:600;background:var(--ink);padding:4px 10px 4px 0;justify-self:start}
 .icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
 .icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.hero .icon{background:var(--bone);color:var(--ink)}
-.band{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;width:100%;text-align:left;
-  padding:14px 20px;background:var(--c);color:var(--on)}
-.band:last-child{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-.band h2{font-size:42px}
-.band .best{font-weight:800}
-.band svg{grid-column:2;grid-row:1/4;width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
-.band:hover svg{transform:translateX(6px)}
+.hero>.icon{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));background:var(--bone);color:var(--ink)}
+.hero .key{min-height:58px;font-size:29px}
+.bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(104px,auto)}
+.band{display:grid;align-content:center;gap:3px;width:100%;text-align:left;padding:12px 16px;background:var(--c);color:var(--on);line-height:1.25}
+.band:nth-last-child(-n+2){padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.band h2{font-size:40px;transition:transform .18s}
+.band:hover h2{transform:translateX(5px)}
+.band .blurb{display:none}
+.band .best{font-weight:700;font-size:15px}
 .band:focus-visible{outline-offset:-5px}
+@media(min-width:600px) and (orientation:portrait){.band{padding:22px 26px}.band h2{font-size:64px}.band .blurb{display:block}.band .best{font-size:17px}.hero .key{min-height:76px;font-size:38px}}
 @media(min-width:800px) and (orientation:landscape){
-  .home{grid-template:1fr/minmax(0,1.15fr) minmax(0,1fr)}
-  .bands{display:grid;grid-auto-rows:1fr}
-  .band{padding:24px 40px;align-content:center}
-  .band h2{font-size:clamp(48px,min(7vw,11.5vh),100px)}
-  .band svg{width:64px;height:64px}
-  .hero{padding:36px 40px}
-  .hero h1{font-size:clamp(110px,14vw,210px)}
-  .hero .art{width:min(76vw,125vh);left:30%;top:20%}
-  .hero .foot{left:40px;right:40px;bottom:32px}
+  .home{grid-template:1fr/minmax(0,1fr) minmax(0,1.1fr)}
+  .bands{grid-auto-rows:1fr}
+  .band{padding:20px clamp(18px,2.4vw,40px)}
+  .band .blurb{display:block}
+  .band h2{font-size:clamp(44px,min(5vw,12vh),92px)}
+  .hero{padding:32px 36px;min-height:min(100dvh,560px)}
+  .hero h1{font-size:clamp(90px,min(14vw,25vh),210px)}
+  .hero .art{width:min(76vw,125vh);left:33%;top:25%}
 }
+
+/* ---------- your board ---------- */
+.map{--c:var(--ink);--on:#fff}
+.map .pill{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:4px}
+.map .pill .key{min-height:46px;font:800 16px/1 "Sofia Sans",sans-serif;background:#2c2936;color:#fff}
+.map .pill .key[aria-pressed=true]{background:var(--bone);color:var(--ink)}
+.map h3{font-size:44px!important}
+
+/* ---------- match and session strips ---------- */
+.mates{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:10px}
+.mates div{border-radius:9px;padding:5px 10px;box-shadow:inset 0 0 0 2px currentColor;display:flex;justify-content:space-between;gap:6px;font-weight:700;align-items:center}
+.mates div.on{background:var(--ink);color:#fff;box-shadow:none}
+.mates span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mates b{font:900 24px/1 var(--big)}
+.strip{font-weight:700;background:var(--ink);color:#fff;border-radius:9px;padding:6px 12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
 
 /* ---------- game ---------- */
 .game{height:100dvh;background:var(--c);color:var(--on);display:grid;gap:8px;
@@ -126,7 +142,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
   .say{font-size:22px}.route span{font-size:38px}.slot{height:44px;min-width:60px;font-size:29px}
 }
 @media(min-width:600px) and (min-height:800px) and (orientation:portrait){.num{font-size:200px}.key{min-height:88px;font-size:40px}.route span{font-size:36px}.say{font-size:20px}.side b{font-size:54px}}
-@media(max-height:560px) and (orientation:landscape){.hero h1{font-size:92px}.game{height:auto;min-height:100dvh}.brd{position:sticky;top:12px;height:calc(100dvh - 32px)}.num{font-size:92px}.key{min-height:52px;font-size:26px}}
+@media(max-height:560px) and (orientation:landscape){.hero h1{font-size:76px}.game{height:auto;min-height:100dvh}.brd{position:sticky;top:12px;height:calc(100dvh - 32px)}.num{font-size:92px}.key{min-height:52px;font-size:26px}}
 @media(max-width:799px) and (max-height:700px) and (orientation:portrait){.num{font-size:92px}.key{min-height:56px;font-size:28px}.say{margin-top:6px}}
 
 @media(max-height:700px){.num.clock{font-size:84px}.score h3{font-size:28px;margin-top:8px}.steps{margin-top:8px}}
@@ -144,6 +160,13 @@ dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(
 .sheet .key.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .sheet .key[aria-pressed=true]{background:var(--aim);color:var(--ink);box-shadow:none}
 .sheet .key.sm{font:800 16px/1.15 "Sofia Sans",sans-serif;min-height:52px}
+.sheet input{width:100%;font:600 17px/1 "Sofia Sans",sans-serif;height:48px;border:2px solid var(--ink);border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}
+.sheet label{font-weight:700;display:grid;gap:6px}
+.sheet .fine{font-size:15px}.sheet .credit{text-align:center;font-weight:700}
+.sheet .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sheet ol,.sheet ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.sheet li{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700;border-bottom:2px solid rgb(26 24 34/.15);padding-bottom:8px}
+.sheet li b{font:900 34px/1 var(--big);text-align:right}
 .sheet textarea{width:100%;height:84px;font:16px/1.3 "Sofia Sans",sans-serif;border:2px solid var(--ink);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
 .tag{justify-self:start;background:var(--red);color:#fff;font-weight:800;padding:5px 13px;border-radius:99px}
 .bars{display:flex;align-items:end;gap:5px;height:104px}
@@ -155,6 +178,7 @@ dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(
 .shout{position:absolute;inset:0;display:grid;place-content:center;text-align:center;animation:shout 2.1s both}
 .shout div{background:var(--aim);color:var(--ink);padding:26px 44px 22px;border-radius:20px;transform:rotate(-4deg)}
 .shout b{display:block;font:900 min(46vw,230px)/.76 var(--big);padding-top:10px}
+.shout.turn{animation-duration:1.3s}.shout.turn b{font-size:min(17vw,96px)}
 .shout span{font:900 40px/1 var(--big)}
 @keyframes shout{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.08)}16%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
 </style>
@@ -170,6 +194,7 @@ dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(
 const $ = s => document.querySelector(s);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const sum = a => a.reduce((x, y) => x + y, 0);
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 
@@ -177,27 +202,71 @@ const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth(
    SAVING: everything lives in this browser under one key.
    ===================================================================== */
 const KEY = 'good-arrows-v1';
-const fresh = () => ({ v: 1, sound: true, keypad: false, darts: 0, days: [], view: 'home', rec: {}, play: {} });
+const fresh = () => ({ v: 1, name: '', sound: true, keypad: false, darts: 0, days: [], view: 'home', rec: {}, play: {} });
 let db = fresh(), undoStack = [], saveFailed = false;
+
+/* Every dart you throw, kept apart from the scores: one text entry per month.
+   "#23" starts a day; "cT20>S5" means Checkout, aimed at T20, landed in S5.
+   After ">", H is a hit (exact bed not known) and M is a miss. */
+const DKEY = 'good-arrows-darts-';
+let log = {}, guest = false, dirty = false;
+const LETTER = { lock: 'l', check: 'c', ladder: 'a', barney: 'b', bob: 'o' };
+function logDart(game, aim, got) {
+  if (guest) return;
+  const t = today(), k = t.slice(0, 7), d = '#' + +t.slice(8);
+  const old = log[k] || '', at = old.lastIndexOf('#');
+  log[k] = (at < 0 || old.slice(at).split(' ')[0] !== d ? old + d + ' ' : old) + `${LETTER[game]}${aim}>${got} `;
+  dirty = k;
+}
+function setLog(x) { log = {}; for (const [k, v] of Object.entries(x || {})) if (/^\d{4}-\d\d$/.test(k) && typeof v === 'string' && /^[#\w> ]*$/.test(v)) log[k] = v; }
+function saveLog() { // rewrites every month, used after a restore or a wipe
+  try { Object.keys(localStorage).filter(k => k.startsWith(DKEY)).forEach(k => localStorage.removeItem(k)); for (const k in log) localStorage.setItem(DKEY + k, log[k]); } catch (e) { saveFailed = true; }
+}
+try { setLog(Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith(DKEY)).map(k => [k.slice(DKEY.length), localStorage.getItem(k)]))); } catch (e) {}
+
+/** Hit rates for each number. Numbers: did it land in that number? Doubles: did the double go in? */
+function strengths(days) {
+  const from = new Date(); from.setDate(from.getDate() - days + 1); from.setHours(0, 0, 0, 0);
+  const out = { num: {}, dbl: {}, total: 0 };
+  for (const k in log) {
+    let use = true;
+    for (const t of log[k].split(' ')) {
+      if (!t) continue;
+      if (t[0] === '#') { use = !days || new Date(+k.slice(0, 4), +k.slice(5) - 1, +t.slice(1)) >= from; continue; }
+      if (!use) continue;
+      const [aim, got] = t.slice(1).split('>'), n = +aim.slice(1), d = aim[0] === 'D';
+      if (!got || !(n >= 1 && n <= 25)) continue;
+      const box = d ? out.dbl : out.num, e = box[n] ||= { t: 0, h: 0 };
+      e.t++; out.total++;
+      if (got === 'H' || (got !== 'M' && (d ? got === aim : +got.slice(1) === n))) e.h++;
+    }
+  }
+  return out;
+}
+/** Praise by name: yours, or whoever is throwing in a match. */
+const wellDone = () => { const n = guest ? db.match.players[db.match.turn].name : db.name; return n ? `Well done ${esc(n.trim())}!` : 'Well done!'; };
+const ENOUGH = 9;
+const ranked = box => Object.entries(box).filter(([, e]) => e.t >= ENOUGH).map(([n, e]) => ({ n: +n, ...e, p: e.h / e.t })).sort((a, b) => a.p - b.p || b.t - a.t);
 
 // Only plain numbers, booleans and short simple strings survive loading, so a bad backup can't inject markup.
 function clean(x, depth = 0) {
   if (depth > 7) return null;
   if (typeof x === 'number') return Number.isFinite(x) ? x : 0;
   if (typeof x === 'boolean' || x === null) return x;
-  if (typeof x === 'string') return x.replace(/[^\w .,'’!-]/g, '').slice(0, 120);
+  if (typeof x === 'string') return x.replace(/[^\p{L}\p{N}_ .,'’!-]/gu, '').slice(0, 120);
   if (Array.isArray(x)) return x.slice(-400).map(y => clean(y, depth + 1));
   if (typeof x === 'object') return Object.fromEntries(Object.entries(x).filter(([k]) => /^\w{1,20}$/.test(k) && k !== '__proto__').map(([k, y]) => [k, clean(y, depth + 1)]));
   return null;
 }
 function load(text) {
   const d = clean(JSON.parse(text));
+  if (d) delete d.log;
   if (!d || d.v !== 1 || typeof d.rec !== 'object' || !d.rec || !Array.isArray(d.days)) throw new Error('not a backup');
   db = { ...fresh(), ...d, play: d.play && typeof d.play === 'object' ? d.play : {} };
 }
 try { const t = localStorage.getItem(KEY); if (t) load(t); } catch (e) { db = fresh(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); saveFailed = false; } catch (e) { saveFailed = true; } }
-function countDarts(n) { db.darts += n; const t = today(); if (db.days.at(-1) !== t) db.days.push(t); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); if (dirty) localStorage.setItem(DKEY + dirty, log[dirty]); dirty = false; saveFailed = false; } catch (e) { saveFailed = true; } }
+function countDarts(n) { if (guest) return; db.darts += n; const t = today(); if (db.days.at(-1) !== t) db.days.push(t); }
 function dayStreak() {
   const set = new Set(db.days), d = new Date(); let n = 0;
   const k = () => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
@@ -282,6 +351,8 @@ const FINISHES = Array.from({ length: 169 }, (_, i) => i + 2).filter(n => !BOGEY
      best(rec)  line for the home screen   act(g, rec, action, ...args)
      view(g, rec) -> {score, board, ctl}   recent(rec) -> {title, vals, low}
      options(g, rec)  optional extra menu content
+   For pass and play: add 1 to g.tn whenever a turn ends, and give the game
+     match: { turns, rule, score(g) higher wins, show(g) }
    ===================================================================== */
 const CHEER = {
   go: ['Steady rhythm. Same throw every time.', 'Pick your spot and trust your arm.', 'Nice and relaxed. Off you go.'],
@@ -318,6 +389,40 @@ const warmAt = g => {
   return { el, i, m, drill: DRILLS[g.plan[i]], left: (i + 1) * BLOCK - el, total: g.plan.length * BLOCK - el };
 };
 
+/** One dart at a checkout. Returns 'win', 'bust' or 'ok' and updates the score and message. */
+function throwDart(g, v, game) {
+  if (g.next) { g.visit = []; g.from = g.left; g.next = false; }
+  const wanted = route(g.left, 3 - g.visit.length)[0], left = g.left - (v === 'M' ? 0 : value(v));
+  g.visit.push(v); g.darts++; countDarts(1); logDart(game, wanted, v);
+  if (left === 0 && v[0] === 'D') { g.left = 0; g.tn = (g.tn || 0) + 1; return 'win'; }
+  if (left < 2 && v !== 'M') { sound('miss'); g.left = g.from; g.next = true; g.tn = (g.tn || 0) + 1; g.msg = `Bust. Back to ${g.from}, no harm done.`; return 'bust'; }
+  sound(v === 'M' ? 'miss' : 'hit');
+  g.left = left;
+  if (g.visit.length === 3) { g.next = true; g.tn = (g.tn || 0) + 1; }
+  const hand = g.next ? 3 : 3 - g.visit.length;
+  g.msg = v === 'M' ? pick(CHEER.miss) : g.next ? `${left} left. Fresh three darts.` : v === wanted ? (par(left) === 1 ? 'Perfect. Now the double.' : 'Just what you wanted.') :
+    par(left) <= hand && !BOGEY.includes(left) ? 'Still on for it this visit.' : `${left} left. Set yourself up.`;
+  return 'ok';
+}
+/** The parts of the screen that Checkout and the ladder share. */
+function dartScreen(g) {
+  const hand = g.next ? 3 : 3 - g.visit.length, rt = route(g.left, hand), aim = rt[0];
+  const ringOf = { S: ['s1', 's2'], D: ['d'], T: ['t'] };
+  const isAim = (n, ring) => +aim.slice(1) === n && ringOf[aim[0]].includes(ring), code = (n, ring) => ring[0].toUpperCase() + n;
+  const mult = db.mult || 'S';
+  const pad = `<div class="pad"><div class="row">${[['S', 'Single'], ['D', 'Double'], ['T', 'Treble']].map(([m, w]) => `<button class="key" data-act="mult:${m}" aria-pressed="${m === mult}">${w}</button>`).join('')}</div>
+    <div class="nums">${[...Array(20).keys()].map(i => `<button class="key" data-act="dart:${mult}${i + 1}">${i + 1}</button>`).join('')}<button class="key w" data-act="dart:S25">25</button><button class="key w" data-act="dart:D25">Bull</button></div></div>`;
+  return {
+    slots: `<div class="slots">${[0, 1, 2].map(i => `<span class="slot ${g.visit[i] ? 'f' : ''}">${g.visit[i] ? say(g.visit[i]) : ''}</span>`).join('')}</div>`,
+    route: `<div class="route">Go for ${rt.map((d, i) => `<span class="${i >= hand ? 'later' : ''}">${say(d)}</span>`).join('')}</div>`,
+    board: db.keypad ? pad : board({
+      seg: (n, ring) => ({ act: `dart:${code(n, ring)}`, cls: isAim(n, ring) ? 'aim pulse' : '', label: say(code(n, ring)) }),
+      num: n => +aim.slice(1) === n ? 'aim' : ''
+    }),
+    ctl: `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('dart:' + aim, 'Hit ' + say(aim), '', 'hot', 1)}${key('keypad', db.keypad ? 'Board' : 'Keypad', '', '')}</div>`
+  };
+}
+
 const MODES = [
 {
   id: 'warm', name: 'Warm up', colour: 'var(--aim)', on: '#1a1822', timer: true,
@@ -351,15 +456,16 @@ const MODES = [
         : `<div class="row">${[10, 20, 30].map(x => `<button class="key" data-act="mins:${x}" aria-pressed="${g.mins === x}">${x}<small>minutes</small></button>`).join('')}</div>${key('toggle', 'Start', '', 'go', 1)}`
     };
   },
-  result: g => `<h2>You’re warmed up</h2><p>${g.mins} minutes done. Arm’s loose, eye’s in. What are you playing?</p>
-    ${MODES.filter(m => !m.timer).map(m => key('open:' + m.id, m.name)).join('')}${key('new', 'Warm up again', '', 'alt sm')}`
+  result: g => `<h2>You’re warmed up</h2><p>Arm’s loose, eye’s in. What are you playing?</p>
+    ${`<div class="grid2">${MODES.filter(m => !m.timer).map(m => key('open:' + m.id, m.name)).join('')}</div>`}${key('new', 'Warm up again', '', 'alt sm')}`
 },
 {
   id: 'lock', name: 'Lock On', colour: 'var(--red)', on: '#fff',
   blurb: 'Hit the same number again and again',
   how: 'Tap a number on the board to pick your target. Any part of it counts, doubles and trebles included. Tap +1 for each dart that hits, or +3 when all three do. The moment a dart misses, tap Missed and you’re back to 0. The small figures on the board are your best run on each number.',
   rec: () => ({ best: {}, log: [] }),
-  start: (r, p) => ({ n: p ? p.n : 20, run: 0, old: 0, msg: pick(CHEER.go) }),
+  match: { turns: 5, rule: () => `Five turns each at ${numName(db.play.lock?.n || 20)}. A turn lasts until you miss. Longest run wins.`, score: g => g.top || 0, show: g => g.top || 0 },
+  start: (r, p) => ({ n: p ? p.n : 20, run: 0, old: 0, top: 0, tn: 0, msg: pick(CHEER.go) }),
   best: r => { const { n, b } = bestOn(r); return b ? `Best run ${b}, on ${numName(n)}` : 'No best yet. Set the first one.'; },
   recent: r => ({ title: 'Your last runs', vals: r.log.map(x => x[1]) }),
   act(g, r, a, v) {
@@ -370,7 +476,8 @@ const MODES = [
     }
     if (a === 'hit') {
       v = +v; if (!g.run) g.old = pb;
-      const was = g.run; g.run += v; countDarts(v); sound('hit');
+      const was = g.run; g.run += v; g.top = Math.max(g.top || 0, g.run); countDarts(v); sound('hit');
+      for (let i = 0; i < v; i++) logDart('lock', 'S' + g.n, 'H');
       if (g.run > pb) r.best[g.n] = g.run;
       if (g.old && was <= g.old && g.run > g.old) { shout(g.run, `New best on ${numName(g.n)}`); g.msg = 'New best! Every hit from here raises the bar.'; }
       else if (g.old && g.run > g.old) g.msg = 'Still climbing. This is all new ground.';
@@ -379,7 +486,7 @@ const MODES = [
       else g.msg = pick(CHEER.hit);
     }
     if (a === 'miss') {
-      countDarts(1); sound('miss');
+      countDarts(1); logDart('lock', 'S' + g.n, 'M'); sound('miss'); g.tn = (g.tn || 0) + 1;
       const run = g.run; g.run = 0; r.log.push([g.n, run]);
       g.msg = !run ? pick(CHEER.miss) : !g.old ? `${run} in a row. That’s your first mark on ${numName(g.n)}.` : run > g.old ? `${run} in a row, up from ${g.old}. Brilliant.` :
         run === g.old ? `${run} in a row, level with your best.` : `${run} in a row, ${g.old + 1 - run} short of a new best. Go again.`;
@@ -403,12 +510,13 @@ const MODES = [
   id: 'check', name: 'Checkout', colour: 'var(--green)', on: '#fff',
   blurb: 'Take out a random score, 170 or less',
   how: 'Get the score to exactly 0, finishing on a double or the bull. The yellow segment is your suggested next dart. Tap where each dart lands. If you bust, you go back to the score you had at the start of that visit, and the darts still count. Scores that can be done in one, two or three darts each keep their own best, so a 32 never competes with a 170.',
+  match: { race: true, rule: () => 'Everyone gets the same score and takes turns with three darts. When someone checks out, the others finish that round. Fewest darts wins.', score: g => g.done ? -g.darts : -9999, show: g => g.done ? plural(g.darts, 'dart') : g.left },
   rec: () => ({ best: {}, high: 0, log: [] }),
   start(r, p, again) {
     const band = p ? p.band : 0;
     const pool = FINISHES.filter(n => (!band || par(n) === band) && (!p || n !== p.start));
     const n = again && p ? p.start : pick(pool);
-    return { band, start: n, left: n, from: n, visit: [], next: false, darts: 0, done: false, msg: pick(CHEER.go) };
+    return { band, start: n, left: n, from: n, visit: [], next: false, darts: 0, tn: 0, done: false, msg: pick(CHEER.go) };
   },
   best(r) {
     const b = [1, 2, 3].filter(k => r.best[k]).map(k => `${r.best[k]} on a ${k}-dart finish`);
@@ -419,21 +527,7 @@ const MODES = [
   act(g, r, a, v) {
     if (a === 'band') { db.play.check = this.start(r, { band: +v }); closeSheet(); return; }
     if (a !== 'dart' || g.done) return;
-    if (g.next) { g.visit = []; g.from = g.left; g.next = false; }
-    g.visit.push(v); g.darts++; countDarts(1);
-    const left = g.left - (v === 'M' ? 0 : value(v));
-    if (left === 0 && v[0] === 'D') return this.finish(g, r);
-    if (left < 2 && v !== 'M') {
-      sound('miss'); g.left = g.from; g.next = true; g.msg = `Bust. Back to ${g.from}, no harm done.`; return;
-    }
-    sound(v === 'M' ? 'miss' : 'hit');
-    const wanted = route(g.left, 4 - g.visit.length)[0];
-    g.left = left;
-    if (g.visit.length === 3) g.next = true;
-    const hand = g.next ? 3 : 3 - g.visit.length;
-    g.msg = v === wanted ? (par(left) === 1 ? 'Perfect. Now the double.' : 'Just what you wanted.') :
-      v === 'M' ? pick(CHEER.miss) : par(left) <= hand && !BOGEY.includes(left) ? `Still on for it this visit.` : `${left} left. Set yourself up.`;
-    if (g.next && v !== 'M') g.msg = `${left} left. Fresh three darts.`;
+    if (throwDart(g, v, 'check') === 'win') this.finish(g, r);
   },
   finish(g, r) {
     const b = par(g.start), old = r.best[b], perfect = g.darts === b, oldHigh = r.high;
@@ -448,44 +542,73 @@ const MODES = [
   },
   view(g, r) {
     if (g.done) return { score: `<div class="line"><div class="num">0</div><div class="side">Checked out<b>${g.start}</b></div></div>`, board: board(), ctl: key('new', 'Next score', '', 'hot') };
-    const hand = g.next ? 3 : 3 - g.visit.length, rt = route(g.left, hand), b = par(g.start);
-    const aim = rt[0], ringOf = { S: ['s1', 's2'], D: ['d'], T: ['t'] };
-    const isAim = (n, ring) => +aim.slice(1) === n && ringOf[aim[0]].includes(ring);
-    const code = (n, ring) => ring[0].toUpperCase() + n;
-    const slots = [0, 1, 2].map(i => `<span class="slot ${g.visit[i] ? 'f' : ''}">${g.visit[i] ? say(g.visit[i]) : ''}</span>`).join('');
-    const cut = rt.map((d, i) => `<span class="${i >= hand ? 'later' : ''}">${say(d)}</span>`).join('');
-    const mult = db.mult || 'S';
-    const pad = `<div class="pad"><div class="row">${[['S', 'Single'], ['D', 'Double'], ['T', 'Treble']].map(([m, w]) => `<button class="key" data-act="mult:${m}" aria-pressed="${m === mult}">${w}</button>`).join('')}</div>
-      <div class="nums">${[...Array(20).keys()].map(i => `<button class="key" data-act="dart:${mult}${i + 1}">${i + 1}</button>`).join('')}<button class="key w" data-act="dart:S25">25</button><button class="key w" data-act="dart:D25">Bull</button></div></div>`;
+    const b = par(g.start), d = dartScreen(g);
     return {
       score: `<div class="line"><div class="num" data-pop="${g.left}">${g.left}</div>
-        <div class="side">Started on ${g.start}<b>${plural(g.darts, 'dart')}</b>${r.best[b] ? `Best ${b}-dart finish: ${r.best[b]}` : `${b}-dart finish`}<div class="slots">${slots}</div></div></div>
-        <div class="route">Go for ${cut}</div>`,
-      board: db.keypad ? pad : board({
-        seg: (n, ring) => ({ act: `dart:${code(n, ring)}`, cls: isAim(n, ring) ? 'aim pulse' : '', label: say(code(n, ring)) }),
-        num: n => +aim.slice(1) === n ? 'aim' : ''
-      }),
-      ctl: `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('dart:' + aim, 'Hit ' + say(aim), '', 'hot', 1)}${key('keypad', db.keypad ? 'Board' : 'Keypad', '', '')}</div>`
+        <div class="side">Started on ${g.start}<b>${plural(g.darts, 'dart')}</b>${r.best[b] ? `Best ${b}-dart finish: ${r.best[b]}` : `${b}-dart finish`}${d.slots}</div></div>${d.route}`,
+      board: d.board, ctl: d.ctl
     };
   },
   result(g) {
-    return `${g.beat ? '<div class="tag">New best</div>' : g.highBeat ? '<div class="tag">Highest 3-dart checkout</div>' : ''}
+    return `${g.beat ? `<div class="tag">New best. ${wellDone()}</div>` : g.highBeat ? `<div class="tag">Highest 3-dart checkout. ${wellDone()}</div>` : ''}
       <h2>${g.start} checked out</h2><div class="huge">${g.darts}</div><p><b>${g.darts === 1 ? 'dart' : 'darts'}.</b> ${g.msg}</p>
       <div class="row">${key('new', 'Next score')}${key('again', 'Same again', '', 'alt')}</div>${bandKeys(g)}`;
+  }
+},
+{
+  id: 'ladder', name: 'Ladder', colour: 'var(--plum)', on: '#fff',
+  blurb: 'Climb from 41, nine darts a rung',
+  how: 'Start on 41. You have three visits, so nine darts, to check out on a double or the bull. Do it and the score goes up by one. Run out of darts and it drops by one, but never below 41. A bust uses up the rest of that visit. Your place is kept between sessions, and your best is the highest score you’ve taken out.',
+  match: { turns: 5, rule: () => 'Five goes each, starting from 41. A go is one score, up to nine darts. Whoever climbs highest wins.', score: g => g.goal, show: g => g.goal },
+  rec: () => ({ best: 0, log: [] }),
+  start: () => ({ goal: 41, left: 41, from: 41, visit: [], next: false, darts: 0, tn: 0, hot: false, msg: 'First rung. 41 in nine darts.' }),
+  best: r => r.best ? `Highest rung ${r.best}` : 'No best yet',
+  recent: r => ({ title: 'Your last rungs', vals: r.log }),
+  act(g, r, a, v) {
+    if (a !== 'dart') return;
+    const turns = g.tn || 0, res = throwDart(g, v, 'ladder'), was = g.goal;
+    if (res === 'bust') g.darts = Math.ceil(g.darts / 3) * 3;
+    g.tn = turns;
+    if (res !== 'win' && g.darts < 9) {
+      const left = 3 - g.darts / 3;
+      if (g.next) g.msg = res === 'bust' ? `Bust. Back to ${g.left}, ${plural(left, 'visit')} left.` : `${g.left} left with ${plural(left, 'visit')} to go.`;
+      return;
+    }
+    g.tn = turns + 1;
+    if (res === 'win') {
+      const old = r.best; r.log.push(was); g.goal = Math.min(170, was + 1);
+      g.msg = was === 170 ? 'Top of the ladder. Unbelievable.' : `${was} done in ${g.darts}. Up to ${g.goal}.`;
+      if (was > old) {
+        r.best = was;
+        if (old && !g.hot) { g.hot = true; shout(was, 'Highest rung yet'); } else sound('win');
+        if (old) g.msg = `${was} is your highest yet. Up to ${g.goal}.`;
+      } else sound('win');
+    } else { g.goal = Math.max(41, was - 1); g.hot = false; g.msg = was === 41 ? '41 got away. Have another go.' : `${was} got away. Down to ${g.goal}, then back up.`; }
+    Object.assign(g, { left: g.goal, from: g.goal, visit: [], next: false, darts: 0 });
+  },
+  view(g, r) {
+    const d = dartScreen(g);
+    return {
+      score: `<div class="line"><div class="num" data-pop="${g.left}">${g.left}</div>
+        <div class="side">Rung ${g.goal}<b>${9 - g.darts} left</b>${r.best ? `Highest rung ${r.best}` : 'Nine darts to finish'}${d.slots}</div></div>${d.route}`,
+      board: d.board, ctl: d.ctl
+    };
   }
 },
 {
   id: 'barney', name: 'Barney', colour: 'var(--orange)', on: '#1a1822',
   blurb: '1 to 20, three darts at each',
   how: 'Work round the board from 1 to 20 with three darts at each number. A single scores 1, a double 2 and a treble 3. Only the number you’re on counts. The most you can score is 180. Tap the button for each dart, or tap the lit number on the board.',
+  match: { turns: 20, rule: () => 'Take turns with three darts at each number, 1 to 20. Highest score wins.', score: g => sum(g.hits.map(sum)), show: g => sum(g.hits.map(sum)) },
   rec: () => ({ best: 0, by: [], log: [] }),
-  start: () => ({ hits: [[]], done: false, msg: pick(CHEER.go) }),
+  start: () => ({ tn: 0, hits: [[]], done: false, msg: pick(CHEER.go) }),
   best: r => r.best ? `Best score ${r.best} out of 180` : 'No best yet. Set the first one.',
   recent: r => ({ title: 'Your last scores', vals: r.log }),
   act(g, r, a, v) {
     if (a !== 'pts' || g.done) return;
     v = +v; const cur = g.hits.at(-1), n = g.hits.length;
-    cur.push(v); countDarts(1); sound(v ? 'hit' : 'miss');
+    cur.push(v); countDarts(1); logDart('barney', 'S' + n, v ? 'SDT'[v - 1] + n : 'M'); sound(v ? 'hit' : 'miss');
+    if (cur.length === 3) g.tn = (g.tn || 0) + 1;
     if (cur.length < 3) { g.msg = v === 3 ? 'Treble! Lovely.' : v === 2 ? 'Double. Nice.' : v ? pick(CHEER.hit) : pick(CHEER.miss); return; }
     const by = g.hits.map(sum), tot = sum(by), here = by.at(-1);
     if (n < 20) {
@@ -517,8 +640,51 @@ const MODES = [
     };
   },
   result(g) {
-    return `${g.beat ? '<div class="tag">New best</div>' : ''}<h2>Round complete</h2><div class="huge">${g.total}</div><p><b>out of 180.</b> ${g.msg}</p>
+    return `${g.beat ? `<div class="tag">New best. ${wellDone()}</div>` : ''}<h2>Round complete</h2><div class="huge">${g.total}</div><p><b>out of 180.</b> ${g.msg}</p>
       <div class="row">${key('new', 'Play again')}${key('home', 'Home', '', 'alt')}</div>`;
+  }
+},
+{
+  id: 'bob', name: 'Bob’s 27', colour: 'var(--blue)', on: '#fff',
+  blurb: 'Doubles under pressure',
+  how: 'You start with 27 points. Throw three darts at double 1, then double 2, all the way to double 20 and the bull. Each hit adds what the double is worth, so double 5 is 10 points. If all three miss, you lose that amount once. Drop below 1 and you’re out. The most you can score is 1,437.',
+  match: { turns: 21, rule: () => 'Everyone starts on 27 and takes turns at each double. Drop below 1 and you’re out. Highest score wins.', score: g => g.score > 0 ? g.score : -100 + g.d, show: g => g.score > 0 ? g.score : 'Out' },
+  rec: () => ({ best: 0, far: 0, log: [] }),
+  start: () => ({ d: 1, score: 27, last: 0, tn: 0, done: false, msg: 'Three darts at double 1.' }),
+  best: r => r.best ? `Best score ${r.best}` : r.far ? `Furthest: ${r.far > 20 ? 'bull' : 'double ' + r.far}` : 'No best yet',
+  recent: r => ({ title: 'Your last scores (0 means out early)', vals: r.log }),
+  worth: d => d > 20 ? 50 : d * 2,
+  act(g, r, a, v) {
+    if (a !== 'bob' || g.done) return;
+    v = +v; const w = this.worth(g.d), seg = 'D' + (g.d > 20 ? 25 : g.d);
+    countDarts(3); for (let i = 0; i < 3; i++) logDart('bob', seg, i < v ? 'H' : 'M');
+    g.score += v ? v * w : -w; g.tn = (g.tn || 0) + 1;
+    const oldFar = r.far; r.far = Math.max(r.far, g.d);
+    const out = g.score < 1;
+    if (out || g.d === 21) {
+      g.done = true; g.out = out; g.total = out ? 0 : g.score; g.old = r.best;
+      g.beat = !out && r.best > 0 && g.total > r.best; g.further = out && !r.best && oldFar > 0 && g.d > oldFar;
+      r.best = Math.max(r.best, g.total); r.log.push(g.total);
+      g.msg = out ? (g.further ? 'That’s further than you’ve ever got. It’s coming.' : 'It gets everyone. Go again and get past it.') :
+        g.beat ? `Up from ${g.old}. Doubles are your friend.` : !g.old ? 'All the way through. That’s your first mark.' : g.total === g.old ? 'Level with your best.' : `${g.old + 1 - g.total} short of a new best. You saw it through though.`;
+      sound('win'); if (g.beat || g.further) party(); return;
+    }
+    g.d++; sound(v ? 'hit' : 'miss');
+    const nx = g.d > 20 ? 'the bull' : 'double ' + g.d, risk = this.worth(g.d) >= g.score;
+    g.msg = risk ? `Must hit ${nx}, or you’re out. Deep breath.` : v === 3 ? `All three! ${nx[0].toUpperCase() + nx.slice(1)} next.` : v ? `Plus ${v * w}. On to ${nx}.` : `Minus ${w}. Reset, then ${nx}.`;
+  },
+  view(g, r) {
+    const n = g.d > 20 ? 25 : g.d, w = this.worth(g.d);
+    return {
+      score: `<div class="line"><div class="num" data-pop="${g.score}">${Math.max(0, g.score)}</div>
+        <div class="side">Aim for<b>${n === 25 ? 'Bull' : 'D' + n}</b>${r.best ? `Best ${r.best}` : `${21 - g.d} to go after this`}</div></div>`,
+      board: board({ seg: (k, ring) => ({ cls: k === n && ring === 'd' && !g.done ? 'aim pulse' : k < g.d && ring === 'd' ? '' : k === n ? '' : 'dim' }), num: k => k === n ? 'aim' : k < g.d ? '' : 'dim' }),
+      ctl: g.done ? key('new', 'Play again', '', 'hot') : `<div class="row">${key('bob:0', 'None', `−${w}`, 'dark', 0)}${[1, 2, 3].map(i => key('bob:' + i, `${i} hit${i > 1 ? 's' : ''}`, `+${i * w}`, '', i)).join('')}</div>`
+    };
+  },
+  result(g) {
+    return `${g.beat ? `<div class="tag">New best. ${wellDone()}</div>` : g.further ? `<div class="tag">Furthest yet. ${wellDone()}</div>` : ''}<h2>${g.out ? `Out on ${g.d > 20 ? 'the bull' : 'double ' + g.d}` : 'All the way through'}</h2>
+      ${g.out ? '' : `<div class="huge">${g.total}</div>`}<p>${g.msg}</p><div class="row">${key('new', 'Play again')}${key('home', 'Home', '', 'alt')}</div>`;
   }
 }
 ];
@@ -536,20 +702,113 @@ const ICON = {
 const icon = (act, label, d, dis) => `<button class="icon" data-act="${act}" aria-label="${label}"${dis ? ' disabled' : ''}><svg viewBox="0 0 24 24">${ICON[d]}</svg></button>`;
 let popped = null;
 
+/* Whose game is on screen: yours, or a player's in a match. Player one is always you, so your darts and bests count. */
+function now() {
+  const m = mode(); if (!m) return null;
+  const mt = db.match && db.match.mode === m.id ? db.match : null, p = mt && mt.players[mt.turn];
+  return { m, mt, g: p ? p.g : db.play[m.id] ||= m.start(rec(m)), r: p && mt.turn ? p.rec : rec(m) };
+}
+
+/* ----- pass and play ----- */
+const playable = () => MODES.filter(m => m.match);
+const MATES = ['You', 'Player 2', 'Player 3', 'Player 4'];
+function matchSetup() {
+  const s = db.setup = { game: 'barney', n: 2, names: [], ...db.setup }, m = MODES.find(x => x.id === s.game);
+  sheet(`<h2>Pass and play</h2><div class="grid2">${playable().map(x => `<button class="key alt sm" data-act="mgame:${x.id}" aria-pressed="${x.id === s.game}">${x.name}</button>`).join('')}</div>
+    <p>${m.match.rule()}</p>
+    <div class="row">${[2, 3, 4].map(n => `<button class="key alt sm" data-act="mnum:${n}" aria-pressed="${n === s.n}">${n} players</button>`).join('')}</div>
+    ${Array.from({ length: s.n - 1 }, (_, i) => `<input id="mate${i + 1}" data-mate="${i + 1}" maxlength="12" autocomplete="off" aria-label="Name of player ${i + 2}" placeholder="Player ${i + 2}’s name" value="${esc(s.names[i + 1] || '')}">`).join('')}
+    <p>You throw first. Your darts still count towards your bests and your board.</p>
+    <div class="row">${key('close', 'Cancel', '', 'alt')}${key('mstart', 'Start match')}</div>`);
+}
+function startMatch() {
+  const s = db.setup, m = MODES.find(x => x.id === s.game), first = JSON.stringify(m.start(m.rec(), m.id === 'lock' ? db.play.lock : m.id === 'check' ? { band: 0, start: 0 } : undefined));
+  db.match = { mode: m.id, turn: 0, done: false, players: Array.from({ length: s.n }, (_, i) => ({ name: i ? (s.names[i] || '').trim() || MATES[i] : 'You', g: JSON.parse(first), rec: m.rec() })) };
+  db.view = m.id; undoStack = []; popped = null; closeSheet(); clearFx(); awake(); scrollTo(0, 0);
+}
+function nextTurn(mt, m) {
+  const fin = p => p.g.done || (m.match.turns && p.g.tn >= m.match.turns), all = mt.players;
+  let i = mt.turn;
+  for (let k = 0; k <= all.length * 2; k++) {
+    if (++i >= all.length) { i = 0; if (all.every(fin) || (m.match.race && all.some(p => p.g.done))) { mt.done = true; break; } }
+    if (!fin(all[i])) break;
+  }
+  mt.turn = i;
+  if (mt.done) { clearFx(); sound('win'); party(); } else flash(i ? all[i].name : 'You', 'to throw');
+}
+function matchResult(mt) {
+  const m = mode(), list = mt.players.map(p => ({ name: p.name, s: m.match.score(p.g), t: m.match.show(p.g) })).sort((a, b) => b.s - a.s);
+  const top = list.filter(p => p.s === list[0].s), title = top.length > 1 ? 'It’s a draw' : top[0].name === 'You' ? 'You win' : `${esc(top[0].name)} wins`;
+  return `<h2>${title}</h2><ol>${list.map(p => `<li><span>${esc(p.name)}</span><b>${p.t}${m.match.race && p.s === -9999 ? ' left' : ''}</b></li>`).join('')}</ol>
+    <div class="row">${key('mstart', 'Rematch')}${key('match', 'Change', '', 'alt')}${key('home', 'Home', '', 'alt')}</div>`;
+}
+
+/* ----- daily session ----- */
+const STEP = {
+  lock: { n: 5, name: x => `Five runs at ${numName(x.num)}`, unit: 'run' },
+  check: { n: 5, name: () => 'Five checkouts', unit: 'checkout' },
+  barney: { n: 1, name: () => 'A round of Barney', unit: 'round' },
+  bob: { n: 1, name: () => 'Bob’s 27', unit: 'round' }
+};
+const session = () => db.sess && !db.sess.done && db.sess.day === today() ? db.sess : null;
+function newSession() {
+  const weak = ranked(strengths(30).num).filter(x => x.n <= 20)[0];
+  db.sess = { day: today(), num: weak ? weak.n : pick([20, 19, 18, 17, 16]), weak: !!weak, steps: ['lock', 'check', new Date().getDate() % 2 ? 'bob' : 'barney'], i: 0, n: 0, notes: [], vals: [], show: 'start', done: false };
+}
+function sessionSheet(x) {
+  const last = x.i >= x.steps.length, s = dayStreak();
+  const list = `<ol>${x.steps.map((id, i) => `<li><span>${STEP[id].name(x)}</span><b>${x.notes[i] ?? (i === x.i ? 'Next' : '')}</b></li>`).join('')}</ol>`;
+  if (last) return sheet(`<div class="tag">Session done. ${wellDone()}</div><h2>${s > 1 ? `${s} days running` : 'That’s today sorted'}</h2>${list}<p>${s > 1 ? 'Keep it going tomorrow.' : 'Come back tomorrow and start a streak.'}</p>
+    <div class="row">${key('map', 'Your board')}${key('home', 'Home', '', 'alt')}</div>`);
+  sheet(`<h2>${x.i ? 'Nice. What’s next' : 'Today’s session'}</h2>${x.i ? '' : `<p>About 15 minutes. ${x.weak ? `We’re starting on ${numName(x.num)} because it’s your weakest number lately.` : 'The more you play, the more it picks out what you need.'}</p>`}${list}${key('sessgo', x.i ? 'Next' : 'Start')}`);
+}
+function sessionCount(id, r) { // called when a run, checkout or round is finished
+  const x = session(); if (!x || x.steps[x.i] !== id) return;
+  const v = r.log.at(-1); x.vals.push(Array.isArray(v) ? v[1] : v); x.n++;
+  if (x.n < STEP[id].n) return;
+  x.notes.push(id === 'lock' ? `Best run ${Math.max(...x.vals)}` : id === 'check' ? plural(sum(x.vals), 'dart') : x.vals[0] || 'Out');
+  x.i++; x.n = 0; x.vals = []; x.show = 'step';
+  if (x.i === x.steps.length) { x.done = true; party(); }
+}
+
+/* ----- your board ----- */
+function mapScreen() {
+  const v = db.map = { kind: 'num', days: 0, sel: 0, ...db.map }, all = strengths(v.days), box = all[v.kind], rank = ranked(box);
+  const lo = rank[0], hi = rank.at(-1), sel = v.sel || lo?.n || 0, e = box[sel], dbl = v.kind === 'dbl';
+  const mix = p => { const t = hi && hi.p > lo.p ? (p - lo.p) / (hi.p - lo.p) : .5; return t < .34 ? '#d81f3e' : t < .67 ? '#f3ead7' : '#00906f'; };
+  const good = n => box[n] && box[n].t >= ENOUGH ? box[n].h / box[n].t : null, what = n => dbl ? (n === 25 ? 'The bull' : 'Double ' + n) : n === 25 ? 'The 25' : n + 's';
+  const pill = (act, on, t) => `<button class="key" data-act="${act}" aria-pressed="${on}">${t}</button>`;
+  return `<div class="game map"><header class="top">${icon('home', 'Home', 'back')}<h2>Your board</h2>${icon('mapinfo', 'How this works', 'more')}</header>
+    <section class="score" style="pointer-events:auto"><div class="pill">${pill('mapkind:num', !dbl, 'Numbers')}${pill('mapkind:dbl', dbl, 'Doubles')}</div><div class="pill">${pill('mapdays:0', !v.days, 'All time')}${pill('mapdays:30', v.days === 30, 'Last 30 days')}</div>
+    ${sel ? `<h3>${what(sel)}${e ? `, ${Math.round(e.h / e.t * 100)}%` : ''}</h3><p class="say" role="status">${e ? `${e.h} of ${plural(e.t, 'dart')} hit.` : 'No darts here yet.'} ${rank.length > 1 && sel === lo.n ? 'Your weakest. Give it some attention.' : rank.length > 1 && sel === hi.n ? 'Your strongest. Lovely.' : e && e.t < ENOUGH ? `${ENOUGH - e.t} more to colour it in.` : ''}</p>` :
+      `<h3>Nothing to show yet</h3><p class="say">Throw ${ENOUGH} darts at a number and it lights up here. ${dbl ? 'Bob’s 27 covers every double.' : 'A round of Barney gets you nearly there.'}</p>`}</section>
+    <section class="brd">${board({
+      seg: (n, ring) => { const p = good(n), part = dbl ? ring === 'd' : true; return { fill: p === null || !part ? (part ? '#2c2936' : '#231f2c') : mix(p), act: 'mapsel:' + n, focus: ring === (n === 25 ? 'd' : 's2'), label: what(n), cls: '' }; },
+      num: n => n === sel ? 'aim' : '',
+      inside: n => { const p = good(n); return p === null ? null : { text: Math.round(p * 100), fill: dbl && n !== 25 ? '#fff' : mix(p) === '#f3ead7' ? '#1a1822' : '#fff' }; }
+    })}</section>
+    <section class="ctl">${!sel ? key(dbl ? 'open:bob' : 'open:barney', dbl ? 'Play Bob’s 27' : 'Play Barney', '', 'hot') : dbl ? key('open:bob', 'Practise doubles', 'with Bob’s 27', 'hot') : key('practise:' + sel, `Practise ${sel === 25 ? 'the bull' : sel + 's'}`, 'with Lock On', 'hot')}</section></div>`;
+}
+
 function render() {
   const m = mode(), focus = document.activeElement?.dataset?.act;
-  if (!m) {
-    const s = dayStreak();
-    $('#app').innerHTML = `<div class="home"><section class="hero"><div class="art">${board({ extra: DARTS })}</div><h1>Good<br>Arrows</h1>
-      <div class="foot"><p class="tally">${db.darts ? `${plural(db.darts, 'dart')} logged${s > 1 ? `, ${s} days running` : ''}` : 'Step up to the oche'}</p>${icon('settings', 'Settings', 'more')}</div></section>
+  if (db.view === 'map') $('#app').innerHTML = mapScreen();
+  else if (!m) {
+    const s = dayStreak(), x = session(), did = db.sess?.done && db.sess.day === today();
+    $('#app').innerHTML = `<div class="home"><section class="hero"><div class="art">${board({ extra: DARTS })}</div><h1>Good<br>Arrows</h1>${icon('settings', 'Settings', 'more')}
+      <div class="foot"><p class="tally">${db.darts ? `${plural(db.darts, 'dart')} logged${s > 1 ? `, ${s} days running` : ''}` : db.name ? `Step up to the oche, ${esc(db.name.trim())}` : 'Step up to the oche'}</p>
+      ${key('sess', x ? 'Carry on today’s session' : did ? 'Session done. Go again?' : 'Today’s session', '', 'hot')}<div class="row">${key('map', 'Your board')}${key('match', 'Pass and play')}</div></div></section>
       <nav class="bands" aria-label="Games">${MODES.map(x => `<button class="band" style="--c:${x.colour};--on:${x.on}" data-act="open:${x.id}">
-        <h2>${x.name}</h2><span>${x.blurb}</span><span class="best">${x.best(rec(x))}</span><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>`).join('')}</nav></div>`;
+        <h2>${x.name}</h2><span class="blurb">${x.blurb}</span><span class="best">${db.match?.mode === x.id && !db.match.done ? 'Match in progress' : x.best(rec(x))}</span></button>`).join('')}</nav></div>`;
   } else {
-    const r = rec(m), g = db.play[m.id] ||= m.start(r), v = m.view(g, r);
+    const { g, r, mt } = now(), v = m.view(g, r), x = !mt && session(), step = x && x.steps[x.i] === m.id && !x.show;
+    const mates = mt ? `<div class="mates">${mt.players.map((p, i) => `<div class="${i === mt.turn && !mt.done ? 'on' : ''}"><span>${esc(p.name)}</span><b>${m.match.show(p.g)}</b></div>`).join('')}</div>` : '';
+    const strip = step ? `<div class="strip"><span>Today’s session</span><span>${STEP[m.id].n > 1 ? `${STEP[m.id].unit[0].toUpperCase() + STEP[m.id].unit.slice(1)} ${x.n + 1} of ${STEP[m.id].n}` : `Part ${x.i + 1} of ${x.steps.length}`}</span></div>` : '';
+    const ctl = mt?.done ? `<div class="row">${key('mstart', 'Rematch', '', 'hot')}${key('home', 'Home')}</div>` : x?.show || (db.sess?.show && db.sess.done && !mt) ? key('sessshow', 'Carry on', '', 'hot') : v.ctl;
     $('#app').innerHTML = `<div class="game" style="--c:${m.colour};--on:${m.on}">
       <header class="top">${icon('home', 'Home', 'back')}<h2>${m.name}</h2>${m.timer ? '' : icon('undo', 'Undo last tap', 'undo', !undoStack.length)}${icon('menu', 'Menu and how to play', 'more')}</header>
-      <section class="score">${v.score}<p class="say" role="status">${g.msg}</p></section>
-      <section class="brd">${v.board}</section><section class="ctl">${v.ctl}</section></div>`;
+      <section class="score">${mates}${strip}${v.score}<p class="say" role="status">${esc(g.msg)}</p></section>
+      <section class="brd">${v.board}</section><section class="ctl">${ctl}</section></div>`;
     const num = $('.num'), p = num.dataset.pop;
     if (popped !== null && p !== popped) num.classList.add('pop');
     popped = p;
@@ -566,12 +825,15 @@ function recentBars(m) {
   return `<div><p>${x.title}</p><div style="padding-top:26px"><div class="bars">${v.map(n => `<div class="${n === top ? 'top1' : ''}" style="height:${n / max * 100}%"><i>${n}</i></div>`).join('')}</div></div></div>`;
 }
 const settings = (note = '') => sheet(`<h2>Settings</h2>
+  <label>Your name<input id="name" maxlength="16" autocomplete="given-name" placeholder="So we can cheer you on" value="${esc(db.name)}"></label>
   <button class="key alt sm" data-act="sound" aria-pressed="${db.sound}">Sound is ${db.sound ? 'on' : 'off'}</button>
   <p>Your scores are saved in this browser on this device only${saveFailed ? ', but this browser is blocking saving right now' : ''}. Copy a backup now and then, or to move to another device.</p>
   <textarea id="backup" aria-label="Backup text" placeholder="Paste a backup here to restore it" autocomplete="off" spellcheck="false"></textarea>
   <div class="row"><button class="key alt sm" data-act="copy">Copy backup</button><button class="key alt sm" data-act="restore">Restore</button></div>
   <p role="status"><b>${note}</b></p>
-  <div class="row"><button class="key alt sm" data-act="wipe">Delete all scores</button><button class="key sm" data-act="close">Done</button></div>`);
+  <div class="row"><button class="key alt sm" data-act="wipe">Delete all scores</button><button class="key alt sm" data-act="reload">Reload the app</button></div>
+  <p class="fine">Reload the app fetches the latest version. Your scores and settings stay as they are.</p>
+  <button class="key" data-act="close">Done</button><p class="credit">Created by Mike Englefield</p>`);
 
 /* =====================================================================
    SOUND, CELEBRATION, SCREEN AWAKE
@@ -616,9 +878,14 @@ function party() {
   });
 }
 function shout(n, text) {
-  const f = fxLayer(); f.innerHTML = `<div class="shout"><div><b>${n}</b><span>${text}</span></div></div>`;
+  const f = fxLayer(); f.innerHTML = `<div class="shout"><div><b>${n}</b><span>${text}<br>${wellDone()}</span></div></div>`;
   clearTimeout(shoutTimer); shoutTimer = setTimeout(() => { f.querySelector('.shout')?.remove(); if (!f.children.length) clearFx(); }, 2100);
   party();
+}
+function flash(big, small) {
+  if ($('#fx .shout')) return;
+  const f = fxLayer(), d = document.createElement('div'); d.className = 'shout turn'; d.innerHTML = `<div><b>${esc(big)}</b><span>${small}</span></div>`; f.append(d);
+  clearTimeout(shoutTimer); shoutTimer = setTimeout(() => { d.remove(); if (!f.children.length) clearFx(); }, 1300);
 }
 let lock = null;
 async function awake() {
@@ -633,43 +900,82 @@ let wipeArmed = false;
 function newGame(again) { const m = mode(); db.play[m.id] = m.start(rec(m), db.play[m.id], again); undoStack = []; popped = null; clearFx(); closeSheet(); }
 const SYSTEM = {
   open(id) { if (mode()) SYSTEM.home(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0); showResult(); },
-  home() { const m = mode(); if (m?.pause && db.play[m.id]) m.pause(db.play[m.id]); if (m && db.play[m.id]?.done) db.play[m.id] = m.start(rec(m), db.play[m.id]); db.view = 'home'; undoStack = []; closeSheet(); clearFx(); awake(); scrollTo(0, 0); },
-  undo() { const s = undoStack.pop(); if (s) { const { sound: snd, keypad } = db; db = { ...JSON.parse(s), sound: snd, keypad }; } closeSheet(); clearFx(); },
+  sess() { if (!session()) newSession(); const x = db.sess; if (x.show) sessionSheet(x); else SYSTEM.open(x.steps[x.i]); },
+  sessshow() { sessionSheet(db.sess); },
+  sessgo() {
+    const x = db.sess, id = x.steps[x.i], m = MODES.find(y => y.id === id); x.show = '';
+    if (db.match?.mode === id) delete db.match;
+    db.play[id] = m.start(rec(m), id === 'lock' ? { n: x.num } : id === 'check' ? { band: 0, start: 0 } : undefined);
+    closeSheet(); clearFx(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0);
+  },
+  map() { SYSTEM.home(); db.view = 'map'; db.map = { ...db.map, sel: 0 }; },
+  mapkind(k) { db.map = { ...db.map, kind: k, sel: 0 }; }, mapdays(d) { db.map = { ...db.map, days: +d, sel: 0 }; }, mapsel(n) { db.map = { ...db.map, sel: +n }; },
+  mapinfo() { sheet(`<h2>Your board</h2><p>Green is where you’re strongest, red is where you’re weakest, compared with your own other numbers. The figures are how often you hit what you were aiming for.</p>
+    <p><b>Numbers</b> counts a dart as a hit if it lands anywhere in that number. <b>Doubles</b> counts only the double itself.</p><p>In Checkout and Ladder, each dart is judged against the one the app suggested. A number needs ${ENOUGH} darts before it’s coloured in.</p>${key('close', 'Got it')}`); },
+  practise(n) { const m = MODES.find(x => x.id === 'lock'); if (db.match?.mode === 'lock') delete db.match; db.play.lock = m.start(rec(m), { n: +n }); SYSTEM.open('lock'); },
+  match() { matchSetup(); }, mgame(id) { db.setup.game = id; matchSetup(); }, mnum(n) { db.setup.n = +n; matchSetup(); },
+  mstart() { startMatch(); }, mend() { delete db.match; undoStack = []; popped = null; closeSheet(); clearFx(); },
+  home() { if (db.match?.done) delete db.match; if (db.sess?.done) db.sess.show = ''; const m = mode(); if (m?.pause && db.play[m.id]) m.pause(db.play[m.id]); if (m && db.play[m.id]?.done) db.play[m.id] = m.start(rec(m), db.play[m.id]); db.view = 'home'; undoStack = []; closeSheet(); clearFx(); awake(); scrollTo(0, 0); },
+  undo() { const u = undoStack.pop(), s = u && u.s; if (s) { log[u.k] = (log[u.k] || '').slice(0, u.len); dirty = u.k; const { sound: snd, keypad } = db; db = { ...JSON.parse(s), sound: snd, keypad }; } closeSheet(); clearFx(); },
   new() { newGame(false); }, again() { newGame(true); }, close() { closeSheet(); },
   keypad() { db.keypad = !db.keypad; }, mult(m) { db.mult = m; },
   menu() {
-    const m = mode(), g = db.play[m.id];
+    const { m, g, mt } = now();
+    if (mt) return sheet(`<h2>${m.name}</h2><p>${m.match.rule()}</p><p>${m.how}</p><div class="row">${key('mend', 'End match', '', 'alt')}${key('close', 'Back to game')}</div>`);
     sheet(`<h2>${m.name}</h2><p>${m.how}</p>${m.options ? m.options(g) : ''}${recentBars(m)}
-      <div class="row">${m.id === 'lock' ? '' : key('new', m.id === 'check' ? 'New score' : 'Start again', '', 'alt')}${key('close', 'Back to game')}</div>`);
+      <div class="row">${m.id === 'lock' ? '' : key('new', m.id === 'check' ? 'New score' : m.id === 'ladder' ? 'Back to 41' : 'Start again', '', 'alt')}${key('close', 'Back to game')}</div>`);
   },
   settings() { wipeArmed = false; settings(); },
+  // Clears the saved copy of the app, never the scores (those are in localStorage).
+  async reload() {
+    save(); settings('Getting the latest version…');
+    let ok = false; try { ok = navigator.onLine && (await fetch('sw.js?live=' + Date.now(), { cache: 'no-store' })).ok && (await fetch(location.pathname, { cache: 'reload' })).ok; } catch (e) {} // ?live skips the saved copy
+    const saved = !!navigator.serviceWorker?.controller;
+    if (!ok && saved) return settings('You’re offline, so there’s nothing newer to fetch. Try again when you’re connected.');
+    try { for (const k of await caches.keys()) if (k.startsWith('good-arrows')) await caches.delete(k); } catch (e) {}
+    try { for (const w of await navigator.serviceWorker.getRegistrations()) if (w.scope.startsWith(new URL('./', location.href).href)) await w.unregister(); } catch (e) {}
+    location.reload();
+  },
   sound() { db.sound = !db.sound; settings(); sound('hit'); },
   async copy() {
-    const t = JSON.stringify({ ...db, view: 'home', play: {} });
+    const t = JSON.stringify({ ...db, view: 'home', play: {}, match: undefined, sess: undefined, log });
     let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; }
     settings(ok ? 'Backup copied. Paste it somewhere safe.' : 'Copying is blocked here. Select the text above and copy it.');
     if (!ok) { $('#backup').value = t; $('#backup').select(); }
   },
   restore() {
-    const t = $('#backup').value.trim(), old = db;
+    const t = $('#backup').value.trim(), old = db, oldLog = log;
     if (!t) return settings('Paste your backup in the box first.');
-    try { load(t); db.view = 'home'; MODES.forEach(m => m.best(rec(m))); undoStack = []; settings('Backup restored.'); }
-    catch (e) { db = old; settings('That text isn’t a Good Arrows backup. Copy the whole thing and try again.'); }
+    try { load(t); delete db.log; delete db.match; delete db.sess; setLog(JSON.parse(t).log); db.view = 'home'; MODES.forEach(m => m.best(rec(m))); undoStack = []; saveLog(); settings('Backup restored.'); }
+    catch (e) { db = old; log = oldLog; settings('That text isn’t a Good Arrows backup. Copy the whole thing and try again.'); }
   },
   wipe() {
     if (!wipeArmed) { wipeArmed = true; settings('This deletes every score and best. Tap Delete all scores again to go ahead.'); return; }
-    wipeArmed = false; db = { ...fresh(), sound: db.sound }; undoStack = []; settings('All scores deleted.');
+    wipeArmed = false; db = { ...fresh(), sound: db.sound, name: db.name }; log = {}; dirty = false; saveLog(); undoStack = []; settings('All scores deleted.');
   }
 };
-function showResult() { const m = mode(), g = m && db.play[m.id]; if (g?.done && m.result) sheet(m.result(g) + '<button class="key alt sm" data-act="undo"' + (undoStack.length && !m.timer ? '' : ' hidden') + '>Undo last dart</button>'); }
+function showResult() {
+  const c = now(); if (!c) return;
+  const { m, g, mt } = c, undo = '<button class="key alt sm" data-act="undo"' + (undoStack.length && !m.timer ? '' : ' hidden') + '>Undo last tap</button>';
+  if (mt) { if (mt.done) sheet(matchResult(mt) + undo); return; }
+  if (db.sess?.show && db.sess.show !== 'start' && db.sess.day === today()) { sessionSheet(db.sess); return; }
+  if (g.done && m.result) sheet(m.result(g) + undo);
+}
 
 function run(act) {
   const [a, ...args] = act.split(':');
   if (SYSTEM[a]) SYSTEM[a](...args);
   else {
     const m = mode(); if (!m) return;
-    if (!m.timer) { undoStack.push(JSON.stringify(db)); if (undoStack.length > 80) undoStack.shift(); }
-    m.act(db.play[m.id], rec(m), a, ...args);
+    if (!m.timer) { const k = today().slice(0, 7); undoStack.push({ s: JSON.stringify(db), k, len: (log[k] || '').length }); if (undoStack.length > 80) undoStack.shift(); }
+    const { g, r, mt } = now();
+    if (mt && (mt.done || a === 'pick')) { undoStack.pop(); return; }
+    const turn = g.tn || 0, size = r.log.length;
+    guest = !!(mt && mt.turn);
+    m.act(g, r, a, ...args);
+    guest = false;
+    if (mt) { if ((g.tn || 0) !== turn) nextTurn(mt, m); }
+    else if (r.log.length > size && a !== 'pick') sessionCount(m.id, r);
     if (a === 'dart') db.mult = 'S';
     if (a === 'band') { undoStack = []; clearFx(); }
     for (const k in db.rec) if (db.rec[k].log?.length > 300) db.rec[k].log = db.rec[k].log.slice(-300);
@@ -678,11 +984,13 @@ function run(act) {
   save(); render();
 }
 document.addEventListener('click', e => {
-  if (e.target === $('#dlg')) { if (!db.play[db.view]?.done) closeSheet(); return; }
+  if (e.target === $('#dlg')) { const c = now(); if (!(c && (c.mt ? c.mt.done : c.g.done || db.sess?.show))) closeSheet(); return; }
   const b = e.target.closest('[data-act]'); if (b && !b.disabled) run(b.dataset.act);
 });
+document.addEventListener('input', e => { if (e.target.id === 'name') { db.name = e.target.value; save(); render(); }
+  const i = e.target.dataset.mate; if (i) { db.setup.names[i] = e.target.value; save(); } });
 document.addEventListener('keydown', e => {
-  if (e.target.matches('textarea') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.target.matches('textarea,input') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('path,circle')) { e.preventDefault(); run(e.target.dataset.act); return; }
   if ($('#dlg').open) return;
   if (e.key === 'Backspace' || e.key.toLowerCase() === 'u') { if (undoStack.length) run('undo'); return; }
@@ -707,12 +1015,12 @@ function tick() {
 setInterval(tick, 250);
 // A warm-up left running after the app was closed starts afresh instead of counting as finished.
 { const g = db.play.warm; if (g?.t0 && warmAt(g).total <= 0) delete db.play.warm; }
-if (!mode()) db.view = 'home';
-try { render(); } catch (e) { db.play = {}; db.view = 'home'; render(); }
+if (!mode() && db.view !== 'map') db.view = 'home';
+try { render(); } catch (e) { db.play = {}; delete db.match; delete db.sess; delete db.map; db.view = 'home'; render(); }
 showResult(); awake();
 // Lets the installed app open without a connection. Skipped where service workers aren't allowed.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; } };
+window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; }, get log() { return log; }, strengths };
 }
 </script>
 <!-- Fonts (Sofia Sans, SIL Open Font License), built in so the page works offline -->
