@@ -46,8 +46,9 @@ It opens full screen with its own icon, and works without a connection after the
 Tap the camera button in any game.
 
 1. Stand the phone about 60 cm from the board, below it or to one side, looking up at an angle. Not straight on, and out of the way of bounce-outs.
-2. Pull all your darts out and drag the four dots to the outer edge of the doubles at 20, 6, 3 and 11. The lines snap to the wires.
-3. Throw. When you pull your darts out, any it didn't see count as missed.
+2. Pull all your darts out. It finds the board and draws the lines on it. Check the 20 is in the right place, and drag the dots if it needs a tweak.
+3. Press start and walk back. It says "Ready" once you're clear.
+4. Throw. When you pull your darts out, any it didn't see count as missed.
 
 If it gets one wrong, tap **Fix** and tap what it really was. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got about five darts in six exactly right, so expect mistakes.
 

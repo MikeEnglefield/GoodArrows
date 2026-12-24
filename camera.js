@@ -78,10 +78,94 @@ const DartEye = (() => {
     return { pts: best, match };
   }
 
+  /** Find the board in a picture with no help. Returns {pts, match} or null.
+      1. Red and green pixels join up into the double and treble rings, which look like ellipses.
+      2. For each ellipse, try every turn and slant, and keep the one whose dark, light, red and green beds land in the right places.
+      3. The pattern repeats every two numbers, so the 20 is taken to be the one nearest the top. */
+  function find(px, w, h) {
+    const k = Math.max(1, Math.round(Math.max(w, h) / 640)), W = Math.floor(w / k), Hh = Math.floor(h / k), N = W * Hh, img = new Float32Array(N * 3);
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { // shrink by averaging
+      let a = 0, b = 0, c = 0, n = 0; for (let j = 0; j < k; j += 1) for (let i = 0; i < k; i += 1) { const o = ((y * k + j) * w + x * k + i) * 4; a += px[o]; b += px[o + 1]; c += px[o + 2]; n++; }
+      const o = (y * W + x) * 3; img[o] = a / n; img[o + 1] = b / n; img[o + 2] = c / n;
+    }
+    // tint: room lights can turn the whole picture greenish or reddish, so try correcting for each
+    const look = tint => { const rings = []; for (const lvl of [.16, .1, .06]) {
+      const m = new Uint8Array(N), wide = new Uint8Array(N);
+      for (let i = 0; i < N; i++) { const R0 = img[i * 3], G = img[i * 3 + 1], B = img[i * 3 + 2], t = R0 + G + B + 24; if (((R0 - G) / t - tint > lvl && R0 > B * (1.15 + tint)) || ((G - R0) / t + tint > lvl * .55 && G > B * .95)) m[i] = 1; }
+      for (let y = 1; y < Hh - 1; y++) for (let x = 1; x < W - 1; x++) if (m[y * W + x]) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) wide[(y + j) * W + x + i] = 1;
+      const seen = new Uint8Array(N);
+      for (let s0 = 0; s0 < N; s0++) {
+        if (!wide[s0] || seen[s0]) continue; const q = [s0]; seen[s0] = 1;
+        for (let a = 0; a < q.length; a++) { const i = q[a], x = i % W; for (const [d, ok] of [[1, x < W - 1], [-1, x > 0], [W, i + W < N], [-W, i >= W]]) if (ok && wide[i + d] && !seen[i + d]) { seen[i + d] = 1; q.push(i + d); } }
+        const pts = q.filter(i => m[i]); if (pts.length < 120) continue;
+        const e = ellipse(pts, W); if (e) rings.push({ ...e, n: pts.length });
+      }
+    }
+    return rings.sort((a, b) => b.a * b.b - a.a * a.b); };
+    const at = (x, y) => { const i = (Math.round(y) * W + Math.round(x)) * 3; return x < 0 || y < 0 || x >= W - 1 || y >= Hh - 1 ? -1 : i; };
+    const beds = []; for (let i = 0; i < 20; i++) for (const [rad, ring] of [[45, 0], [75, 0], [122, 0], [148, 0], [103, 1], [166, 1]]) for (const d of [-4.5, 0, 4.5]) { const a = (i * 18 + d) * Math.PI / 180; beds.push([Math.sin(a) * rad, -Math.cos(a) * rad, ring, i % 2 ? -1 : 1]); }
+    // How well the beds match: +1 means perfect. Contrast is measured against the picture's own range.
+    const some = beds.filter((_, i) => i % 3 === 1);                 // enough for a first look
+    const rate = (M, beds) => {
+      let dark = 0, light = 0, nd = 0, nl = 0, red = 0, green = 0, nr = 0, ng = 0, sd = 0, out = 0;
+      for (const [x, y, ring, sign] of beds) {
+        const p = project(M, x, y), i = at(p[0], p[1]); if (i < 0) { out++; continue; } const a = img[i], b = img[i + 1], c = img[i + 2];
+        if (ring) { const v = (a - b) / (a + b + c + 24); if (sign > 0) { red += v; nr++; } else { green += v; ng++; } }
+        else { const v = (a + b + c) / 3; sd += v * v; if (sign > 0) { dark += v; nd++; } else { light += v; nl++; } }
+      }
+      if (out > beds.length * .2 || !nd || !nl || !nr || !ng) return -1; const D0 = dark / nd, L0 = light / nl, mean = (dark + light) / (nd + nl), dev = Math.sqrt(Math.max(1, sd / (nd + nl) - mean * mean));
+      return .6 * (L0 - D0) / (2 * Math.max(dev, 8)) + .4 * Math.min(1, (red / nr - green / ng) / .25);
+    };
+    const mul = (A, B) => { const o = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o.push(A[i * 3] * B[j] + A[i * 3 + 1] * B[j + 3] + A[i * 3 + 2] * B[j + 6]); return o; };
+    const pose = (e, rad, turn, sx, sy) => { // unit circle to ellipse, keeping the rim fixed while the middle slides by (sx, sy)
+      const ca = Math.cos(e.t), sa = Math.sin(e.t), A = [e.a * ca, -e.b * sa, e.x, e.a * sa, e.b * ca, e.y, 0, 0, 1], b = Math.hypot(sx, sy), g = 1 / Math.sqrt(1 - b * b), c = b ? sx / b : 1, s = b ? sy / b : 0;
+      const L = [1 + (g - 1) * c * c, (g - 1) * c * s, g * b * c, (g - 1) * c * s, 1 + (g - 1) * s * s, g * b * s, g * b * c, g * b * s, g], ct = Math.cos(turn), st = Math.sin(turn);
+      return mul(mul(A, L), [ct / rad, -st / rad, 0, st / rad, ct / rad, 0, 0, 0, 1]);
+    };
+    let top = null; const kept = [];
+    for (const tint of [0, -.07, .07]) { const fresh = []; for (const e of look(tint)) { if (fresh.length > 5) break; if (kept.some(q => Math.hypot(q.x - e.x, q.y - e.y) < 4 && Math.abs(q.a - e.a) < 4 && Math.abs(q.b - e.b) < 4)) continue; kept.push(e); fresh.push(e); }
+    for (const e of fresh) for (const rad of [166, 103]) {
+      if (top && top.v > .85) break;
+      let best = { v: -1 };
+      const go = (t, x, y, set = beds) => { if (x * x + y * y > .3) return; const v = rate(pose(e, rad, t, x, y), set); if (v > best.v) best = { v, t, x, y, e, rad }; };
+      const span = rad === 166 ? 1 : .62;
+      for (let t = 0; t < 36; t += 4) for (let x = -.36; x <= .37; x += .09) for (let y = -.36; y <= .37; y += .09) go(t * Math.PI / 180, x * span, y * span, some);
+      if (best.v < .2) continue; best.v = rate(pose(e, rad, best.t, best.x, best.y), beds);
+      for (let d = .05, a = 2.5; d > .003; d *= .6, a *= .6) for (let n = 0; n < 3; n++) { const c = { ...best }; if (c.v < 0) break; for (const [i, x, y] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) go(c.t + i * a * Math.PI / 180, c.x + x * d, c.y + y * d); if (best.v === c.v) break; }
+      if (!top || best.v > top.v) top = best;
+    }
+    if (top && top.v > .7) break; }
+    if (!top || top.v < .45) return null;
+    let pick = null; // the 20 goes nearest the top of the picture
+    for (let q = 0; q < 10; q++) { const M = pose(top.e, top.rad, top.t + q * Math.PI / 5, top.x, top.y), c = project(M, 0, 0), u = project(M, 0, -60), up = (c[1] - u[1]) / Math.hypot(u[0] - c[0], u[1] - c[1]); if (!pick || up > pick.up) pick = { up, M }; }
+    const pts = ANCHORS.map(([x, y]) => project(pick.M, x, y).map(v => (v + .5) * k - .5));
+    return { ...snap(pts, px, w, h), sure: top.v };
+  }
+  /** Least squares ellipse through a ring of pixels, dropping stragglers. Null if it isn't a tidy ring. */
+  function ellipse(list, W) {
+    let pts = list.map(i => [i % W, Math.floor(i / W)]), e = null; const all = pts.length;
+    for (let go = 0; go < 6; go++) {
+      const mx = pts.reduce((t, p) => t + p[0], 0) / pts.length, my = pts.reduce((t, p) => t + p[1], 0) / pts.length, sc = Math.sqrt(pts.reduce((t, p) => t + (p[0] - mx) ** 2 + (p[1] - my) ** 2, 0) / pts.length) || 1;
+      const A = Array.from({ length: 5 }, () => new Float64Array(6));
+      for (const p of pts) { const x = (p[0] - mx) / sc, y = (p[1] - my) / sc, v = [x * x, x * y, y * y, x, y]; for (let i = 0; i < 5; i++) { for (let j = 0; j < 5; j++) A[i][j] += v[i] * v[j]; A[i][5] += v[i]; } }
+      for (let c = 0; c < 5; c++) { let p = c; for (let q = c + 1; q < 5; q++) if (Math.abs(A[q][c]) > Math.abs(A[p][c])) p = q; [A[c], A[p]] = [A[p], A[c]]; if (Math.abs(A[c][c]) < 1e-9) return null; for (let q = 0; q < 5; q++) if (q !== c) { const f = A[q][c] / A[c][c]; for (let j = c; j < 6; j++) A[q][j] -= f * A[c][j]; } }
+      const [a, b, c, d, f] = A.map((q, i) => q[5] / q[i]), D0 = 4 * a * c - b * b; if (D0 <= 0) return null;
+      const x0 = (b * f - 2 * c * d) / D0, y0 = (b * d - 2 * a * f) / D0, F = 1 + a * x0 * x0 + b * x0 * y0 + c * y0 * y0, q = Math.hypot(a - c, b), l1 = (a + c + q) / 2, l2 = (a + c - q) / 2;
+      if (F / l1 <= 0 || F / l2 <= 0) return null;
+      const t = .5 * Math.atan2(b, a - c) ; e = { x: x0 * sc + mx, y: y0 * sc + my, a: Math.sqrt(F / l1) * sc, b: Math.sqrt(F / l2) * sc, t };
+      if (e.a < 14 || e.b < 14 || Math.max(e.a, e.b) > W) return null;
+      const far = p => { const u = p[0] - e.x, v = p[1] - e.y, i = (u * Math.cos(t) + v * Math.sin(t)) / e.a, j = (v * Math.cos(t) - u * Math.sin(t)) / e.b; return Math.abs(Math.hypot(i, j) - 1); };
+      const keep = pts.filter(p => far(p) < [.4, .28, .18, .12, .09, .08][go]); if (keep.length < 90 || keep.length < all * .25) return null; pts = keep;
+    }
+    const arcs = new Set(pts.map(p => Math.floor((Math.atan2(p[1] - e.y, p[0] - e.x) + Math.PI) * 5.7))); // must go most of the way round
+    return arcs.size > 25 ? e : null;
+  }
+
   class Eye {
     /** pts: four image points matching ANCHORS. on: {dart(seg, x, y, close), cleared(), status(text)} */
-    constructor(pts, w, h, on) {
-      this.on = on; this.w = w; this.h = h; this.H = homography(pts); this.spot = cameraSpot(this.H, w, h);
+    constructor(pts, w, h, on, wait = 16) {
+      this.on = on; this.wait = wait;                                 // steady frames needed before it starts scoring
+      this.w = w; this.h = h; this.H = homography(pts); this.spot = cameraSpot(this.H, w, h);
       const N = SIZE * SIZE, mx = new Float32Array(N), my = new Float32Array(N); let x0 = w, y0 = h, x1 = 0, y1 = 0;
       for (let v = 0, i = 0; v < SIZE; v++) for (let u = 0; u < SIZE; u++, i++) {
         const [x, y] = project(this.H, u / PX - HALF, v / PX - HALF); mx[i] = x; my[i] = y;
@@ -91,13 +175,13 @@ const DartEye = (() => {
       this.crop = { x: Math.floor(x0), y: Math.floor(y0), w: Math.min(w, Math.ceil(x1) + 2) - Math.floor(x0), h: Math.min(h, Math.ceil(y1) + 2) - Math.floor(y0) };
       const c = this.crop; this.at = new Int32Array(N); this.fx = new Uint8Array(N); this.fy = new Uint8Array(N);
       for (let i = 0; i < N; i++) {
-        const x = mx[i] - c.x, y = my[i] - c.y;
-        if (mx[i] < 0 || my[i] < 0 || x < 0 || y < 0 || x >= c.w - 1 || y >= c.h - 1) { this.at[i] = -1; continue; }
+        const x = mx[i] - c.x, y = my[i] - c.y, bx = i % SIZE / PX - HALF, by = Math.floor(i / SIZE) / PX - HALF;
+        if (bx * bx + by * by > 228 * 228 || mx[i] < 0 || my[i] < 0 || x < 0 || y < 0 || x >= c.w - 1 || y >= c.h - 1) { this.at[i] = -1; continue; }
         this.at[i] = (Math.floor(y) * c.w + Math.floor(x)) * 4; this.fx[i] = (x % 1) * 16; this.fy[i] = (y % 1) * 16;
       }
       this.mask = new Uint8Array(N); this.reset();
     }
-    reset() { this.empty = this.ref = null; this.darts = []; this.last = null; this.clear = 0; this.blocked = 0; this.pulling = false; this.settle = 0; }
+    reset() { this.empty = this.ref = null; this.darts = []; this.last = null; this.clear = 0; this.blocked = 0; this.pulling = this.stray = this.carry = false; this.steady = 0; this.busy = 0; this.quiet = 0; this.prev = null; }
 
     /** Flatten one frame. px is the RGBA data of the crop. */
     flatten(px) {
@@ -108,23 +192,25 @@ const DartEye = (() => {
       }
       return out;
     }
-    /** Overall brightness change between two frames, so the camera's auto exposure doesn't look like a dart. */
+    /** Overall change in each colour between two frames, so auto exposure and white balance don't look like a dart. */
     gain(cur, base) {
-      const q = []; for (let i = 0; i < cur.length; i += 303) if (base[i] > 45 && base[i] < 235 && cur[i] < 250) q.push(cur[i] / base[i]);
-      q.sort((a, b) => a - b); return q.length > 50 ? Math.min(1.6, Math.max(.6, q[q.length >> 1])) : 1;
+      return [0, 1, 2].map(c => {
+        const q = []; for (let i = c; i < cur.length; i += 303) if (base[i] > 45 && base[i] < 235 && cur[i] < 250) q.push(cur[i] / base[i]);
+        q.sort((a, b) => a - b); return q.length > 50 ? Math.min(1.8, Math.max(.55, q[q.length >> 1])) : 1;
+      });
     }
     /** Mark changed pixels: 2 definite, 1 faint, 3 shadow. A pixel only counts if it matches nothing right next to it, which hides small camera shake. */
     compare(cur, base) {
-      const m = this.mask, g = this.gain(cur, base), N = SIZE * SIZE; m.fill(0); let strong = 0;
+      const m = this.mask, [g, g1, g2] = this.gain(cur, base), N = SIZE * SIZE; m.fill(0); let strong = 0;
       const near = [-SIZE - 1, -SIZE, -SIZE + 1, -1, 1, SIZE - 1, SIZE, SIZE + 1].map(k => k * 3);
-      const gap = (o, b) => Math.max(Math.abs(cur[o] - base[b] * g), Math.abs(cur[o + 1] - base[b + 1] * g), Math.abs(cur[o + 2] - base[b + 2] * g));
+      const gap = (o, b) => Math.max(Math.abs(cur[o] - base[b] * g), Math.abs(cur[o + 1] - base[b + 1] * g1), Math.abs(cur[o + 2] - base[b + 2] * g2));
       for (let i = SIZE; i < N - SIZE; i++) {
         if (this.at[i] < 0) continue; const o = i * 3; let d = gap(o, o); if (d < WEAK) continue;
         for (const k of near) { const e = gap(o, o + k); if (e < d) { d = e; if (d < WEAK) break; } }
         if (d < WEAK) continue; m[i] = 1; if (d < STRONG) continue;
-        // A shadow darkens every colour by the same proportion.
-        const a = (cur[o] + 4) / (base[o] * g + 4), b = (cur[o + 1] + 4) / (base[o + 1] * g + 4), c = (cur[o + 2] + 4) / (base[o + 2] * g + 4), lo = Math.min(a, b, c), hi = Math.max(a, b, c);
-        if (hi < .95 && lo > .4 && hi - lo < .05 + 5 / (Math.min(base[o], base[o + 1], base[o + 2]) + 12)) { m[i] = 3; continue; }
+        // A shadow darkens every colour by the same proportion, and light coming back does the reverse.
+        const a = (cur[o] + 4) / (base[o] * g + 4), b = (cur[o + 1] + 4) / (base[o + 1] * g1 + 4), c = (cur[o + 2] + 4) / (base[o + 2] * g2 + 4), lo = Math.min(a, b, c), hi = Math.max(a, b, c);
+        if (((hi < .95 && lo > .4) || (lo > 1.05 && hi < 1.8)) && hi - lo < .05 + 5 / (Math.min(base[o], base[o + 1], base[o + 2]) + 12)) { m[i] = 3; continue; }
         m[i] = 2;
       }
       // Specks inside a shadow are shadow too.
@@ -196,36 +282,58 @@ const DartEye = (() => {
 
     /** Give it one frame. Calls back when a dart lands or the board is cleared. */
     see(px) {
-      const cur = this.flatten(px);
-      if (!this.empty) { // wait for two matching frames before calling the board empty
-        if (this.prev && this.compare(cur, this.prev) < 60) { this.empty = this.ref = cur; this.on.status('Ready. Throw when you like.'); } else this.on.status('Hold still…');
-        this.prev = cur; return;
+      const cur = this.flatten(px), area = SIZE * SIZE, prev = this.prev; this.prev = cur; if (!prev) return;
+      const moved = this.compare(cur, prev);
+
+      // Before the first throw: wait until nothing has moved for a while, so nobody is mistaken for a dart.
+      if (!this.empty) {
+        this.steady = moved < 60 ? this.steady + 1 : 0;
+        if (this.steady >= this.wait) { this.empty = this.ref = cur; this.steady = 0; this.on.ready(); } else this.on.status('Step back. I’ll say when I’m ready.');
+        return;
       }
-      if (this.darts.length || this.pulling) {
+
+      // Someone at the board: a big part of the view is changing. Score nothing until it has been calm for a second or so.
+      if (moved > area * .035) { this.busy = 8; this.last = null; this.same = 0; }
+      if (this.darts.length || this.pulling || this.stray) {
         if (this.compare(cur, this.empty) < 40) {
-          if (++this.clear >= 2) { this.darts = []; this.pulling = false; this.clear = 0; this.last = null; this.empty = this.ref = cur; this.on.status('Ready. Throw when you like.'); this.on.cleared(); }
+          if (++this.clear >= 2) { const had = this.darts.length || this.pulling; this.darts = []; this.pulling = this.stray = false; this.clear = this.busy = 0; this.last = null; this.empty = this.ref = cur; if (had) this.on.cleared(); }
           return;
         }
         this.clear = 0;
       }
       const changed = this.compare(cur, this.ref);
-      if (changed < 40) { this.last = null; this.blocked = 0; return; }
-      if (changed > SIZE * SIZE * .07) { this.last = null; if (++this.blocked === 25) this.on.status('Can’t see the board. Has the phone moved? Tap the picture to line it up.'); return; }
-      const d = this.findDart(); if (!d) { this.last = null; return; }
-      const l = this.last; this.last = d;                             // must look much the same twice, so the dart has settled
-      if (!l || Math.hypot(l.x - d.x, l.y - d.y) > 6) return;
+      if (changed > area * .06) {
+        this.last = null; this.busy = Math.max(this.busy, 8);
+        if (moved < 60) { if (++this.blocked % 14 === 0) this.on.moved(); } else this.blocked = 0;  // still, but all different: has the phone been knocked?
+        return;
+      }
+      this.blocked = 0;
+      if (this.busy) {
+        if (moved > 60 || --this.busy) return;
+        // Calm again. Whatever is different now is not a dart that was just thrown.
+        this.ref = cur; if (!this.darts.length) { this.empty = cur; this.pulling = this.stray = false; if (this.carry) { this.carry = false; this.on.cleared(); } }
+        return;
+      }
+      if (changed < 40) { this.last = null; if (++this.quiet > 20) { this.quiet = 0; this.ref = cur; if (!this.darts.length && !this.pulling && !this.stray) this.empty = cur; } return; } // follow slow changes in the light
+      this.quiet = 0;
+      const d = moved > area * .01 ? null : this.findDart(); if (!d) { this.last = null; return; }
+      const l = this.last; this.last = d;                             // must look much the same three times running, so the dart has settled
+      if (!l || Math.hypot(l.x - d.x, l.y - d.y) > 6) { this.same = 0; return; }
       const near = q => Math.hypot(q.x - this.spot.x, q.y - this.spot.y); if (near(l) < near(d)) { d.x = l.x; d.y = l.y; } // trust the frame that saw more of the point
-      this.last = null; this.blocked = 0;
+      if (++this.same < 2) return;
+      this.last = null; this.same = 0;
       // If those pixels now match the empty board, a dart has been pulled out rather than thrown.
-      const g = this.gain(cur, this.empty); let same = 0;
-      for (const i of d.pts) { const o = i * 3; if (Math.max(Math.abs(cur[o] - this.empty[o] * g), Math.abs(cur[o + 1] - this.empty[o + 1] * g), Math.abs(cur[o + 2] - this.empty[o + 2] * g)) < STRONG) same++; }
+      const g = this.gain(cur, this.empty); let back = 0;
+      for (const i of d.pts) { const o = i * 3; if (Math.max(Math.abs(cur[o] - this.empty[o] * g[0]), Math.abs(cur[o + 1] - this.empty[o + 1] * g[1]), Math.abs(cur[o + 2] - this.empty[o + 2] * g[2])) < STRONG) back++; }
       this.ref = cur;
-      if (same > d.pts.length * .6) { this.pulling = true; return; }
+      if (back > d.pts.length * .6) { this.pulling = true; return; }
       if (this.pulling || this.darts.length >= 3) return;
-      const { seg, gap } = segment(d.x, d.y); this.darts.push(d);
+      const { seg, gap } = segment(d.x, d.y);
+      if (seg === 'M') { this.stray = true; this.on.stray(); return; } // off the board: never guessed at, counted when the darts come out
+      this.darts.push(d);
       this.on.dart(seg, d.x, d.y, gap < 2.5 || d.sure < .35 || d.long < 25);
     }
   }
-  return { Eye, snap, homography, project, segment, cameraSpot, ANCHORS, NUMS, R };
+  return { Eye, snap, find, homography, project, segment, cameraSpot, ANCHORS, NUMS, R };
 })();
 if (typeof module !== 'undefined') module.exports = DartEye;
