@@ -18,6 +18,8 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 **Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles.
 
+**Camera scoring (beta).** Stand your phone near the board and it scores for you, reading each dart out loud. See [below](#camera-scoring-beta).
+
 ## The games
 
 **Lock On.** Pick a number and hit it as many times in a row as you can. Doubles and trebles count the same as singles. Tap +1 for each hit, or +3 when all three darts land. One miss and you're back to 0. The board shows your best run on every number.
@@ -38,6 +40,18 @@ Open the link above on your phone, then:
 - **Android:** in Chrome, open the menu, then Add to Home screen or Install app.
 
 It opens full screen with its own icon, and works without a connection after the first visit.
+
+## Camera scoring (beta)
+
+Tap the camera button in any game.
+
+1. Stand the phone about 60 cm from the board, below it or to one side, looking up at an angle. Not straight on, and out of the way of bounce-outs.
+2. Pull all your darts out and drag the four dots to the outer edge of the doubles at 20, 6, 3 and 11. The lines snap to the wires.
+3. Throw. When you pull your darts out, any it didn't see count as missed.
+
+If it gets one wrong, tap **Fix** and tap what it really was. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got about five darts in six exactly right, so expect mistakes.
+
+Everything happens on your phone. No pictures are saved or sent.
 
 ## Your scores
 
@@ -86,6 +100,7 @@ Every game is one object in the `MODES` list in `index.html`. Add another and th
 | `recent(rec)` | Values for the recent results chart |
 | `result(game)`, `options(game)` | Optional: end of game panel, extra menu choices |
 | `match` | Optional: `turns`, `rule`, `score` and `show`, to allow pass and play. Add 1 to `game.tn` when a turn ends |
+| `cam(game, segment)` | Optional: the action for a dart the camera saw, such as `dart:T20` |
 
 Call `logDart(id, aim, got)` for each dart, and give the game a letter in `LETTER`, so it counts towards Your board.
 
@@ -96,7 +111,8 @@ A button with `data-act="name:value"` calls `act` with that name and value. `boa
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The whole app |
+| `index.html` | The app |
+| `camera.js` | Camera scoring: finds the board, spots new darts and works out the segment |
 | `manifest.webmanifest`, `icons/` | Name and icons for the home screen |
 | `sw.js` | Lets the app open offline |
 
