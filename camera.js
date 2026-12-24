@@ -293,7 +293,7 @@ const DartEye = (() => {
       }
 
       // Someone at the board: a big part of the view is changing. Score nothing until it has been calm for a second or so.
-      if (moved > area * .035) { this.busy = 8; this.last = null; this.same = 0; }
+      if (moved > area * .035) { this.busy = 8; this.last = null; }
       if (this.darts.length || this.pulling || this.stray) {
         if (this.compare(cur, this.empty) < 40) {
           if (++this.clear >= 2) { const had = this.darts.length || this.pulling; this.darts = []; this.pulling = this.stray = false; this.clear = this.busy = 0; this.last = null; this.empty = this.ref = cur; if (had) this.on.cleared(); }
@@ -316,12 +316,13 @@ const DartEye = (() => {
       }
       if (changed < 40) { this.last = null; if (++this.quiet > 20) { this.quiet = 0; this.ref = cur; if (!this.darts.length && !this.pulling && !this.stray) this.empty = cur; } return; } // follow slow changes in the light
       this.quiet = 0;
-      const d = moved > area * .01 ? null : this.findDart(); if (!d) { this.last = null; return; }
-      const l = this.last; this.last = d;                             // must look much the same three times running, so the dart has settled
-      if (!l || Math.hypot(l.x - d.x, l.y - d.y) > 6) { this.same = 0; return; }
-      const near = q => Math.hypot(q.x - this.spot.x, q.y - this.spot.y); if (near(l) < near(d)) { d.x = l.x; d.y = l.y; } // trust the frame that saw more of the point
-      if (++this.same < 2) return;
-      this.last = null; this.same = 0;
+      const d = moved > area * .01 ? null : this.findDart();
+      // It has landed when three of the last six looks agree. One bad frame doesn't spoil it, and a passing hand never agrees with itself.
+      const reads = this.last || []; reads.push(d); if (reads.length > 6) reads.shift(); this.last = reads; if (!d) return;
+      const near = q => Math.hypot(q.x - this.spot.x, q.y - this.spot.y), alike = reads.filter(q => q && Math.hypot(q.x - d.x, q.y - d.y) < 5);
+      if (alike.length < 3) return;
+      const best = alike.sort((a, b) => near(a) - near(b))[0]; d.x = best.x; d.y = best.y; // trust the look that saw most of the point
+      this.last = null;
       // If those pixels now match the empty board, a dart has been pulled out rather than thrown.
       const g = this.gain(cur, this.empty); let back = 0;
       for (const i of d.pts) { const o = i * 3; if (Math.max(Math.abs(cur[o] - this.empty[o] * g[0]), Math.abs(cur[o + 1] - this.empty[o + 1] * g[1]), Math.abs(cur[o + 2] - this.empty[o + 2] * g[2])) < STRONG) back++; }
@@ -329,7 +330,7 @@ const DartEye = (() => {
       if (back > d.pts.length * .6) { this.pulling = true; return; }
       if (this.pulling || this.darts.length >= 3) return;
       const { seg, gap } = segment(d.x, d.y);
-      if (seg === 'M') { this.stray = true; this.on.stray(); return; } // off the board: never guessed at, counted when the darts come out
+      if (seg === 'M') { this.stray = true; this.on.stray(); return; } // off the board, or its point is hidden behind another dart: never guessed at
       this.darts.push(d);
       this.on.dart(seg, d.x, d.y, gap < 2.5 || d.sure < .35 || d.long < 25);
     }

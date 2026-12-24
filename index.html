@@ -804,7 +804,7 @@ function camSetup(note = '') {
       <div class="row">${key('camfind', 'Find the board', '', 'alt sm')}${key('camturn', 'Turn it one way', '', 'alt sm')}</div>
       ${key('camsave', 'Lines match, start')}<div class="row">${key('camoff', 'Turn off', '', 'alt sm')}${key('close', 'Cancel', '', 'alt sm')}</div>` :
       `<p>Your phone watches the board and scores for you, then reads each dart out loud.</p>
-      <ol class="steps2"><li>Stand the phone about 60 cm from the board, below it or to one side, looking up at an angle. Not straight on, and out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Press start, then walk back. It says “Ready” out loud once you’re clear and it’s watching.</li></ol>
+      <ol class="steps2"><li>Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side beats directly below, because darts hide each other less. Keep it out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Press start, then walk back. It says “Ready” out loud once you’re clear and it’s watching.</li></ol>
       <p>It’s early days and it will get some wrong, especially close to a wire. Tap Fix when it does. Pictures never leave your phone.</p>
       ${key('camstart', 'Start camera')}${key('close', 'Not now', '', 'alt sm')}`}`);
   if (live) camLineUp();
@@ -823,9 +823,11 @@ function camHunt() {
 function camWatch(wait) {
   const v = eyeVideo(); db.cam = { pts: cam.pts, w: v.videoWidth, h: v.videoHeight };
   cam.eye = new DartEye.Eye(cam.pts, v.videoWidth, v.videoHeight, { dart: camDart, cleared: camCleared, status: camSay, ready: camReady, moved: camMoved,
-    stray: () => camSay('Off the board? It counts as a miss when you pull your darts out.') }, wait);
+    stray: camStray }, wait);
   cam.eye.carry = cam.n > 0;
 }
+/** Something landed, but either off the board or with its point hidden. Better to ask than guess. */
+function camStray() { const c = now(); if (!c || cam.wait || $('#dlg').open) return; camSay('Didn’t catch that one. Tap it, or it’s a miss.'); speak('Didn’t catch that one'); }
 function camReady() { // you're clear: tidy up the line-up in case the tap nudged the phone, then go
   const was = cam.pts.map(p => [...p]); camSnap();
   if (cam.match < GOOD_MATCH) cam.pts = was;
