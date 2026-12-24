@@ -181,7 +181,7 @@ const DartEye = (() => {
       }
       this.mask = new Uint8Array(N); this.reset();
     }
-    reset() { this.empty = this.ref = null; this.darts = []; this.last = null; this.clear = 0; this.blocked = 0; this.pulling = this.stray = this.carry = false; this.steady = 0; this.busy = 0; this.quiet = 0; this.prev = null; }
+    reset() { this.empty = this.ref = null; this.darts = []; this.inBoard = []; this.last = null; this.clear = 0; this.blocked = 0; this.pulling = this.stray = this.carry = false; this.steady = 0; this.busy = 0; this.quiet = 0; this.knocks = 0; this.prev = null; }
 
     /** Flatten one frame. px is the RGBA data of the crop. */
     flatten(px) {
@@ -274,11 +274,35 @@ const DartEye = (() => {
         again = false;
         for (let s = end - 5 * PX; s > end - 26 * PX; s -= .5) if (hit(s)) { const e = trace(s, 4); if (s - e > 11 * PX) { end = e; again = true; break; } s = e; }
       }
+      // A dart changes one place. If most of the change is elsewhere, the phone or board has been knocked.
+      let away = 0; for (let k = 0; k < n; k++) if (Math.abs((Y[k] - y) * u - (X[k] - x) * v) > 28 * PX) away++;
+      if (away > n * .65 && away > 200) return { knock: true };
       let wide = 0, m = 0; for (let k = 0; k < n; k++) { const a = X[k] - x, b = Y[k] - y, t = a * u + b * v; if (t > lo && t < lo + 28 * PX && Math.abs(b * u - a * v) < 40 * PX) { wide += Math.abs(b * u - a * v); m++; } }
       if (m && wide / m > 13 * PX) return null;                       // a hand or an arm
       end += .7 * PX;                                                 // blur makes the tip look slightly long
       return { x: (x + u * end) / PX - HALF, y: (y + v * end) / PX - HALF, long, sure: top.sure, pts };
     }
+
+    /** Remember what a dart looks like, so we can tell when it has been pulled out. */
+    keep(d, cur) { const look = new Uint8Array(d.pts.length * 3); d.pts.forEach((i, k) => { for (let c = 0; c < 3; c++) look[k * 3 + c] = cur[i * 3 + c]; }); this.inBoard.push({ pts: d.pts, look }); }
+    /** Have all the darts gone? Each spot where one was should look more like bare board than like the dart.
+        The rest of the picture doesn't have to match: pulling darts nudges the board, leaves holes and changes the light. */
+    gone(cur, empty = this.empty, darts = this.inBoard) {
+      if (!darts.length) return false; const g = this.gain(cur, empty);
+      return darts.every(({ pts, look }) => {
+        let bare = 0, n = 0;
+        pts.forEach((i, k) => {
+          let a = 0, b = 0, apart = 0; for (let c = 0; c < 3; c++) { const e = empty[i * 3 + c] * g[c], l = look[k * 3 + c] * g[c], v = cur[i * 3 + c]; a = Math.max(a, Math.abs(v - e)); b = Math.max(b, Math.abs(v - l)); apart = Math.max(apart, Math.abs(e - l)); }
+          if (apart < STRONG) return; n++; if (a < b && a < 60) bare++;
+        });
+        return n < 15 || bare > n * .6;
+      });
+    }
+    /** Carry the darts over from another Eye after lining up again. */
+    adopt(old) { if (old && old.inBoard.length) this.old = { darts: old.darts, inBoard: old.inBoard, empty: old.empty }; }
+
+    /** Start a fresh visit from this frame. */
+    wipe(cur) { this.darts = []; this.inBoard = []; this.pulling = this.stray = this.carry = false; this.clear = this.busy = 0; this.last = null; this.empty = this.ref = cur; this.on.cleared(); }
 
     /** Give it one frame. Calls back when a dart lands or the board is cleared. */
     see(px) {
@@ -288,18 +312,20 @@ const DartEye = (() => {
       // Before the first throw: wait until nothing has moved for a while, so nobody is mistaken for a dart.
       if (!this.empty) {
         this.steady = moved < 60 ? this.steady + 1 : 0;
-        if (this.steady >= this.wait) { this.empty = this.ref = cur; this.steady = 0; this.on.ready(); } else this.on.status('Step back. I’ll say when I’m ready.');
+        if (this.steady >= this.wait) {
+          this.empty = this.ref = cur; this.steady = 0; const o = this.old; this.old = null;
+          if (o && this.gone(cur, o.empty, o.inBoard)) return this.on.cleared();
+          if (o) { this.darts = o.darts; this.inBoard = o.inBoard; this.empty = o.empty; }
+          this.on.ready(!!o);
+        } else this.on.status('Step back. I’ll say when I’m ready.');
         return;
       }
 
       // Someone at the board: a big part of the view is changing. Score nothing until it has been calm for a second or so.
       if (moved > area * .035) { this.busy = 8; this.last = null; }
-      if (this.darts.length || this.pulling || this.stray) {
-        if (this.compare(cur, this.empty) < 40) {
-          if (++this.clear >= 2) { const had = this.darts.length || this.pulling; this.darts = []; this.pulling = this.stray = false; this.clear = this.busy = 0; this.last = null; this.empty = this.ref = cur; if (had) this.on.cleared(); }
-          return;
-        }
-        this.clear = 0;
+      if (this.inBoard.length) {
+        this.clear = moved < 150 && this.gone(cur) ? this.clear + 1 : 0;
+        if (this.clear >= 4) return this.wipe(cur);
       }
       const changed = this.compare(cur, this.ref);
       if (changed > area * .06) {
@@ -311,12 +337,14 @@ const DartEye = (() => {
       if (this.busy) {
         if (moved > 60 || --this.busy) return;
         // Calm again. Whatever is different now is not a dart that was just thrown.
-        this.ref = cur; if (!this.darts.length) { this.empty = cur; this.pulling = this.stray = false; if (this.carry) { this.carry = false; this.on.cleared(); } }
+        this.ref = cur; if (!this.inBoard.length) { if (this.carry) return this.wipe(cur); this.empty = cur; this.pulling = false; }
         return;
       }
-      if (changed < 40) { this.last = null; if (++this.quiet > 20) { this.quiet = 0; this.ref = cur; if (!this.darts.length && !this.pulling && !this.stray) this.empty = cur; } return; } // follow slow changes in the light
+      if (changed < 40) { this.last = null; if (++this.quiet > 20) { this.quiet = 0; this.ref = cur; if (!this.inBoard.length && !this.pulling) this.empty = cur; } return; } // follow slow changes in the light
       this.quiet = 0;
       const d = moved > area * .01 ? null : this.findDart();
+      if (d && d.knock) { this.last = null; if (++this.knocks >= 3) { this.knocks = 0; this.on.moved(); } return; }
+      this.knocks = 0;
       // It has landed when three of the last six looks agree. One bad frame doesn't spoil it, and a passing hand never agrees with itself.
       const reads = this.last || []; reads.push(d); if (reads.length > 6) reads.shift(); this.last = reads; if (!d) return;
       const near = q => Math.hypot(q.x - this.spot.x, q.y - this.spot.y), alike = reads.filter(q => q && Math.hypot(q.x - d.x, q.y - d.y) < 5);
@@ -329,7 +357,7 @@ const DartEye = (() => {
       this.ref = cur;
       if (back > d.pts.length * .6) { this.pulling = true; return; }
       if (this.pulling || this.darts.length >= 3) return;
-      const { seg, gap } = segment(d.x, d.y);
+      const { seg, gap } = segment(d.x, d.y); this.keep(d, cur);
       if (seg === 'M') { this.stray = true; this.on.stray(); return; } // off the board, or its point is hidden behind another dart: never guessed at
       this.darts.push(d);
       this.on.dart(seg, d.x, d.y, gap < 2.5 || d.sure < .35 || d.long < 25);
