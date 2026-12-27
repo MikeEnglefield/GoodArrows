@@ -16,7 +16,7 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 **Progress.** Your three-dart average, checkout percentage and hit rates over time, with your records and head-to-head results. Every mate you play gets their own page too.
 
-**Pass and play.** Two to four players take turns on one device, in any of the five practice games. You throw first, and your darts still count towards your own bests.
+**Play with mates.** Two to four players take turns on one device, in any of the five practice games. You throw first, and your darts still count towards your own bests.
 
 **Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles. Bored of a drill? Swap it without losing any time.
 
@@ -68,7 +68,7 @@ Scores are saved in your browser, on your device. There's no account and nothing
 - Each device, and sometimes each browser or home screen app, keeps its own scores.
 - Safari can clear a website's data if you don't visit for a while. Adding the app to your home screen helps avoid that.
 
-To move scores or keep them safe, open Settings from the button on the home screen and use **Copy backup** and **Restore**. You can also add your name there, so the app knows who to cheer for.
+To move scores or keep them safe, open **Settings** from the menu bar and use **Copy backup** and **Restore**. You can also add your name there, so the app knows who to cheer for.
 
 **Reload the app**, also in Settings, fetches the latest version without touching your scores.
 
@@ -100,7 +100,7 @@ Every game is one object in the `MODES` list in `index.html`. Add another and th
 
 | Part | What it does |
 | --- | --- |
-| `id`, `name`, `blurb`, `how`, `colour`, `on` | Name, wording, background and text colours |
+| `id`, `name`, `blurb`, `how`, `lit`, `deep` | Name, wording, and the stage colours (lit by the board, dark at the edges). Add an emblem to `EMBLEMS` too |
 | `rec()` | Blank saved records |
 | `start(rec, previous)` | State for a new game |
 | `act(game, rec, action, ...args)` | Handles a tap and updates the game and records |
