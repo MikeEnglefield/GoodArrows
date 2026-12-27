@@ -6,7 +6,7 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 **Play it: https://mikeenglefield.github.io/GoodArrows/**
 
-![The home screen, Checkout, Bob's 27 and Your board on a phone](docs/screens.png)
+![The home screen, Match play, Checkout and Your board on a phone](docs/screens.png)
 
 ## What's in it
 
@@ -14,13 +14,19 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 **Your board.** Every dart you log builds a map of where you're strong and weak, for numbers and for doubles. Tap a number to see your hit rate and practise it.
 
-**Pass and play.** Two to four players take turns on one device, in any of the five games. You throw first, and your darts still count towards your own bests.
+**Progress.** Your three-dart average, checkout percentage and hit rates over time, with your records and head-to-head results. Every mate you play gets their own page too.
 
-**Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles.
+**Pass and play.** Two to four players take turns on one device, in any of the five practice games. You throw first, and your darts still count towards your own bests.
+
+**Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles. Bored of a drill? Swap it without losing any time.
+
+**A caller.** Reads out scores and what you require. Turn it off in Settings.
 
 **Camera scoring (beta).** Stand your phone near the board and it scores for you, reading each dart out loud. See [below](#camera-scoring-beta).
 
 ## The games
+
+**Match play.** Start from 501, 301, 201, 101 or any score you like, over as many legs and sets as you want. Play a mate, the computer (you choose its average) or on your own. Type your visit total, tap each dart, or use the camera. It keeps your best average for each starting score, your highest checkout, your quickest leg and your 180s.
 
 **Lock On.** Pick a number and hit it as many times in a row as you can. Doubles and trebles count the same as singles. Tap +1 for each hit, or +3 when all three darts land. One miss and you're back to 0. The board shows your best run on every number.
 
@@ -50,9 +56,9 @@ Tap the camera button in any game.
 3. Press start and walk back. It says "Ready" once you're clear.
 4. Throw. When you pull your darts out it moves on by itself and says "Ready" again. Any it didn't see count as missed. If it doesn't move on, tap **Next**.
 
-If it gets one wrong, tap **Fix** and tap what it really was. If it says it didn't catch one, tap where it landed. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got between three in four and five in six darts exactly right, so expect mistakes.
+If a dart is close to a wire, it tells you and shows a button for the other bed. If it gets one wrong, tap **Fix** and tap what it really was. It learns from small corrections. If it says it didn't catch one, tap where it landed. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got about five darts in six exactly right, so expect mistakes. **Save a test clip**, on the camera screen after a few visits, saves pictures of what it saw and what it scored, which is the best way to help improve it.
 
-Everything happens on your phone. No pictures are saved or sent.
+Everything happens on your phone. No pictures leave it unless you save a test clip and send it yourself.
 
 ## Your scores
 
@@ -68,12 +74,14 @@ To move scores or keep them safe, open Settings from the button on the home scre
 
 ## Keyboard shortcuts
 
+In Match play, type your visit total and press `Enter`.
+
 | Key | Lock On | Checkout and Ladder | Barney | Bob's 27 | Warm up |
 | --- | --- | --- | --- | --- | --- |
 | `0` | Missed | Miss | Miss | None hit | |
 | `1` | One dart hit | Hit the suggested dart | Single | 1 hit | Start or pause |
-| `2` | | | Double | 2 hits | Skip |
-| `3` | All three hit | | Treble | 3 hits | |
+| `2` | | | Double | 2 hits | Swap |
+| `3` | All three hit | | Treble | 3 hits | Skip |
 | `U` or `Backspace` | Undo | Undo | Undo | Undo | |
 
 ## Hosting
