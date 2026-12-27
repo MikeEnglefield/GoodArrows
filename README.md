@@ -26,7 +26,7 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 ## The games
 
-**Match play.** Start from 501, 301, 201, 101 or any score you like, over as many legs and sets as you want. Play a mate, the computer (you choose its average) or on your own. Type your visit total, tap each dart, or use the camera. It keeps your best average for each starting score, your highest checkout, your quickest leg and your 180s.
+**Match play.** Start from 501, 301, 201, 101 or any score you like, over as many legs and sets as you want, with double in, double out, both or neither. Decide who throws first with a coin toss or by bulling up. Play a mate, the computer (you choose its average) or on your own. Type your visit total, tap each dart, or use the camera. It keeps your best average for each starting score, your highest checkout, your quickest leg and your 180s.
 
 **Lock On.** Pick a number and hit it as many times in a row as you can. Doubles and trebles count the same as singles. Tap +1 for each hit, or +3 when all three darts land. One miss and you're back to 0. The board shows your best run on every number.
 

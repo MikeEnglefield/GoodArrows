@@ -113,6 +113,17 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 @media(min-width:800px) and (min-height:561px) and (orientation:landscape){.xp .num{font-size:clamp(90px,10vw,150px)}}
 @media(max-height:700px){.xp .num{font-size:60px}.xp p{font-size:14px}.tot .digits .key{font-size:28px;min-height:34px}}
 
+.coin{height:170px;display:grid;place-items:center;perspective:700px}
+.coin>div{width:140px;height:140px;position:relative;transform-style:preserve-3d}
+.coin span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:900 92px/1 var(--big);background:var(--aim);color:var(--ink);box-shadow:inset 0 0 0 7px var(--ink),inset 0 0 0 11px var(--aim),inset 0 0 0 13px var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin span+span{background:var(--sky);box-shadow:inset 0 0 0 7px var(--ink),inset 0 0 0 11px var(--sky),inset 0 0 0 13px var(--ink);transform:rotateX(180deg)}
+.coin.T>div{transform:rotateX(180deg)}
+.coin.toss>div{animation:tossH 1.4s cubic-bezier(.3,.1,.4,1)}.coin.toss.T>div{animation-name:tossT}
+@keyframes tossH{0%{transform:none}45%{transform:translateY(-60px) scale(1.25) rotateX(900deg)}100%{transform:rotateX(1800deg)}}
+@keyframes tossT{0%{transform:none}45%{transform:translateY(-60px) scale(1.25) rotateX(1000deg)}100%{transform:rotateX(1980deg)}}
+.bullart{height:min(300px,40vh)}
+.sheet .key:disabled{opacity:.35}
+
 /* ---------- progress ---------- */
 .page{min-height:100dvh;background:var(--ink);padding:calc(6px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));max-width:1180px;margin:auto}
 .page .top{margin-inline:-4px}
@@ -491,7 +502,7 @@ function throwDart(g, v, game) {
 }
 /** The parts of the screen that Checkout and the ladder share. */
 function dartScreen(g) {
-  const hand = g.next ? 3 : 3 - g.visit.length, rt = g.left > (g.out === 'S' ? 180 : 170) ? ['T20'] : route(g.left, hand, g.out), aim = rt[0];
+  const hand = g.next ? 3 : 3 - g.visit.length, rt = g.P && needIn(g) ? [inDouble(g.left)] : g.left > (g.out === 'S' ? 180 : 170) ? ['T20'] : route(g.left, hand, g.out), aim = rt[0];
   const ringOf = { S: ['s1', 's2'], D: ['d'], T: ['t'] };
   const isAim = (n, ring) => +aim.slice(1) === n && ringOf[aim[0]].includes(ring), code = (n, ring) => ring[0].toUpperCase() + n;
   const mult = db.mult || 'S';
@@ -526,18 +537,28 @@ function botDart(aim, sd) {
 }
 /** Can this score be finished in one visit? */
 const canOut = (n, out) => out === 'S' ? n <= 180 && ![179, 178, 176, 175, 173, 172, 169, 166, 163].includes(n) : n <= 170 && n > 1 && !BOGEY.includes(n);
+/** Double in: nothing counts until you hit a double. */
+const needIn = (g, i = g.turn) => g.inn === 'D' && !g.P[i].in;
+const inDouble = left => 'D' + (left <= 40 && left % 2 === 0 ? left / 2 : Math.max(1, Math.min(20, Math.floor((left - 2) / 2))));
+/** Fewest darts to finish when the first scoring dart has to be a double. 4 means it can't be done in one visit. */
+function inOut(n, out) {
+  let best = 4; for (const d of [...Array(20).keys()].map(i => 2 * i + 2).concat(50)) { const l = n - d; if (l === 0) return 1; if (l > 0 && canOut(l, out)) best = Math.min(best, 1 + minDarts(l, out)); } return best;
+}
+const finishable = (g, left, i = g.turn) => needIn(g, i) ? inOut(left, g.out) <= 3 : canOut(left, g.out);
+/** Records are kept apart for double in, since it lowers averages: 501 and 501i. */
+const recKey = g => g.start + (g.inn === 'D' ? 'i' : ''), recName = k => String(k).replace('i', ' double in');
 const minDarts = (n, out) => out === 'S' ? Math.min(3, easyRoute(n).length) : par(n);
 const seat = start => ({ left: start, legs: 0, sets: 0, darts: 0, pts: 0, ld: 0, n180: 0, n140: 0, n100: 0, coV: 0, coH: 0, hi: 0, leg: 0, last: '' });
 
 /** Close off a visit: score it, then move to the next player (and play the computer's turn). */
 function endVisit(g, pts, darts, how, detail = '') {
   const id = g.ids[g.turn], p = g.P[g.turn], from = g.from, who = nameOf(id), human = id !== 'bot';
-  if (canOut(from, g.out)) { p.coV++; if (how === 'win') p.coH++; }
+  if (g.wasOut) { p.coV++; if (how === 'win') p.coH++; }
   p.darts += darts; p.ld += darts; p.pts += pts; p.left = from - pts;
   if (pts === 180) p.n180++; else if (pts >= 140) p.n140++; else if (pts >= 100) p.n100++;
-  p.last = how === 'bust' ? 'Bust' : String(pts); g.visit = []; g.next = false; g.tn = (g.tn || 0) + 1;
-  g.msg = `${who} ${who === 'You' ? 'scored' : 'scores'} ${pts}${detail}.`; if (how === 'bust') g.msg = `Bust${human ? '' : ' for the computer'}. Back to ${from}.`;
-  if (human) { sound(pts ? 'hit' : 'miss'); announce(how === 'bust' ? 'Bust' : pts === 180 ? 'One hundred and eighty!' : pts ? String(pts) : 'No score'); } else announce(how === 'bust' ? 'Computer busts' : `Computer, ${pts}`);
+  const shut = needIn(g); p.last = how === 'bust' ? 'Bust' : shut ? 'not in' : String(pts); g.visit = []; g.next = false; g.tn = (g.tn || 0) + 1;
+  g.msg = `${who} ${who === 'You' ? 'scored' : 'scores'} ${pts}${detail}.`; if (how === 'bust') g.msg = `Bust${human ? '' : ' for the computer'}. Back to ${from}.`; else if (shut) g.msg = `${who} still ${who === 'You' ? 'need' : 'needs'} a double to start${detail}.`;
+  if (human) { sound(pts ? 'hit' : 'miss'); announce(how === 'bust' ? 'Bust' : pts === 180 ? 'One hundred and eighty!' : pts ? String(pts) : shut ? 'Not in' : 'No score'); } else announce(how === 'bust' ? 'Computer busts' : shut ? 'Computer, not in' : `Computer, ${pts}`);
   if (human) {
     const x = statsOf(id); x.top = Math.max(x.top || 0, pts); if (pts === 180) { x.n180++; shout(180, 'Maximum'); }
     if (how === 'win' && from > p.hi) p.hi = from;
@@ -547,12 +568,13 @@ function endVisit(g, pts, darts, how, detail = '') {
   g.turn = (g.turn + 1) % g.ids.length; toThrow(g);
 }
 function toThrow(g) {
-  const p = g.P[g.turn]; g.left = g.from = p.left; g.visit = []; g.next = false;
-  if (g.ids[g.turn] !== 'bot') { const n = nameOf(g.ids[g.turn]); if (canOut(p.left, g.out)) announce(`${n}, you require ${p.left}`); return; }
+  const p = g.P[g.turn]; g.left = g.from = p.left; g.visit = []; g.next = false; g.wasOut = finishable(g, p.left);
+  if (g.ids[g.turn] !== 'bot') { const n = nameOf(g.ids[g.turn]); if (g.wasOut) announce(`${n}, you require ${p.left}`); return; }
   // The computer's whole visit happens at once.
   const sd = wobble(g.bot), thrown = []; let left = p.left, how = '';
   while (thrown.length < 3 && !how) {
-    const aim = left > 170 ? 'T20' : route(left, 3 - thrown.length, g.out)[0], v = botDart(aim, sd), l = left - (v === 'M' ? 0 : value(v)); thrown.push(v);
+    const shut = needIn(g), aim = shut ? inDouble(left) : left > 170 ? 'T20' : route(left, 3 - thrown.length, g.out)[0], v = botDart(aim, sd); thrown.push(v);
+    if (shut && v[0] !== 'D') continue; p.in = true; const l = left - (v === 'M' ? 0 : value(v));
     if (l === 0 && (g.out === 'S' || v[0] === 'D')) { how = 'win'; left = 0; } else if (l < 0 || (g.out !== 'S' && l < 2)) how = 'bust'; else left = l;
   }
   endVisit(g, how === 'bust' ? 0 : p.left - left, how === 'win' ? thrown.length : 3, how, ` (${thrown.map(say).join(', ')})`);
@@ -564,17 +586,17 @@ function legWon(g, i) {
   else g.starter = (g.starter + 1) % g.ids.length;
   g.msg = `${what === 'set' ? 'Set' : 'Leg'} to ${who === 'You' ? 'you' : who} in ${plural(p.ld, 'dart')}.`; announce(`Game shot, and the ${what}, ${who}`);
   if (g.ids[i] !== 'bot') sound('win'); flash(who, `${who === 'You' ? 'win' : 'wins'} the ${what}`);
-  g.P.forEach(q => { q.left = g.start; q.ld = 0; q.last = ''; }); g.turn = g.starter; toThrow(g);
+  g.P.forEach(q => { q.left = g.start; q.ld = 0; q.last = ''; q.in = false; }); g.turn = g.starter; toThrow(g);
 }
 function matchWon(g, i) {
   g.done = true; g.win = i; g.left = 0; g.best = {}; announce(`Game shot, and the match, ${nameOf(g.ids[i])}`);
   g.ids.forEach((id, k) => {
-    if (id === 'bot') return; const p = g.P[k], x = statsOf(id), a = avg(p.pts, p.darts), b = x.by[g.start] ||= { n: 0, avg: 0, leg: 0 }, foe = g.ids[1 - k], new1 = [];
+    if (id === 'bot') return; const p = g.P[k], x = statsOf(id), a = avg(p.pts, p.darts), b = x.by[recKey(g)] ||= { n: 0, avg: 0, leg: 0 }, foe = g.ids[1 - k], new1 = [];
     if (b.avg && a > b.avg) new1.push('average'); b.avg = Math.max(b.avg, Math.round(a * 100) / 100); b.n++;
     if (p.leg) { if (b.leg && p.leg < b.leg) new1.push('leg'); b.leg = b.leg ? Math.min(b.leg, p.leg) : p.leg; }
     x.co = [x.co[0] + p.coH, x.co[1] + p.coV];
     if (foe) { x[k === i ? 'won' : 'lost']++; const v = x.vs[foe] ||= [0, 0]; v[k === i ? 0 : 1]++; }
-    x.hist.push({ d: today(), s: g.start, a: Math.round(a * 10) / 10, h: p.coH, c: p.coV, o: foe || '', w: foe ? (k === i ? 1 : -1) : 0 }); if (x.hist.length > 300) x.hist.shift();
+    x.hist.push({ d: today(), s: recKey(g), a: Math.round(a * 10) / 10, h: p.coH, c: p.coV, o: foe || '', w: foe ? (k === i ? 1 : -1) : 0 }); if (x.hist.length > 300) x.hist.shift();
     g.best[id] = new1;
   });
   sound('win'); if (g.ids[i] !== 'bot' || Object.values(g.best).some(b => b.length)) party();
@@ -584,46 +606,47 @@ const MODES = [
 {
   id: 'x01', name: 'Match play', colour: 'var(--sky)', on: '#1a1822', wide: true,
   blurb: '501, 301 and more, against a mate, the computer or the clock',
-  how: 'Score down from your starting number to exactly 0. With double out, the last dart has to be a double or the bull. Type your visit total, or switch to Darts and tap each one. The throw swaps every leg. Averages are for three darts. Checkout percentage is how often you finish when you start a visit on a score you could take out.',
+  how: 'Score down from your starting number to exactly 0. With double out, the last dart has to be a double or the bull. With double in, nothing counts until you hit a double, so type only what you scored from that dart on, or 0 if you didn’t get in. Type your visit total, or switch to Darts and tap each one. The throw swaps every leg. Averages are for three darts. Checkout percentage is how often you finish when you start a visit on a score you could take out.',
   cam: (g, s) => 'dart:' + s,
   rec: () => ({ log: [] }),
   start(r, p) { // a rematch swaps who throws first
-    const c = p || { start: 501, out: 'D', legs: 1, sets: 1, ids: ['me'], bot: 0, first: 0 }, first = p && p.P ? (p.first + 1) % p.ids.length : c.first || 0;
-    const g = { start: c.start, out: c.out, legs: c.legs, sets: c.sets, ids: [...c.ids], bot: c.bot, first, starter: first, setStart: first, turn: first, P: c.ids.map(() => seat(c.start)), visit: [], next: false, tn: 0, done: false, msg: '' };
+    const c = p || { start: 501, inn: 'S', out: 'D', legs: 1, sets: 1, ids: ['me'], bot: 0, first: 0 }, first = p && p.P ? (p.first + 1) % p.ids.length : c.first || 0;
+    const g = { start: c.start, inn: c.inn || 'S', out: c.out, legs: c.legs, sets: c.sets, ids: [...c.ids], bot: c.bot, first, starter: first, setStart: first, turn: first, P: c.ids.map(() => seat(c.start)), visit: [], next: false, tn: 0, done: false, msg: '' };
     toThrow(g); callNext = ''; g.msg = g.tn ? g.msg : `${nameOf(g.ids[first])} to throw first.`; return g;
   },
-  best() { const x = statsOf('me'), k = Object.keys(x.by).sort((a, b) => x.by[b].n - x.by[a].n)[0], g = db.play.x01; return g && !g.done ? 'Match in progress' : k ? `Best ${k} average ${one(x.by[k].avg)}${x.hiCo ? `, highest checkout ${x.hiCo}` : ''}` : 'Set up your first match'; },
+  best() { const x = statsOf('me'), k = Object.keys(x.by).sort((a, b) => x.by[b].n - x.by[a].n)[0], g = db.play.x01; return g && !g.done ? 'Match in progress' : k ? `Best ${recName(k)} average ${one(x.by[k].avg)}${x.hiCo ? `, highest checkout ${x.hiCo}` : ''}` : 'Set up your first match'; },
   recent: r => ({ title: '', vals: [] }),
   act(g, r, a, v, k, how) {
     if (g.done) return; const id = g.ids[g.turn]; guest = id !== 'me'; guestName = guest ? nameOf(id) : null; db.typed = '';
-    if (a === 'visit') { countDarts(+k); endVisit(g, +v, +k, how || (g.from - v === 0 ? 'win' : '')); }
+    if (a === 'visit') { countDarts(+k); if (+v || how === 'bust') g.P[g.turn].in = true; endVisit(g, +v, +k, how || (g.from - v === 0 ? 'win' : '')); }
     if (a === 'dart') {
-      const lit = +v.slice(1), aim = g.left <= 170 ? route(g.left, 3 - g.visit.length, g.out)[0] : [19, 3, 7, 17].includes(lit) ? 'T19' : 'T20'; // early on, go by where it landed
-      countDarts(1); logDart('x01', aim, v); g.visit.push(v); const left = g.left - (v === 'M' ? 0 : value(v)), any = g.out === 'S';
+      const shut = needIn(g), lit = +v.slice(1), aim = shut ? inDouble(g.left) : g.left <= 170 ? route(g.left, 3 - g.visit.length, g.out)[0] : [19, 3, 7, 17].includes(lit) ? 'T19' : 'T20'; // early on, go by where it landed
+      countDarts(1); logDart('x01', aim, v); g.visit.push(v); if (shut && v[0] === 'D') g.P[g.turn].in = true;
+      const left = g.left - (v === 'M' || (shut && v[0] !== 'D') ? 0 : value(v)), any = g.out === 'S';
       if (left === 0 && (any || v[0] === 'D')) endVisit(g, g.from, g.visit.length, 'win');
       else if (left < 0 || (!any && left < 2)) endVisit(g, 0, 3, 'bust');
-      else { g.left = left; if (g.visit.length === 3) endVisit(g, g.from - left, 3, ''); else { sound(v === 'M' ? 'miss' : 'hit'); g.msg = `${g.from - left} so far.`; } }
+      else { g.left = left; if (g.visit.length === 3) endVisit(g, g.from - left, 3, ''); else { sound(v === 'M' ? 'miss' : 'hit'); g.msg = needIn(g) ? 'Not in yet. You need a double.' : shut ? `You’re in! ${g.from - left} so far.` : `${g.from - left} so far.`; } }
     }
     guest = false; guestName = null;
   },
   view(g) {
     const solo = g.ids.length === 1, d = g.done ? null : dartScreen(g), byDart = cam.on || db.entry === 'dart' || g.visit.length > 0;
     const card = (id, i) => { const p = g.P[i], on = i === g.turn && !g.done; return `<div class="${on || solo ? 'on' : ''}"><div class="who"><span>${esc(nameOf(id))}</span><span>${solo ? `Leg ${Math.min(g.legs, p.legs + 1)} of ${g.legs}` : `${g.sets > 1 ? `${p.sets} set${p.sets === 1 ? '' : 's'}, ` : ''}${plural(p.legs, 'leg')}`}</span></div>
-      <div class="num" data-pop="${on ? g.left : p.left}">${on ? g.left : p.left}</div><p>Average ${one(avg(p.pts, p.darts))}${p.last ? `, last ${p.last}` : ''}</p></div>`; };
+      <div class="num" data-pop="${on ? g.left : p.left}">${on ? g.left : p.left}</div><p>Average ${one(avg(p.pts, p.darts))}${p.last ? `, last ${p.last}` : ''}${needIn(g, i) && !g.done ? '<br>Double to start' : ''}</p></div>`; };
     const t = db.typed || '', total = `<div class="tot"><div class="typed"><output aria-label="Visit total" aria-live="polite">${t || '<span style="opacity:.35">Total</span>'}</output></div>
       <div class="quick">${[26, 41, 45, 60, 81, 85, 100, 140].map(n => `<button class="key" data-act="xgo:${n}">${n}</button>`).join('')}</div>
       <div class="digits">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-act="xkey:${n}" data-key="${n}">${n}</button>`).join('')}<button class="key" data-act="xdel" data-key="Delete" aria-label="Delete last digit">Del</button><button class="key" data-act="xkey:0" data-key="0">0</button><button class="key" data-act="xgo:180">180</button></div></div>`;
     return {
-      score: `<div class="x01"><div class="xp">${g.ids.map(card).join('')}</div>${g.done ? '' : byDart ? `${d.slots}${g.left <= 180 && canOut(g.left, g.out) ? d.route : ''}` : canOut(g.left, g.out) ? d.route : ''}</div>`,
+      score: `<div class="x01"><div class="xp">${g.ids.map(card).join('')}</div>${g.done ? '' : byDart ? `${d.slots}${needIn(g) || canOut(g.left, g.out) ? d.route : ''}` : !needIn(g) && canOut(g.left, g.out) ? d.route : ''}</div>`,
       board: g.done ? board() : byDart ? d.board : total,
       ctl: g.done ? key('new', 'Rematch', '', 'dark') : byDart ? `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('keypad', db.keypad ? 'Board' : 'Keypad')}${cam.on ? '' : key('entry', 'Totals')}</div>` : `<div class="row">${key('xbust', 'Bust', '', 'dark')}${key('xenter', 'Enter', '', 'hot', 'Enter')}${key('entry', 'Darts')}</div>`
     };
   },
   result(g) {
     const solo = g.ids.length === 1, who = nameOf(g.ids[g.win]), row = (t, f) => `<tr><td>${t}</td>${g.P.map((p, i) => `<td>${f(p, i)}</td>`).join('')}</tr>`;
-    const tags = g.ids.flatMap(id => { guestName = id === 'me' ? null : nameOf(id); const w = wellDone(); guestName = null; return (g.best[id] || []).map(b => `<div class="tag">${b === 'average' ? `Best ${g.start} average` : `Quickest ${g.start} leg`}. ${w}</div>`); }).join('');
+    const tags = g.ids.flatMap(id => { guestName = id === 'me' ? null : nameOf(id); const w = wellDone(); guestName = null; return (g.best[id] || []).map(b => `<div class="tag">${b === 'average' ? `Best ${recName(recKey(g))} average` : `Quickest ${recName(recKey(g))} leg`}. ${w}</div>`); }).join('');
     return `${tags}<h2>${solo ? 'All done' : who === 'You' ? 'You win' : `${esc(who)} wins`}</h2>
-      <table class="res"><thead><tr><th>${g.start}, ${g.out === 'S' ? 'any finish' : 'double out'}</th>${g.ids.map(id => `<th>${esc(nameOf(id))}</th>`).join('')}</tr></thead><tbody>
+      <table class="res"><thead><tr><th>${g.start}, ${g.inn === 'D' ? (g.out === 'S' ? 'double in' : 'double in and out') : g.out === 'S' ? 'any finish' : 'double out'}</th>${g.ids.map(id => `<th>${esc(nameOf(id))}</th>`).join('')}</tr></thead><tbody>
       ${solo ? row('Darts thrown', p => p.darts) : row(g.sets > 1 ? 'Sets' : 'Legs', p => g.sets > 1 ? p.sets : p.legs)}${row('Average', p => one(avg(p.pts, p.darts)))}${row('Highest checkout', p => p.hi || '0')}${row('Checkouts', p => `${p.coH}/${p.coV}`)}${row('Best leg, darts', p => p.leg || 'None')}${row('180s', p => p.n180)}${row('100 or more', p => p.n100 + p.n140 + p.n180)}</tbody></table>
       <div class="row">${key('new', solo ? 'Go again' : 'Rematch')}${key('xsetup', 'Change', '', 'alt')}${key('home', 'Home', '', 'alt')}</div>`;
   }
@@ -1107,7 +1130,7 @@ setInterval(camLook, 140);
 
 /* ----- match play setup and typing ----- */
 function xSetup(note = '') {
-  const x = db.xs = { start: 501, custom: '701', out: 'D', legs: 3, sets: 1, opp: 'bot', bot: 45, first: 'me', name: '', ...db.xs }, mates = people().filter(p => p.id !== 'me');
+  const x = db.xs = { start: 501, custom: '701', inn: 'S', out: 'D', legs: 3, sets: 1, opp: 'bot', bot: 45, first: 'me', name: '', ...db.xs }, mates = people().filter(p => p.id !== 'me');
   if (!['none', 'bot', 'new'].includes(x.opp) && !person(x.opp)) x.opp = 'bot';
   const chips = (k, list) => `<div class="chips">${list.map(([v, t]) => `<button class="key alt sm" data-act="xset:${k}:${v}" aria-pressed="${String(x[k]) === String(v)}">${t}</button>`).join('')}</div>`, solo = x.opp === 'none';
   sheet(`<h2>Match play</h2><h3>Start from</h3>${chips('start', [[501, '501'], [301, '301'], [201, '201'], [101, '101'], ['custom', 'Custom']])}
@@ -1117,30 +1140,57 @@ function xSetup(note = '') {
     ${x.opp === 'bot' ? `<h3>Computer’s average</h3>${chips('bot', [[25, '25'], [35, '35'], [45, '45'], [60, '60'], [75, '75'], [85, '85']])}` : ''}
     <h3>${solo ? 'Legs to play' : 'Legs, best of'}</h3>${chips('legs', [1, 3, 5, 7, 9].map(n => [n, n]))}
     ${solo ? '' : `<h3>Sets, best of</h3>${chips('sets', [1, 3, 5, 7].map(n => [n, n]))}`}
+    <h3>Start on</h3>${chips('inn', [['S', 'Anything'], ['D', 'A double']])}
     <h3>Finish on</h3>${chips('out', [['D', 'A double'], ['S', 'Anything']])}
-    ${solo ? '' : `<h3>Who throws first?</h3>${chips('first', [['me', 'You'], ['opp', 'Them']])}`}
+    ${solo ? '' : `<h3>Who throws first?</h3>${chips('first', [['me', 'You'], ['opp', 'Them'], ['coin', 'Toss a coin'], ['bull', 'Bull up']])}`}
     <p role="status"><b>${note}</b></p><div class="row">${key('close', 'Cancel', '', 'alt')}${key('xstart', 'Game on')}</div>`);
 }
-function xStart() {
+/** Settle who throws first. */
+function coinSheet(call = '') {
+  const them = esc(nameOf(db.xs.opp)); if (!call) return sheet(`<h2>Toss a coin</h2><p>${esc(nameOf('me'))}, call it. Win the toss and you throw first.</p><div class="coin"><div><span>H</span><span>T</span></div></div>
+    <div class="row">${key('xcoin:H', 'Heads')}${key('xcoin:T', 'Tails')}</div>${key('xsetup', 'Back', '', 'alt sm')}`);
+  const fell = Math.random() < .5 ? 'H' : 'T', won = fell === call, face = fell === 'H' ? 'Heads' : 'Tails';
+  sheet(`<h2 id="cointext">In the air…</h2><div class="coin toss ${fell}"><div><span>H</span><span>T</span></div></div><p id="coinwho" role="status">You called ${call === 'H' ? 'heads' : 'tails'}.</p><button class="key" id="coingo" data-act="xfirst:${won ? 0 : 1}" disabled>Game on</button>`);
+  sound('tick'); setTimeout(() => {
+    const go = $('#coingo'); if (!go) return; const line = won ? 'You throw first.' : `${nameOf(db.xs.opp)} ${nameOf(db.xs.opp) === 'You' ? 'throw' : 'throws'} first.`;
+    $('#cointext').textContent = `${face}!`; $('#coinwho').innerHTML = `<b>${esc(line)}</b>`; go.disabled = false; sound('win'); if (db.voice !== false) speak(`${face}. ${line}`);
+  }, calm.matches ? 300 : 1500);
+}
+function bullSheet() {
+  const me = nameOf('me'), opp = db.xs.opp, them = nameOf(opp); let art = '', text = 'One dart each at the bull. Who was nearest?';
+  if (opp === 'bot') { // the computer really throws one
+    const sd = wobble(+db.xs.bot), g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), x = g() * sd, y = g() * sd, d = Math.hypot(x, y), at = DartEye.segment(x, y).seg;
+    text = `The computer’s dart is ${at === 'D25' ? 'in the bull' : at === 'S25' ? 'in the 25' : at === 'M' ? 'off the board' : `in the ${say(at).replace('T', 'treble ').replace('D', 'double ')}`}, ${Math.max(1, Math.round(d))} mm from the middle. Now throw yours. Who was nearest?`;
+    art = `<div class="bullart">${board({ extra: `<circle cx="${(x * 167 / 170).toFixed(1)}" cy="${(y * 167 / 170).toFixed(1)}" r="6" fill="#ffd21f" stroke="#1a1822" stroke-width="3"/>` })}</div>`;
+  }
+  sheet(`<h2>Bull up</h2>${art}<p>${text}</p><div class="row">${key('xfirst:0', esc(me))}${key('xfirst:1', esc(them))}</div>${key('xbull', 'Too close to call, throw again', '', 'alt sm')}${key('xsetup', 'Back', '', 'alt sm')}`);
+}
+function xStart(first) {
   const x = db.xs, start = x.start === 'custom' ? Math.floor(+x.custom) : +x.start; let opp = x.opp;
   if (!(start >= 2 && start <= 9999)) return xSetup('Custom scores can be anything from 2 to 9999.');
   if (opp === 'new') {
     const n = x.name.replace(/\s+/g, ' ').trim(); if (!n) return xSetup('Give them a name first.');
     const had = people().find(p => p.id !== 'me' && p.name.toLowerCase() === n.toLowerCase()); opp = had ? had.id : 'p' + Date.now().toString(36); if (!had) people().push({ id: opp, name: n }); x.opp = opp; x.name = '';
   }
-  const m = MODES.find(q => q.id === 'x01'), solo = opp === 'none'; if (mode()) SYSTEM.home(); clearFx();
-  db.play.x01 = m.start(rec(m), { start, out: x.out, legs: +x.legs, sets: solo ? 1 : +x.sets, ids: solo ? ['me'] : ['me', opp], bot: +x.bot, first: solo || x.first === 'me' ? 0 : 1 });
+  if (start === 3 && x.inn === 'D' && x.out === 'D') return xSetup('3 can’t be done with double in and double out. Pick another score.');
+  const m = MODES.find(q => q.id === 'x01'), solo = opp === 'none';
+  if (first === undefined && !solo && x.first === 'coin') return coinSheet();
+  if (first === undefined && !solo && x.first === 'bull') return bullSheet();
+  if (mode()) SYSTEM.home(); clearFx();
+  db.play.x01 = m.start(rec(m), { start, inn: x.inn, out: x.out, legs: +x.legs, sets: solo ? 1 : +x.sets, ids: solo ? ['me'] : ['me', opp], bot: +x.bot, first: solo ? 0 : first !== undefined ? +first : x.first === 'opp' ? 1 : 0 });
   db.typed = ''; db.view = 'x01'; undoStack = []; popped = null; closeSheet(); awake(); scrollTo(0, 0); announce(`Game on. ${nameOf(db.play.x01.ids[db.play.x01.turn])} to throw`); if (cam.on) camNext();
 }
 /** A typed visit total. Checks it is possible, spots busts, and asks how many darts a finish took. */
 function xTotal(t) {
   const g = db.play.x01, no = m => { g.msg = m; db.typed = ''; sound('miss'); }; if (!g || g.done || g.visit.length) return;
   if (t > 180 || [179, 178, 176, 175, 173, 172, 169, 166, 163].includes(t)) return no(`You can’t score ${t} with three darts.`);
-  const left = g.from - t;
+  const shut = needIn(g), left = g.from - t;
+  if (shut && t > 170) return no('With double in, the most you can score is 170.');
+  if (shut && t === 1) return no('You need a double before anything counts.');
   if (left < 0 || (g.out === 'D' && left === 1)) return run('visit:0:3:bust');
   if (left) return run(`visit:${t}:3`);
-  if (!canOut(t, g.out)) return no(`${t} can’t be finished in three darts.`);
-  const min = minDarts(t, g.out); if (min === 3) return run(`visit:${t}:3`);
+  if (!finishable(g, t)) return no(`${t} can’t be finished in three darts.`);
+  const min = shut ? inOut(t, g.out) : minDarts(t, g.out); if (min === 3) return run(`visit:${t}:3`);
   sheet(`<h2>${t} checked out</h2><p>How many darts did it take?</p><div class="row">${[1, 2, 3].filter(n => n >= min).map(n => key(`xdone:${t}:${n}`, n)).join('')}</div>${key('close', 'Go back', '', 'alt sm')}`);
 }
 
@@ -1183,13 +1233,13 @@ function statsScreen() {
   return `<div class="page"><header class="top">${icon('home', 'Home', 'back')}<h2>Progress</h2></header>
     ${people().length > 1 ? `<div class="chips">${people().map(p => chip('stwho:' + p.id, p.id === v.id, esc(nameOf(p.id)))).join('')}</div>` : ''}
     ${!all.length && !hits.length ? `<div class="cols"><section><h3>Nothing here yet</h3><p>Finish a match, or log a few darts in any game, and your progress shows up here.</p>${me ? `<div style="margin-top:16px">${key('open:x01', 'Set up a match', '', 'hot')}</div>` : ''}</section></div>` : `
-    ${all.length ? `<div class="facts"><div><b>${s ? one(x.by[s].avg) : '0'}</b>Best ${s} average</div><div><b>${x.hiCo || 0}</b>Highest checkout</div><div><b>${x.by[s].leg || 'None'}</b>Best ${s} leg, darts</div><div><b>${x.co[1] ? Math.round(x.co[0] / x.co[1] * 100) : 0}%</b>Checkouts taken</div><div><b>${x.n180}</b>${x.n180 === 1 ? '180' : '180s'}</div><div><b>${x.won}/${x.won + x.lost}</b>Matches won</div></div>` : ''}
+    ${all.length ? `<div class="facts"><div><b>${s ? one(x.by[s].avg) : '0'}</b>Best ${recName(s)} average</div><div><b>${x.hiCo || 0}</b>Highest checkout</div><div><b>${x.by[s].leg || 'None'}</b>Best ${recName(s)} leg, darts</div><div><b>${x.co[1] ? Math.round(x.co[0] / x.co[1] * 100) : 0}%</b>Checkouts taken</div><div><b>${x.n180}</b>${x.n180 === 1 ? '180' : '180s'}</div><div><b>${x.won}/${x.won + x.lost}</b>Matches won</div></div>` : ''}
     <div class="cols">
-      ${all.length ? `<section><h3>Three-dart average</h3>${starts.length > 1 ? `<div class="chips" style="margin:6px 0 10px">${starts.map(k => chip('ststart:' + k, k === s, k)).join('')}</div>` : `<p>From ${s}, match by match</p>`}${avgPts.length > 1 ? lineChart([{ name: 'Average', colour: '#5cc6ee', pts: avgPts }], { label: `Three-dart average over the last ${avgPts.length} matches from ${s}` }) : few}</section>
+      ${all.length ? `<section><h3>Three-dart average</h3>${starts.length > 1 ? `<div class="chips" style="margin:6px 0 10px">${starts.map(k => chip('ststart:' + k, k === s, recName(k))).join('')}</div>` : `<p>From ${recName(s)}, match by match</p>`}${avgPts.length > 1 ? lineChart([{ name: 'Average', colour: '#5cc6ee', pts: avgPts }], { label: `Three-dart average over the last ${avgPts.length} matches from ${s}` }) : few}</section>
       <section><h3>Checkout percentage</h3><p>How often you finish when you could, over ten matches</p>${coPts.length > 1 ? lineChart([{ name: 'Checkouts', colour: '#5cc6ee', pts: coPts }], { unit: '%', label: 'Checkout percentage over time' }) : few}</section>` : ''}
       ${me ? `<section><h3>Hit rate</h3><p>How often you hit what you aimed at, week by week, in every game</p>${hits.some(q => q.pts.length > 1) ? lineChart(hits, { unit: '%', label: 'Weekly hit rate on numbers and doubles' }) : hits.length ? `<p><b>This week: ${hits.map(q => `${q.name.toLowerCase()} ${Math.round(q.pts[0].y)}%`).join(', ')}.</b> The line starts next week.</p>` : few}</section>` : ''}
       ${Object.keys(x.vs).length ? `<section><h3>Head to head</h3><table><thead><tr><th>Against</th><th>Won</th><th>Lost</th></tr></thead><tbody>${Object.entries(x.vs).map(([id, q]) => `<tr><td>${esc(id === 'bot' ? 'Computer' : nameOf(id))}</td><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('')}</tbody></table></section>` : ''}
-      ${all.length ? `<section><h3>Last matches</h3><table><thead><tr><th>When</th><th>From</th><th>Average</th><th>Checkouts</th><th>Result</th></tr></thead><tbody>${all.slice(-8).reverse().map(q => `<tr><td>${shortDate(q.d)}</td><td>${q.s}</td><td>${one(q.a)}</td><td>${q.h}/${q.c}</td><td>${q.w > 0 ? 'Won' : q.w < 0 ? 'Lost' : 'Solo'}</td></tr>`).join('')}</tbody></table></section>` : ''}
+      ${all.length ? `<section><h3>Last matches</h3><table><thead><tr><th>When</th><th>From</th><th>Average</th><th>Checkouts</th><th>Result</th></tr></thead><tbody>${all.slice(-8).reverse().map(q => `<tr><td>${shortDate(q.d)}</td><td>${recName(q.s)}</td><td>${one(q.a)}</td><td>${q.h}/${q.c}</td><td>${q.w > 0 ? 'Won' : q.w < 0 ? 'Lost' : 'Solo'}</td></tr>`).join('')}</tbody></table></section>` : ''}
     </div>`}
     ${me ? '' : `<div style="margin-top:30px">${key('stgone:' + v.id, goneArmed === v.id ? `Tap again to remove ${esc(nameOf(v.id))} for good` : `Remove ${esc(nameOf(v.id))}`, '', 'alt sm')}</div>`}</div>`;
 }
@@ -1431,13 +1481,13 @@ const SYSTEM = {
     db.play[id] = m.start(rec(m), id === 'lock' ? { n: x.num } : id === 'check' ? { band: 0, start: 0 } : undefined);
     closeSheet(); clearFx(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0);
   },
-  xsetup() { xSetup(); }, xstart() { xStart(); },
+  xsetup() { xSetup(); }, xstart() { xStart(); }, xfirst(i) { xStart(i); }, xcoin(c) { coinSheet(c); }, xbull() { bullSheet(); },
   xset(k, v) { db.xs[k] = k === 'start' && v !== 'custom' ? +v : v; xSetup(); if (v === 'new') $('#xname')?.focus(); },
   entry() { const g = db.play.x01; if (g?.visit.length) { g.msg = 'Finish this visit first, or undo it.'; return; } db.entry = db.entry === 'dart' ? 'total' : 'dart'; db.typed = ''; },
   xkey(n) { const t = ((db.typed || '') + n).replace(/^0+(?=\d)/, ''); if (+t <= 180) db.typed = t; else sound('miss'); }, xdel() { db.typed = (db.typed || '').slice(0, -1); },
   xgo(n) { xTotal(+n); }, xenter() { if (db.typed) xTotal(+db.typed); else db.play.x01.msg = 'Type what you scored, then Enter. Nothing? Type 0.'; }, xbust() { run('visit:0:3:bust'); },
   xdone(t, n) { closeSheet(); run(`visit:${t}:${n}`); },
-  stats() { SYSTEM.home(); db.view = 'stats'; goneArmed = ''; }, stwho(id) { db.stats = { ...db.stats, id, s: 0 }; goneArmed = ''; }, ststart(n) { db.stats.s = +n; },
+  stats() { SYSTEM.home(); db.view = 'stats'; goneArmed = ''; }, stwho(id) { db.stats = { ...db.stats, id, s: 0 }; goneArmed = ''; }, ststart(n) { db.stats.s = n; },
   stgone(id) { if (goneArmed !== id) { goneArmed = id; return; } db.people = people().filter(p => p.id !== id); goneArmed = ''; db.stats.id = 'me'; if (db.play.x01?.ids.includes(id)) delete db.play.x01; },
   map() { SYSTEM.home(); db.view = 'map'; db.map = { ...db.map, sel: 0 }; },
   mapkind(k) { db.map = { ...db.map, kind: k, sel: 0 }; }, mapdays(d) { db.map = { ...db.map, days: +d, sel: 0 }; }, mapsel(n) { db.map = { ...db.map, sel: +n }; },
