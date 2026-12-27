@@ -5,7 +5,7 @@
 <title>Good Arrows</title>
 <meta name="claude:search" content="Darts practice app with match play from 501 with legs, sets and a computer opponent, a warm-up timer, a daily session, progress charts, pass and play, a map of your strong and weak numbers, and five games: Lock On (consecutive hits), Checkout, Ladder, Barney (1 to 20) and Bob's 27 (doubles). You tap a dartboard or big buttons to log darts, and it saves personal bests on the device. Bold colour screens around a large dartboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#131211">
+<meta name="theme-color" content="#2b2824">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Good Arrows">
@@ -16,11 +16,11 @@
 <style>
 /* The look: a darts stage in the colours of a dartboard. Black, cream, red and green, lit from the board outwards.
    Red is the main action. Cream is a scoring key or a chosen option. Yellow is used for one thing only: where to aim. */
-:root{--ink:#131211;--s1:#1d1b1a;--s2:#33302d;--line:rgb(244 236 219/.15);--soft:#bdb6a9;--bone:#f4ecdb;--red:#cf1c39;--green:#078560;--aim:#ffd21f;
-  --lit:#3f3a34;--deep:#131211;--big:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;--text:"Sofia Sans",system-ui,sans-serif;color-scheme:dark}
+:root{--ink:#131211;--bg:#2b2824;--s1:#3a3631;--s2:#524c45;--line:rgb(244 236 219/.2);--soft:#d3ccbe;--bone:#f4ecdb;--red:#d6203e;--green:#078560;--aim:#ffd21f;
+  --lit:#6a6257;--deep:#2b2824;--big:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;--text:"Sofia Sans",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--ink);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ink);color:#fffaf0;font:500 17px/1.4 var(--text);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#fffaf0;font:500 17px/1.4 var(--text);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:3px solid var(--aim);outline-offset:2px}
 h1,h2,h3,p{margin:0}
@@ -34,8 +34,8 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .board .n{font-size:26px;fill:#e9e2d3}
 .board .in{font-size:21px}
 .board .tap{cursor:pointer}
-.board .dim{opacity:.34}
-.board text.dim{opacity:.55}
+.board .dim{opacity:.46}
+.board text.dim{opacity:.66}
 .board .aim{fill:var(--aim)!important}
 .board path.aim,.board circle.aim{stroke:var(--aim);stroke-width:1.5}
 .board .n.aim{font-size:36px}
@@ -44,7 +44,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 @keyframes pulse{50%{fill:#fff3b8}}
 
 /* ---------- buttons ---------- */
-.key{min-height:64px;border-radius:14px;background:rgb(255 255 255/.13);color:#fff;font:900 31px/1 var(--big);padding:8px 6px;box-shadow:inset 0 1px 0 rgb(255 255 255/.14);transition:background .12s,transform .08s}
+.key{min-height:64px;border-radius:14px;background:rgb(255 255 255/.17);color:#fff;font:900 31px/1 var(--big);padding:8px 6px;box-shadow:inset 0 1px 0 rgb(255 255 255/.14);transition:background .12s,transform .08s}
 .key small{display:block;font:600 14px/1.2 var(--text);margin-top:3px;opacity:.82}
 .key.lite{background:var(--bone);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(19 18 17/.13)}
 .key.dark{background:rgb(8 7 6/.46);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.16)}
@@ -60,21 +60,21 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 
 /* ---------- dock ---------- */
 .dock{position:fixed;z-index:5;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:24px;
-  background:rgb(32 30 28/.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line),0 12px 34px rgb(0 0 0/.5)}
+  background:rgb(66 61 55/.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line),0 12px 34px rgb(0 0 0/.5)}
 .dock button{display:grid;justify-items:center;gap:3px;padding:8px 2px 7px;border-radius:19px;color:var(--soft);font:700 13px/1 var(--text)}
 .dock [aria-current]{background:var(--bone);color:var(--ink)}
 
 /* ---------- home ---------- */
 .home{min-height:100dvh;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .hero{position:relative;overflow:hidden;min-height:clamp(296px,36dvh,470px);padding:calc(20px + env(safe-area-inset-top)) 18px 18px;display:flex;flex-direction:column;
-  background:radial-gradient(circle at 88% 30%,#6b6050 0,#2d2925 40%,var(--ink) 76%)}
+  background:radial-gradient(circle at 88% 30%,#a39680 0,#575047 42%,var(--bg) 80%)}
 .hero .art{position:absolute;width:clamp(350px,100vw,620px);aspect-ratio:1;left:55%;top:-5%}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,var(--ink) 92%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent 25%,var(--bg) 97%);pointer-events:none}
 .hero>*:not(.art){position:relative;z-index:1}
 .hero h1{font-size:clamp(66px,19.5vw,104px);line-height:.79}
 .hero .foot{margin-top:auto;padding-top:14px;display:grid;gap:5px}
 .hero .foot h2{font-size:38px}
-.hero .foot p{color:#dcd5c7;max-width:23ch;line-height:1.3}
+.hero .foot p{color:#e8e1d3;max-width:23ch;line-height:1.3}
 .hero .foot .key{margin-top:12px}
 .hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px}
@@ -97,9 +97,9 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
   .band.wide h2{font-size:56px}.band.wide .emblem{width:96px;height:96px}.hero{padding-inline:30px}.hero .foot h2{font-size:52px}.hero .foot .key{max-width:380px;width:100%}.group h2{font-size:40px}}
 @media(min-width:900px) and (orientation:landscape){
   .home{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);padding:0}
-  .hero{height:100dvh;position:sticky;top:0;padding:44px 40px 40px;min-height:0}
+  .hero{height:100dvh;position:sticky;top:0;padding:44px 40px 104px;min-height:0}
   .hero h1{font-size:clamp(96px,min(12vw,22vh),200px)}.hero .art{width:min(64vw,106vh);left:44%;top:26%}
-  .hero::before{content:"";position:absolute;inset:0 0 0 auto;width:22%;z-index:1;background:linear-gradient(90deg,transparent,var(--ink));pointer-events:none}
+  .hero::before{content:"";position:absolute;inset:0 0 0 auto;width:22%;z-index:1;background:linear-gradient(90deg,transparent,var(--bg));pointer-events:none}
   .bands{align-content:center;padding:32px 36px 112px 20px;min-height:100dvh}
 }
 @media(min-width:900px) and (orientation:landscape) and (max-height:820px){.band{min-height:0;padding:13px 16px}.band .emblem{width:58px;height:58px}.band h2{font-size:36px}.band .blurb{font-size:15px}.band .best{font-size:14.5px}.band.wide h2{font-size:46px}.band.wide .emblem{width:78px;height:78px}.bands{gap:10px;padding-block:20px 100px}.group{padding-block:6px 2px}}
@@ -113,9 +113,9 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .now dd{margin:0;font:900 38px/.95 var(--big);font-variant-numeric:tabular-nums}
 .now dt{font-size:14px;font-weight:600;line-height:1.2;color:var(--soft)}
 .days{display:flex;align-items:end;gap:3px;height:42px;margin-top:12px}
-.days i{flex:1;min-height:3px;border-radius:3px 3px 0 0;background:#514b44}
+.days i{flex:1;min-height:3px;border-radius:3px 3px 0 0;background:#857b6d}
 .days i.on{background:var(--red)}
-.days i.none{background:#35312d}
+.days i.none{background:#524c45}
 .dayl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--soft);padding-top:5px}
 .dayl.each span{flex:1;text-align:center}.dayl .t{color:#fff}
 .band .mini{width:46px;height:46px}.band.wide .mini{width:78px;height:78px}
@@ -124,8 +124,10 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
   .bands{align-content:start!important}}
 @media(min-width:900px) and (orientation:landscape) and (max-height:820px){.band .mini{width:56px;height:56px}.band.wide .mini{width:80px;height:80px}}
 
+@media(min-width:900px) and (max-width:1240px) and (orientation:landscape){.now{display:block}.days{height:40px}.now .pill .key{white-space:nowrap}}
+
 /* ---------- game ---------- */
-.game{height:100dvh;display:grid;gap:8px;background:radial-gradient(circle at 50% 60%,var(--lit) 0,var(--deep) 88%) var(--deep);
+.game{height:100dvh;display:grid;gap:8px;background:radial-gradient(circle at 50% 60%,var(--lit) 0,var(--deep) 96%) var(--deep);
   grid-template:"top" auto "score" auto "board" minmax(170px,1fr) "ctl" auto/minmax(0,1fr);
   padding:calc(6px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
 .top{grid-area:top;display:flex;align-items:center;gap:0;margin-inline:-8px}
@@ -211,9 +213,9 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
   .score{align-self:center}
 }
 @media(min-width:800px) and (min-height:561px) and (orientation:landscape){
-  .num{font-size:clamp(170px,23vw,330px)}.num.clock{font-size:clamp(130px,15vw,230px)}.xp .num{font-size:clamp(90px,10vw,150px)}
+  .num{font-size:clamp(140px,18vw,330px)}.num.clock{font-size:clamp(130px,15vw,230px)}.xp .num{font-size:clamp(90px,10vw,150px)}
   .score h3{font-size:56px}.side b{font-size:56px}.side{font-size:19px}.top h2{font-size:42px}
-  .ctl .key{min-height:88px;font-size:40px}.key small{font-size:16px}
+  .ctl .key{min-height:88px;font-size:clamp(28px,2.9vw,40px)}.key small{font-size:clamp(13px,1.2vw,16px)}
   .say{font-size:22px}.route span{font-size:38px}.slot{height:44px;min-width:60px;font-size:29px}
 }
 @media(min-width:600px) and (min-height:800px) and (orientation:portrait){.num{font-size:200px}.xp .num{font-size:130px}.ctl .key{min-height:88px;font-size:40px}.route span{font-size:36px}.say{font-size:20px}.side b{font-size:54px}}
@@ -222,7 +224,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 @media(max-height:700px){.num.clock{font-size:84px}.score h3{font-size:28px;margin-top:8px}.steps{margin-top:8px}.xp .num{font-size:60px}.xp p{font-size:14px}.typed output{min-height:44px;font-size:38px}.tot .digits .key{font-size:28px;min-height:32px}.tot .quick .key{min-height:34px}}
 
 /* ---------- your board, progress, settings ---------- */
-.map,.page{--lit:#46413a;--deep:var(--ink)}
+.map,.page{--lit:#6f675b;--deep:var(--bg)}
 .game.map{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .map .score{pointer-events:auto}
 .pill,.sheet .chips,.page .chips{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:14px;background:rgb(8 7 6/.42);box-shadow:inset 0 0 0 1px var(--line)}
@@ -232,7 +234,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .pill{flex-wrap:nowrap}
 .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .map h3{font-size:46px;margin-top:16px}
-.map .say{margin-top:6px;font-weight:600;color:#dcd5c7}
+.map .say{margin-top:6px;font-weight:600;color:#e8e1d3}
 .page{min-height:100dvh;padding:calc(6px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));max-width:1180px;margin:auto}
 .page .top{margin:0 0 6px;min-height:46px}
 .page .top h2,.map .top h2{font-size:38px;padding-left:8px}.page .top h2{padding-left:0}
@@ -262,7 +264,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .key.bad{color:#ff8f9e}
 input:not([type=hidden]),textarea{width:100%;font:600 17px/1.2 var(--text);height:50px;border:0;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.2);border-radius:12px;padding:0 14px;background:rgb(8 7 6/.42);color:#fff}
 textarea{height:88px;padding:12px 14px;font-weight:500;font-size:16px;resize:vertical}
-input::placeholder,textarea::placeholder{color:#a59e92}
+input::placeholder,textarea::placeholder{color:#b9b1a4}
 label{font-weight:700;display:grid;gap:7px}
 
 /* ---------- camera ---------- */
@@ -275,14 +277,14 @@ label{font-weight:700;display:grid;gap:7px}
 .sheet .steps2{display:grid;gap:8px;list-style:decimal;padding-left:22px}.sheet .steps2 li{display:list-item;border:0;padding:0;font-weight:500}
 
 /* ---------- sheets and celebration ---------- */
-dialog{border:0;padding:0;color:#fff;background:linear-gradient(#302c28,#1c1a19 220px);width:min(520px,100%);max-width:none;max-height:92dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 -20px 60px rgb(0 0 0/.5)}
+dialog{border:0;padding:0;color:#fff;background:linear-gradient(#4b453e,#35312c 220px);width:min(520px,100%);max-width:none;max-height:92dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 -20px 60px rgb(0 0 0/.5)}
 dialog:focus{outline:none}
 @media(min-width:600px){dialog{margin:auto;border-radius:26px}}
 dialog::backdrop{background:rgb(8 7 6/.68)}
 dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(46px);opacity:.4}}
 .sheet{padding:28px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:15px}
 .sheet h2{font-size:46px}
-.sheet p{color:#dcd5c7}.sheet p b{color:#fff}
+.sheet p{color:#e8e1d3}.sheet p b{color:#fff}
 .sheet .huge{font:900 150px/.76 var(--big);padding-top:8px}
 .sheet .key:not(.alt,.chips .key){background:var(--red);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 -3px 0 rgb(60 0 10/.35);min-height:60px}
 .sheet .key.alt[aria-pressed=true]{background:var(--bone);color:var(--ink)}
@@ -294,7 +296,7 @@ dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 .sheet li b{font:900 34px/1 var(--big);text-align:right}
 .tag{justify-self:start;background:var(--green);color:#fff;font-weight:700;padding:6px 13px;border-radius:99px}
 .bars{display:flex;align-items:end;gap:5px;height:104px;padding-top:0;margin-top:26px}
-.bars div{flex:1;max-width:44px;background:#5b554c;border-radius:5px 5px 0 0;position:relative;min-height:4px}
+.bars div{flex:1;max-width:44px;background:#857b6d;border-radius:5px 5px 0 0;position:relative;min-height:4px}
 .bars div.top1{background:var(--red)}
 .bars i{position:absolute;bottom:100%;left:-6px;right:-6px;text-align:center;font:900 19px/1.15 var(--big)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;border:0;padding:0;background:none;margin:0;max-width:none;max-height:none;overflow:hidden}
@@ -684,7 +686,7 @@ function matchWon(g, i) {
 
 const MODES = [
 {
-  id: 'x01', name: 'Match play', lit: '#4a443c', deep: '#100f0e', wide: true,
+  id: 'x01', name: 'Match play', lit: '#746e65', deep: '#2e2b28', wide: true,
   blurb: '501, 301 and more, against a mate, the computer or the clock',
   how: 'Score down from your starting number to exactly 0. With double out, the last dart has to be a double or the bull. With double in, nothing counts until you hit a double, so type only what you scored from that dart on, or 0 if you didn’t get in. Type your visit total, or switch to Darts and tap each one. The throw swaps every leg. Averages are for three darts. Checkout percentage is how often you finish when you start a visit on a score you could take out.',
   cam: (g, s) => 'dart:' + s,
@@ -715,7 +717,7 @@ const MODES = [
       <div class="num" data-pop="${on ? g.left : p.left}">${on ? g.left : p.left}</div><p>Average ${one(avg(p.pts, p.darts))}${p.last ? `, last ${p.last}` : ''}${needIn(g, i) && !g.done ? '<br>Double to start' : ''}</p></div>`; };
     const t = db.typed || '', total = `<div class="tot"><div class="typed"><output aria-label="Visit total" aria-live="polite">${t || '<span style="opacity:.45">Total</span>'}</output></div>
       <div class="quick">${[26, 41, 45, 60, 81, 85, 100, 140].map(n => `<button class="key" data-act="xgo:${n}">${n}</button>`).join('')}</div>
-      <div class="digits">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-act="xkey:${n}" data-key="${n}">${n}</button>`).join('')}<button class="key" data-act="xdel" data-key="Delete" aria-label="Delete last digit">Del</button><button class="key" data-act="xkey:0" data-key="0">0</button><button class="key" data-act="xgo:180">180</button></div></div>`;
+      <div class="digits">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key lite" data-act="xkey:${n}" data-key="${n}">${n}</button>`).join('')}<button class="key" data-act="xdel" data-key="Delete" aria-label="Delete last digit">Del</button><button class="key lite" data-act="xkey:0" data-key="0">0</button><button class="key" data-act="xgo:180">180</button></div></div>`;
     return {
       score: `<div class="x01"><div class="xp">${g.ids.map(card).join('')}</div>${g.done ? '' : byDart ? `${d.slots}${needIn(g) || canOut(g.left, g.out) ? d.route : ''}` : !needIn(g) && canOut(g.left, g.out) ? d.route : ''}</div>`,
       board: g.done ? board() : byDart ? d.board : total,
@@ -732,7 +734,7 @@ const MODES = [
   }
 },
 {
-  id: 'warm', name: 'Warm up', lit: '#4a443c', deep: '#100f0e', timer: true,
+  id: 'warm', name: 'Warm up', lit: '#746e65', deep: '#2e2b28', timer: true,
   blurb: 'A timer that keeps changing your target',
   how: 'Pick 10, 20 or 30 minutes and press Start. Every five minutes you get something different to work on, and the lit target moves every minute. It starts gently and always ends on doubles, with a different mix in between each time. Bored of a drill? Swap gives you a different one without losing any time. Skip jumps ahead, which makes the warm-up shorter. A bell tells you when to change, so leave the sound on. The timer pauses if you go back to the home screen.',
   rec: () => ({ done: 0, mins: 0, log: [] }),
@@ -771,7 +773,7 @@ const MODES = [
     ${`<div class="grid2">${MODES.filter(m => !m.timer).map(m => key('open:' + m.id, m.name)).join('')}</div>`}${key('new', 'Warm up again', '', 'alt sm')}`
 },
 {
-  id: 'lock', name: 'Lock On', lit: '#a5172f', deep: '#22050b',
+  id: 'lock', name: 'Lock On', lit: '#cf2340', deep: '#5e0d1d',
   blurb: 'Hit the same number again and again',
   how: 'Tap a number on the board to pick your target. Any part of it counts, doubles and trebles included. Tap +1 for each dart that hits, or +3 when all three do. The moment a dart misses, tap Missed and you’re back to 0. The small figures on the board are your best run on each number.',
   rec: () => ({ best: {}, log: [] }),
@@ -819,7 +821,7 @@ const MODES = [
   }
 },
 {
-  id: 'check', name: 'Checkout', lit: '#056e50', deep: '#03170f',
+  id: 'check', name: 'Checkout', lit: '#0a8a65', deep: '#06402f',
   blurb: 'Take out a random score, 170 or less',
   how: 'Get the score to exactly 0, finishing on a double or the bull. The yellow segment is your suggested next dart. Tap where each dart lands. If you bust, you go back to the score you had at the start of that visit, and the darts still count. Scores that can be done in one, two or three darts each keep their own best, so a 32 never competes with a 170.',
   cam: (g, s) => 'dart:' + s,
@@ -870,7 +872,7 @@ const MODES = [
   }
 },
 {
-  id: 'ladder', name: 'Ladder', lit: '#4a443c', deep: '#100f0e',
+  id: 'ladder', name: 'Ladder', lit: '#746e65', deep: '#2e2b28',
   blurb: 'Climb from 41, nine darts a rung',
   how: 'Start on 41. You have three visits, so nine darts, to check out on a double or the bull. Do it and the score goes up by one. Run out of darts and it drops by one, but never below 41. A bust uses up the rest of that visit. Your place is kept between sessions, and your best is the highest score you’ve taken out.',
   cam: (g, s) => 'dart:' + s,
@@ -913,7 +915,7 @@ const MODES = [
   }
 },
 {
-  id: 'barney', name: 'Barney', lit: '#a5172f', deep: '#22050b',
+  id: 'barney', name: 'Barney', lit: '#cf2340', deep: '#5e0d1d',
   blurb: '1 to 20, three darts at each',
   how: 'Work round the board from 1 to 20 with three darts at each number. A single scores 1, a double 2 and a treble 3. Only the number you’re on counts. The most you can score is 180. Tap the button for each dart, or tap the lit number on the board.',
   cam: (g, s) => 'pts:' + (s !== 'M' && +s.slice(1) === g.hits.length ? { S: 1, D: 2, T: 3 }[s[0]] : 0),
@@ -964,7 +966,7 @@ const MODES = [
   }
 },
 {
-  id: 'bob', name: 'Bob’s 27', lit: '#056e50', deep: '#03170f',
+  id: 'bob', name: 'Bob’s 27', lit: '#0a8a65', deep: '#06402f',
   blurb: 'Doubles under pressure',
   how: 'You start with 27 points. Throw three darts at double 1, then double 2, all the way to double 20 and the bull. Each hit adds what the double is worth, so double 5 is 10 points. If all three miss, you lose that amount once. Drop below 1 and you’re out. The most you can score is 1,437.',
   cam: (g, s) => s === 'D' + (g.d > 20 ? 25 : g.d), // Bob's 27 is scored a visit at a time, so this only says hit or not
@@ -1284,11 +1286,11 @@ function lineChart(sets, { unit = '', label }) {
   const W = 380, H = 190, L = 34, R = sets.length > 1 ? 96 : 50, T = 14, B = 24, all = sets.flatMap(q => q.pts); if (!all.length) return '';
   const top = Math.max(...all.map(p => p.y)), low = Math.min(...all.map(p => p.y)), pad = Math.max(2, (top - low) * .15), step = [1, 2, 5, 10, 20, 25, 50].find(q => (top - low + 2 * pad) / q <= 4) || 100;
   const y0 = Math.max(0, Math.floor((low - pad) / step) * step), y1 = Math.ceil((top + pad) / step) * step, X = x => L + x * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
-  let o = ''; for (let v = y0; v <= y1 + .01; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#3a3632"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${v}${unit}</text>`;
+  let o = ''; for (let v = y0; v <= y1 + .01; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#5a534b"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${v}${unit}</text>`;
   const ends = sets.filter(q => q.pts.length).map(q => ({ q, y: Y(q.pts.at(-1).y) })).sort((a, b) => a.y - b.y); if (ends.length > 1 && ends[1].y - ends[0].y < 17) { const m = (ends[0].y + ends[1].y) / 2; ends[0].y = m - 8.5; ends[1].y = m + 8.5; }
   for (const { q, y } of ends) {
     const p = q.pts; if (p.length > 1) o += `<path d="${p.map((a, i) => `${i ? 'L' : 'M'}${X(a.x).toFixed(1)} ${Y(a.y).toFixed(1)}`).join('')}" fill="none" stroke="${q.colour}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    o += `<circle cx="${X(p.at(-1).x)}" cy="${Y(p.at(-1).y)}" r="5" fill="${q.colour}" stroke="#131211" stroke-width="2"/><text class="end" x="${X(p.at(-1).x) + 10}" y="${y + 5}">${unit ? Math.round(p.at(-1).y) : one(p.at(-1).y)}${unit}${sets.length > 1 ? ` ${q.name}` : ''}</text>`;
+    o += `<circle cx="${X(p.at(-1).x)}" cy="${Y(p.at(-1).y)}" r="5" fill="${q.colour}" stroke="#2b2824" stroke-width="2"/><text class="end" x="${X(p.at(-1).x) + 10}" y="${y + 5}">${unit ? Math.round(p.at(-1).y) : one(p.at(-1).y)}${unit}${sets.length > 1 ? ` ${q.name}` : ''}</text>`;
   }
   const f = all.reduce((a, b) => a.x <= b.x ? a : b), z = all.reduce((a, b) => a.x >= b.x ? a : b); o += `<text x="${L}" y="${H - 5}">${f.when}</text>${f.when !== z.when ? `<text x="${W - R}" y="${H - 5}" text-anchor="end">${z.when}</text>` : ''}`;
   const dots = all.map(p => [+X(p.x).toFixed(1), +Y(p.y).toFixed(1), p.tip]);
@@ -1312,7 +1314,7 @@ function statsScreen() {
   const coAll = all.map((q, i) => { const w = all.slice(Math.max(0, i - 9), i + 1), c = sum(w.map(z => z.c)); return { ...q, r: c ? sum(w.map(z => z.h)) / c * 100 : null, n: w.length }; }).filter(q => q.r !== null).slice(-40);
   const coPts = spread(coAll, q => ({ y: q.r, tip: `${shortDate(q.d)}: ${Math.round(q.r)}% over ${plural(q.n, 'match').replace('matchs', 'matches')}` }));
   const wk = me ? weekly() : [], line = (k, name, colour) => ({ name, colour, pts: wk.map(([d, q], i) => ({ d, q: q[k], x: wk.length > 1 ? i / (wk.length - 1) : .5 })).filter(p => p.q[1] >= ENOUGH).map(p => ({ x: p.x, y: p.q[0] / p.q[1] * 100, when: shortDate(p.d), tip: `Week of ${shortDate(p.d)}: ${name.toLowerCase()} ${Math.round(p.q[0] / p.q[1] * 100)}% of ${plural(p.q[1], 'dart')}` })) });
-  const hits = [line('num', 'Numbers', '#f1e6cd'), line('dbl', 'Doubles', '#ee4a62')].filter(q => q.pts.length), few = '<p>Play a couple more and the line starts here.</p>';
+  const hits = [line('num', 'Numbers', '#f1e6cd'), line('dbl', 'Doubles', '#ff6b80')].filter(q => q.pts.length), few = '<p>Play a couple more and the line starts here.</p>';
   return `<div class="page"><header class="top"><h2>Progress</h2></header>
     ${people().length > 1 ? `<div class="chips">${people().map(p => chip('stwho:' + p.id, p.id === v.id, esc(nameOf(p.id)))).join('')}</div>` : ''}
     ${!all.length && !hits.length ? `<div class="cols"><section><h3>Nothing here yet</h3><p>Finish a match, or log a few darts in any game, and your progress shows up here.</p>${me ? `<div style="margin-top:16px">${key('open:x01', 'Set up a match', '', 'hot')}</div>` : ''}</section></div>` : `
@@ -1452,7 +1454,7 @@ function render() {
     if (popped !== null && p !== popped) num.classList.add('pop');
     popped = p;
   }
-  if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m ? m.deep : '#131211'; }
+  if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m ? m.deep : '#2b2824'; }
   if (focus) document.querySelector(`#app [data-act="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
 
