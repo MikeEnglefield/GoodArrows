@@ -1,4 +1,4 @@
-<img src="icons/icon.svg" width="96" alt="Good Arrows icon: a dart in the bull of a dartboard">
+<img src="icons/icon.svg" width="112" alt="Good Arrows icon: a dart in the bull of a dartboard">
 
 # Good Arrows
 
@@ -9,6 +9,8 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 ![The home screen, Match play, Checkout and Your board on a phone](docs/screens.png)
 
 ## What's in it
+
+**Your numbers.** The home screen shows today, this week and this month: darts thrown, your average a day, your hit rate and your match average.
 
 **Today's session.** One tap for a routine of about 15 minutes: five Lock On runs, five checkouts, then Barney or Bob's 27 on alternate days. Once it knows enough about your throwing, it starts you on your weakest number.
 

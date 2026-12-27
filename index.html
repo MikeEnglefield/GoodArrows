@@ -5,7 +5,7 @@
 <title>Good Arrows</title>
 <meta name="claude:search" content="Darts practice app with match play from 501 with legs, sets and a computer opponent, a warm-up timer, a daily session, progress charts, pass and play, a map of your strong and weak numbers, and five games: Lock On (consecutive hits), Checkout, Ladder, Barney (1 to 20) and Bob's 27 (doubles). You tap a dartboard or big buttons to log darts, and it saves personal bests on the device. Bold colour screens around a large dartboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#15121c">
+<meta name="theme-color" content="#131211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Good Arrows">
@@ -14,13 +14,13 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-/* The look: a darts stage. Every screen is lit from the board outwards and falls away to near dark.
-   Yellow always means "do this" or "aim here". Cream is a solid scoring key or a chosen option. */
-:root{--ink:#15121c;--s1:#1e1a28;--s2:#2b2638;--line:rgb(255 255 255/.13);--soft:#bcb5cb;--bone:#f4ecdb;--red:#d81f3e;--aim:#ffd21f;
-  --lit:#372f4a;--deep:#15121c;--big:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;--text:"Sofia Sans",system-ui,sans-serif;color-scheme:dark}
+/* The look: a darts stage in the colours of a dartboard. Black, cream, red and green, lit from the board outwards.
+   Red is the main action. Cream is a scoring key or a chosen option. Yellow is used for one thing only: where to aim. */
+:root{--ink:#131211;--s1:#1d1b1a;--s2:#33302d;--line:rgb(244 236 219/.15);--soft:#bdb6a9;--bone:#f4ecdb;--red:#cf1c39;--green:#078560;--aim:#ffd21f;
+  --lit:#3f3a34;--deep:#131211;--big:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;--text:"Sofia Sans",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--ink);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ink);color:#fff;font:500 17px/1.4 var(--text);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--ink);color:#fffaf0;font:500 17px/1.4 var(--text);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:3px solid var(--aim);outline-offset:2px}
 h1,h2,h3,p{margin:0}
@@ -46,12 +46,13 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 /* ---------- buttons ---------- */
 .key{min-height:64px;border-radius:14px;background:rgb(255 255 255/.13);color:#fff;font:900 31px/1 var(--big);padding:8px 6px;box-shadow:inset 0 1px 0 rgb(255 255 255/.14);transition:background .12s,transform .08s}
 .key small{display:block;font:600 14px/1.2 var(--text);margin-top:3px;opacity:.82}
-.key.lite{background:var(--bone);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(21 18 28/.13)}
-.key.dark{background:rgb(10 8 14/.46);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.16)}
-.key.hot,.key.go{background:var(--aim);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(120 80 0/.22)}
+.key.lite{background:var(--bone);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(19 18 17/.13)}
+.key.dark{background:rgb(8 7 6/.46);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.16)}
+.key.hot{background:var(--red);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 -3px 0 rgb(60 0 10/.35)}
+.key.target{background:var(--aim);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(120 80 0/.22)}
 .key:active{transform:scale(.975)}
 .key:disabled{opacity:.35;cursor:default}
-@media(hover:hover){.key:not(.hot,.lite,.go,[aria-pressed=true]):hover{background:rgb(255 255 255/.2)}}
+@media(hover:hover){.key:not(.hot,.lite,.target,[aria-pressed=true]):hover{background:rgb(255 255 255/.2)}}
 .icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
 .icon svg,.dock svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .icon:disabled{opacity:.3;cursor:default}
@@ -59,28 +60,27 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 
 /* ---------- dock ---------- */
 .dock{position:fixed;z-index:5;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:24px;
-  background:rgb(30 26 40/.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line),0 12px 34px rgb(0 0 0/.5)}
+  background:rgb(32 30 28/.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line),0 12px 34px rgb(0 0 0/.5)}
 .dock button{display:grid;justify-items:center;gap:3px;padding:8px 2px 7px;border-radius:19px;color:var(--soft);font:700 13px/1 var(--text)}
-.dock [aria-current]{background:rgb(255 255 255/.1);color:var(--aim)}
+.dock [aria-current]{background:var(--bone);color:var(--ink)}
 
 /* ---------- home ---------- */
 .home{min-height:100dvh;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-.hero{position:relative;overflow:hidden;min-height:clamp(306px,38.5dvh,470px);padding:calc(20px + env(safe-area-inset-top)) 18px 18px;display:flex;flex-direction:column;
-  background:radial-gradient(circle at 82% 46%,#54406d 0,#2b2239 36%,var(--ink) 74%)}
+.hero{position:relative;overflow:hidden;min-height:clamp(296px,36dvh,470px);padding:calc(20px + env(safe-area-inset-top)) 18px 18px;display:flex;flex-direction:column;
+  background:radial-gradient(circle at 88% 30%,#6b6050 0,#2d2925 40%,var(--ink) 76%)}
 .hero .art{position:absolute;width:clamp(350px,100vw,620px);aspect-ratio:1;left:55%;top:-5%}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,var(--ink) 92%);pointer-events:none}
 .hero>*:not(.art){position:relative;z-index:1}
 .hero h1{font-size:clamp(66px,19.5vw,104px);line-height:.79}
 .hero .foot{margin-top:auto;padding-top:14px;display:grid;gap:5px}
 .hero .foot h2{font-size:38px}
-.hero .foot p{color:#ddd7e6;max-width:23ch;line-height:1.3}
+.hero .foot p{color:#dcd5c7;max-width:23ch;line-height:1.3}
 .hero .foot .key{margin-top:12px}
-.streak{align-self:start;margin-top:12px;font:700 14px/1 var(--text);background:rgb(10 8 14/.6);border-radius:99px;padding:8px 13px;box-shadow:inset 0 0 0 1px var(--line)}
-.streak b{color:var(--aim)}
+.hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px}
 .group{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:14px 6px 4px}
 .group h2{font-size:30px}
-.group button{font:700 15px/1 var(--text);color:var(--aim);padding:12px 8px;margin:-8px -4px}
+.group button{font:700 15px/1 var(--text);color:var(--bone);padding:12px 14px;margin:-8px -4px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .band{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:center;text-align:left;padding:12px 11px;min-height:84px;border-radius:18px;
   background:linear-gradient(140deg,var(--lit),var(--deep) 135%);box-shadow:inset 0 1px 0 rgb(255 255 255/.16);transition:transform .1s}
 .band:active{transform:scale(.98)}
@@ -104,6 +104,26 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 }
 @media(min-width:900px) and (orientation:landscape) and (max-height:820px){.band{min-height:0;padding:13px 16px}.band .emblem{width:58px;height:58px}.band h2{font-size:36px}.band .blurb{font-size:15px}.band .best{font-size:14.5px}.band.wide h2{font-size:46px}.band.wide .emblem{width:78px;height:78px}.bands{gap:10px;padding-block:20px 100px}.group{padding-block:6px 2px}}
 
+.hero .logo{width:min(56vw,300px)}
+.logo svg{display:block;width:100%;height:auto}
+.now{margin:4px 12px 10px;padding:14px;border-radius:20px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
+.now .pill{margin-bottom:14px}
+.now dl{margin:0;display:grid;grid-template-columns:1.45fr 1.05fr 1fr 1.1fr;gap:8px}
+.now dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px}
+.now dd{margin:0;font:900 38px/.95 var(--big);font-variant-numeric:tabular-nums}
+.now dt{font-size:14px;font-weight:600;line-height:1.2;color:var(--soft)}
+.days{display:flex;align-items:end;gap:3px;height:42px;margin-top:12px}
+.days i{flex:1;min-height:3px;border-radius:3px 3px 0 0;background:#514b44}
+.days i.on{background:var(--red)}
+.days i.none{background:#35312d}
+.dayl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--soft);padding-top:5px}
+.dayl.each span{flex:1;text-align:center}.dayl .t{color:#fff}
+.band .mini{width:46px;height:46px}.band.wide .mini{width:78px;height:78px}
+@media(min-width:600px){.now{margin:8px 24px 14px;padding:20px}.now dd{font-size:56px}.now dt{font-size:16px}.band .mini{width:72px;height:72px}.band.wide .mini{width:104px;height:104px}}
+@media(min-width:900px) and (orientation:landscape){.now{margin:0;grid-column:1/-1;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:26px;align-items:end}.now .pill{grid-column:1;margin-bottom:12px}.now dl{grid-column:1}.now .graph{grid-column:2;grid-row:1/3}.now dd{font-size:42px}.now dt{font-size:14.5px}.days{height:74px}.hero .logo{width:min(30vw,440px)}
+  .bands{align-content:start!important}}
+@media(min-width:900px) and (orientation:landscape) and (max-height:820px){.band .mini{width:56px;height:56px}.band.wide .mini{width:80px;height:80px}}
+
 /* ---------- game ---------- */
 .game{height:100dvh;display:grid;gap:8px;background:radial-gradient(circle at 50% 60%,var(--lit) 0,var(--deep) 88%) var(--deep);
   grid-template:"top" auto "score" auto "board" minmax(170px,1fr) "ctl" auto/minmax(0,1fr);
@@ -125,13 +145,13 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .score h3{font:900 34px/1 var(--big);margin:12px 0 -4px}
 .steps{display:flex;gap:5px;margin-top:14px}
 .steps i{flex:1;height:8px;border-radius:9px;background:rgb(255 255 255/.2);overflow:hidden}
-.steps u{display:block;height:100%;background:var(--aim)}
+.steps u{display:block;height:100%;background:var(--bone)}
 .ctl [aria-pressed=true],.pad [aria-pressed=true]{background:var(--bone);color:var(--ink)}
 .slots{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
-.slot{min-width:48px;height:34px;padding:0 6px;border-radius:9px;display:grid;place-items:center;font:900 23px/1 var(--big);background:rgb(10 8 14/.32);color:#fff;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.17)}
+.slot{min-width:48px;height:34px;padding:0 6px;border-radius:9px;display:grid;place-items:center;font:900 23px/1 var(--big);background:rgb(8 7 6/.32);color:#fff;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.17)}
 .slot.f{background:var(--bone);color:var(--ink);box-shadow:none}
 .route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-weight:600}
-.route span{background:rgb(10 8 14/.46);border-radius:9px;padding:5px 11px 4px;font:900 27px/1 var(--big)}
+.route span{background:rgb(8 7 6/.46);border-radius:9px;padding:5px 11px 4px;font:900 27px/1 var(--big)}
 .route span:first-of-type{background:var(--aim);color:var(--ink)}
 .route span.later{background:none;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.4)}
 .pad{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;gap:8px;max-width:640px;margin:auto}
@@ -141,7 +161,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 
 /* ---------- match play ---------- */
 .xp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.xp>div{border-radius:16px;padding:11px 14px 10px;background:rgb(10 8 14/.36);display:grid;gap:3px;align-content:start;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.12);color:rgb(255 255 255/.82)}
+.xp>div{border-radius:16px;padding:11px 14px 10px;background:rgb(8 7 6/.36);display:grid;gap:3px;align-content:start;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.12);color:rgb(255 255 255/.82)}
 .xp>div.on{background:var(--bone);color:var(--ink);box-shadow:0 10px 26px rgb(0 0 0/.28)}
 .xp .who{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
 .xp .who span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -150,10 +170,10 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .xp p{font-weight:600;font-size:15px}
 .x01 .slots{justify-content:flex-start}
 .x01 .route,.x01 .say{margin-top:8px}
-.typed output{display:grid;place-items:center;font:900 50px/1 var(--big);min-height:58px;border-radius:14px;background:rgb(10 8 14/.42);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.16);font-variant-numeric:tabular-nums}
+.typed output{display:grid;place-items:center;font:900 50px/1 var(--big);min-height:58px;border-radius:14px;background:rgb(8 7 6/.42);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.16);font-variant-numeric:tabular-nums}
 .tot{position:absolute;inset:0;max-width:640px;margin:auto;display:grid;grid-template-rows:auto auto 1fr;gap:7px}
 .tot .quick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
-.tot .quick .key{min-height:42px;font-size:22px;padding:2px;border-radius:10px;background:rgb(10 8 14/.34)}
+.tot .quick .key{min-height:42px;font-size:22px;padding:2px;border-radius:10px;background:rgb(8 7 6/.34)}
 .tot .digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .tot .digits .key{min-height:40px;font-size:36px}
 .res{width:100%;border-collapse:collapse;font-weight:600}
@@ -163,8 +183,8 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .res td{font:900 25px/1 var(--big)}.res td:first-child{font:600 16px/1.2 var(--text)}
 .coin{height:170px;display:grid;place-items:center;perspective:700px}
 .coin>div{width:140px;height:140px;position:relative;transform-style:preserve-3d}
-.coin span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:900 92px/1 var(--big);background:var(--aim);color:var(--ink);box-shadow:inset 0 0 0 6px #e0ac00,inset 0 0 0 9px #fff0a8;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.coin span+span{background:var(--bone);box-shadow:inset 0 0 0 6px #cdbf9f,inset 0 0 0 9px #fff;transform:rotateX(180deg)}
+.coin span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:900 92px/1 var(--big);background:var(--bone);color:var(--ink);box-shadow:inset 0 0 0 6px #cdbf9f,inset 0 0 0 9px #fff;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin span+span{background:var(--red);color:#fff;box-shadow:inset 0 0 0 6px #97122a,inset 0 0 0 9px #ff8b9b;transform:rotateX(180deg)}
 .coin.T>div{transform:rotateX(180deg)}
 .coin.toss>div{animation:tossH 1.4s cubic-bezier(.3,.1,.4,1)}.coin.toss.T>div{animation-name:tossT}
 @keyframes tossH{0%{transform:none}45%{transform:translateY(-60px) scale(1.25) rotateX(900deg)}100%{transform:rotateX(1800deg)}}
@@ -173,15 +193,15 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 
 /* ---------- strips ---------- */
 .mates{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:10px}
-.mates div{border-radius:11px;padding:7px 11px;background:rgb(10 8 14/.36);display:flex;justify-content:space-between;gap:6px;font-weight:700;align-items:center}
+.mates div{border-radius:11px;padding:7px 11px;background:rgb(8 7 6/.36);display:flex;justify-content:space-between;gap:6px;font-weight:700;align-items:center}
 .mates div.on{background:var(--bone);color:var(--ink)}
 .mates span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mates b{font:900 24px/1 var(--big)}
-.strip{font-weight:700;font-size:16px;background:rgb(10 8 14/.42);border-radius:11px;padding:8px 13px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.strip{font-weight:700;font-size:16px;background:rgb(8 7 6/.42);border-radius:11px;padding:8px 13px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
 .strip.cam{align-items:center;gap:6px;padding:4px 5px 4px 13px;pointer-events:auto;min-height:46px}
 .strip.cam span{flex:1}
 .strip.cam button{background:rgb(255 255 255/.16);border-radius:8px;font-weight:700;min-height:38px;padding:0 14px;flex:none}
-.strip.cam button.alt{background:var(--aim);color:var(--ink)}
+.strip.cam button.alt{background:var(--bone);color:var(--ink)}
 .strip.cam button:disabled{opacity:.35}
 
 /* ---------- game at other sizes ---------- */
@@ -202,17 +222,17 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 @media(max-height:700px){.num.clock{font-size:84px}.score h3{font-size:28px;margin-top:8px}.steps{margin-top:8px}.xp .num{font-size:60px}.xp p{font-size:14px}.typed output{min-height:44px;font-size:38px}.tot .digits .key{font-size:28px;min-height:32px}.tot .quick .key{min-height:34px}}
 
 /* ---------- your board, progress, settings ---------- */
-.map,.page{--lit:#3a3150;--deep:var(--ink)}
+.map,.page{--lit:#46413a;--deep:var(--ink)}
 .game.map{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .map .score{pointer-events:auto}
-.pill,.sheet .chips,.page .chips{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:14px;background:rgb(10 8 14/.42);box-shadow:inset 0 0 0 1px var(--line)}
+.pill,.sheet .chips,.page .chips{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:14px;background:rgb(8 7 6/.42);box-shadow:inset 0 0 0 1px var(--line)}
 .pill .key,.chips .key{flex:1 1 auto;min-width:50px;min-height:42px;border-radius:11px;font:700 16px/1.1 var(--text);padding:6px 8px;background:none;color:var(--soft);box-shadow:none}
 .pill .key[aria-pressed=true],.chips .key[aria-pressed=true]{background:var(--bone);color:var(--ink)}
 @media(max-width:374px){.pill .key{font-size:14px;padding:6px 3px;min-width:0}}
 .pill{flex-wrap:nowrap}
 .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .map h3{font-size:46px;margin-top:16px}
-.map .say{margin-top:6px;font-weight:600;color:#ddd7e6}
+.map .say{margin-top:6px;font-weight:600;color:#dcd5c7}
 .page{min-height:100dvh;padding:calc(6px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));max-width:1180px;margin:auto}
 .page .top{margin:0 0 6px;min-height:46px}
 .page .top h2,.map .top h2{font-size:38px;padding-left:8px}.page .top h2{padding-left:0}
@@ -222,7 +242,6 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .page section>p{color:var(--soft)}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px;margin:22px 0 0}
 .facts div{font-weight:600;font-size:15px;line-height:1.25;color:var(--soft)}.facts b{display:block;font:900 50px/.95 var(--big);color:#fff}
-.facts div:first-child b{color:var(--aim)}
 @media(min-width:900px){.facts{grid-template-columns:repeat(6,minmax(0,1fr))}.facts b{font-size:66px}}
 .chart{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
 .chart text{font:600 12px var(--text);fill:var(--soft)}
@@ -237,18 +256,18 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .switch small{display:block;font-weight:500;font-size:15px;color:var(--soft)}
 .switch i{flex:none;width:58px;height:34px;border-radius:99px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line);position:relative;transition:background .15s}
 .switch i::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:var(--soft);left:4px;top:4px;transition:left .15s}
-.switch[aria-pressed=true] i{background:var(--aim)}.switch[aria-pressed=true] i::after{left:28px;background:var(--ink)}
+.switch[aria-pressed=true] i{background:var(--green)}.switch[aria-pressed=true] i::after{left:28px;background:#fff}
 .set .fine{font-size:15px;color:var(--soft)}.set .credit{text-align:center;color:var(--soft);margin-top:36px;font-weight:600}
 .key.sm{font:700 16px/1.15 var(--text);min-height:52px}
-.key.bad{color:#ff8a9b}
-input:not([type=hidden]),textarea{width:100%;font:600 17px/1.2 var(--text);height:50px;border:0;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.2);border-radius:12px;padding:0 14px;background:rgb(10 8 14/.42);color:#fff}
+.key.bad{color:#ff8f9e}
+input:not([type=hidden]),textarea{width:100%;font:600 17px/1.2 var(--text);height:50px;border:0;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.2);border-radius:12px;padding:0 14px;background:rgb(8 7 6/.42);color:#fff}
 textarea{height:88px;padding:12px 14px;font-weight:500;font-size:16px;resize:vertical}
-input::placeholder,textarea::placeholder{color:#a49db3}
+input::placeholder,textarea::placeholder{color:#a59e92}
 label{font-weight:700;display:grid;gap:7px}
 
 /* ---------- camera ---------- */
 #eye{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
-.beta{position:absolute;top:1px;right:-3px;font:700 11px/1 var(--text);background:rgb(10 8 14/.7);color:#fff;border-radius:99px;padding:3px 5px}
+.beta{position:absolute;top:1px;right:-3px;font:700 11px/1 var(--text);background:rgb(8 7 6/.7);color:#fff;border-radius:99px;padding:3px 5px}
 .inset{position:absolute;left:0;bottom:0;width:74px;height:74px;border-radius:14px;background:var(--ink);padding:0;overflow:hidden;box-shadow:0 0 0 2px rgb(255 255 255/.25),0 8px 20px rgb(0 0 0/.4)}
 .inset canvas{display:block;width:100%;height:100%}
 @media(min-width:600px) and (min-height:600px){.inset{width:150px;height:150px}}
@@ -256,16 +275,16 @@ label{font-weight:700;display:grid;gap:7px}
 .sheet .steps2{display:grid;gap:8px;list-style:decimal;padding-left:22px}.sheet .steps2 li{display:list-item;border:0;padding:0;font-weight:500}
 
 /* ---------- sheets and celebration ---------- */
-dialog{border:0;padding:0;color:#fff;background:linear-gradient(#29243a,#1c1826 220px);width:min(520px,100%);max-width:none;max-height:92dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 -20px 60px rgb(0 0 0/.5)}
+dialog{border:0;padding:0;color:#fff;background:linear-gradient(#302c28,#1c1a19 220px);width:min(520px,100%);max-width:none;max-height:92dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 -20px 60px rgb(0 0 0/.5)}
 dialog:focus{outline:none}
 @media(min-width:600px){dialog{margin:auto;border-radius:26px}}
-dialog::backdrop{background:rgb(10 8 14/.68)}
+dialog::backdrop{background:rgb(8 7 6/.68)}
 dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(46px);opacity:.4}}
 .sheet{padding:28px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:15px}
 .sheet h2{font-size:46px}
-.sheet p{color:#ddd7e6}.sheet p b{color:#fff}
-.sheet .huge{font:900 150px/.76 var(--big);padding-top:8px;color:var(--aim)}
-.sheet .key:not(.alt,.chips .key){background:var(--aim);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(120 80 0/.22);min-height:60px}
+.sheet p{color:#dcd5c7}.sheet p b{color:#fff}
+.sheet .huge{font:900 150px/.76 var(--big);padding-top:8px}
+.sheet .key:not(.alt,.chips .key){background:var(--red);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 -3px 0 rgb(60 0 10/.35);min-height:60px}
 .sheet .key.alt[aria-pressed=true]{background:var(--bone);color:var(--ink)}
 .sheet h3{font:700 15px/1.2 var(--text);color:var(--soft);margin:3px 0 -8px}
 .sheet .fine{font-size:15px}
@@ -273,17 +292,17 @@ dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 .sheet ol,.sheet ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .sheet li{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:10px}
 .sheet li b{font:900 34px/1 var(--big);text-align:right}
-.tag{justify-self:start;background:var(--red);color:#fff;font-weight:700;padding:6px 13px;border-radius:99px}
+.tag{justify-self:start;background:var(--green);color:#fff;font-weight:700;padding:6px 13px;border-radius:99px}
 .bars{display:flex;align-items:end;gap:5px;height:104px;padding-top:0;margin-top:26px}
-.bars div{flex:1;max-width:44px;background:#5a5270;border-radius:5px 5px 0 0;position:relative;min-height:4px}
-.bars div.top1{background:var(--aim)}
+.bars div{flex:1;max-width:44px;background:#5b554c;border-radius:5px 5px 0 0;position:relative;min-height:4px}
+.bars div.top1{background:var(--red)}
 .bars i{position:absolute;bottom:100%;left:-6px;right:-6px;text-align:center;font:900 19px/1.15 var(--big)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;border:0;padding:0;background:none;margin:0;max-width:none;max-height:none;overflow:hidden}
 #fx canvas{position:absolute;inset:0;width:100%;height:100%}
 .shout{position:absolute;inset:0;display:grid;place-content:center;text-align:center;animation:shout 2.1s both}
-.shout div{background:var(--aim);color:var(--ink);padding:26px 44px 22px;border-radius:24px;transform:rotate(-4deg);box-shadow:0 24px 70px rgb(0 0 0/.5)}
+.shout div{background:var(--red);color:#fff;border:6px solid var(--bone);padding:26px 44px 22px;border-radius:24px;transform:rotate(-4deg);box-shadow:0 24px 70px rgb(0 0 0/.5)}
 .shout b{display:block;font:900 min(46vw,230px)/.76 var(--big);padding-top:10px}
-.shout.turn{animation-duration:1.3s}.shout.turn b{font-size:min(17vw,96px)}
+.shout.turn{animation-duration:1.3s}.shout.turn div{background:var(--bone);color:var(--ink)}.shout.turn b{font-size:min(17vw,96px)}
 .shout span{font:900 40px/1 var(--big)}
 @keyframes shout{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.08)}16%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
 </style>
@@ -374,7 +393,19 @@ function load(text) {
 }
 try { const t = localStorage.getItem(KEY); if (t) load(t); } catch (e) { db = fresh(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); if (dirty) localStorage.setItem(DKEY + dirty, log[dirty]); dirty = false; saveFailed = false; } catch (e) { saveFailed = true; } }
-function countDarts(n) { if (guest) return; db.darts += n; const t = today(); if (db.days.at(-1) !== t) db.days.push(t); }
+function countDarts(n) { if (guest) return; const d = dayKey(); (db.per ||= {})[d] = (db.per[d] || 0) + n; db.darts += n; const t = today(); if (db.days.at(-1) !== t) db.days.push(t); }
+const dayKey = (d = new Date()) => String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+/** Darts per day before this was kept: rebuilt from the dart log, which misses match totals that were typed in. */
+function backfill() { if (db.per) return; db.per = {}; for (const k in log) { let d = ''; for (const t of log[k].split(' ')) if (t[0] === '#') d = k.replace('-', '') + t.slice(1).padStart(2, '0'); else if (t && d) db.per[d] = (db.per[d] || 0) + 1; } }
+/** Today, this week (from Monday) or this month, for the home screen. */
+function nowStats(span) {
+  const t = new Date(), days = span === 'day' ? 1 : span === 'week' ? (t.getDay() + 6) % 7 + 1 : t.getDate(), list = [], at = i => new Date(t.getFullYear(), t.getMonth(), t.getDate() - i);
+  const len = span === 'month' ? new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate() : 7, back = span === 'month' ? days - 1 : (t.getDay() + 6) % 7;
+  for (let i = 0; i < len; i++) { const d = at(back - i); list.push({ n: db.per?.[dayKey(d)] || 0, today: i === back, later: i > back }); }
+  const past = Array.from({ length: days }, (_, i) => db.per?.[dayKey(at(i))] || 0), darts = sum(past), s = strengths(days), rate = b => { const q = Object.values(b), n = sum(q.map(e => e.t)); return n >= ENOUGH ? Math.round(sum(q.map(e => e.h)) / n * 100) : null; };
+  const from = dayKey(at(days - 1)), games = statsOf('me').hist.filter(h => h.d.replaceAll('-', '') >= from), usual = Array.from({ length: 30 }, (_, i) => db.per?.[dayKey(at(i + 1))] || 0).filter(Boolean);
+  return { darts, days, list, played: past.filter(Boolean).length, each: Math.round(darts / days), usual: usual.length ? Math.round(sum(usual) / usual.length) : 0, num: rate(s.num), dbl: rate(s.dbl), avg: games.length ? sum(games.map(h => h.a)) / games.length : null };
+}
 function dayStreak() {
   const set = new Set(db.days), d = new Date(); let n = 0;
   const k = () => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
@@ -404,12 +435,12 @@ function board(o = {}) {
   let taps = '';
   let out = `<defs><radialGradient id="lamp" cx=".42" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>
     <radialGradient id="drop"><stop offset=".84" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-    <circle cy="9" r="222" fill="url(#drop)" pointer-events="none"/><circle r="199" fill="#121017"/><circle r="197.6" fill="none" stroke="#4d485a" stroke-width="1.4"/>`, lit = '';
+    <circle cy="9" r="222" fill="url(#drop)" pointer-events="none"/><circle r="199" fill="#121110"/><circle r="197.6" fill="none" stroke="#57524a" stroke-width="1.4"/>`, lit = '';
   ORDER.forEach((n, i) => {
     const dark = i % 2 === 0;
     for (const [ring, [r0, r1]] of Object.entries(RINGS)) {
-      const q = o.seg && o.seg(n, ring), base = ring[0] === 's' ? (dark ? '#1f1c27' : '#f1e6cd') : (dark ? '#d01c3a' : '#078560');
-      out += `<path d="${wedge(r0, r1, i)}" stroke="#a7a3ae" stroke-width=".8" ${paint(q, base)}/>`;
+      const q = o.seg && o.seg(n, ring), base = ring[0] === 's' ? (dark ? '#1c1a19' : '#f1e6cd') : (dark ? '#d01c3a' : '#078560');
+      out += `<path d="${wedge(r0, r1, i)}" stroke="#aaa59b" stroke-width=".8" ${paint(q, base)}/>`;
       // A lone double or treble is drawn thicker when it's the target, so you can see it from the oche.
       if (/aim/.test(q?.cls) && (ring === 'd' || ring === 't') && !/aim/.test(o.seg(n, 's2')?.cls)) lit += `<path d="${wedge(r0 - (ring === 'd' ? 7 : 3.5), r1 + (ring === 'd' ? 1 : 3.5), i)}" class="${q.cls}" fill="#ffd21f" pointer-events="none"/>`;
       if (tap(q)) taps += `<path d="${wedge(...TAPS[ring], i)}" ${tap(q)}/>`;
@@ -417,36 +448,40 @@ function board(o = {}) {
     const [x, y] = at(183, i * 18), nq = o.num ? o.num(n) : '';
     out += `<text class="n ${nq}" x="${x}" y="${y}">${n}</text>`;
     const t = o.inside && o.inside(n);
-    if (t) { const [a, b] = at(132, i * 18); out += `<text class="in" x="${a}" y="${b}" fill="${t.fill || (dark ? '#fff' : '#1a1822')}">${t.text}</text>`; }
+    if (t) { const [a, b] = at(132, i * 18); out += `<text class="in" x="${a}" y="${b}" fill="${t.fill || (dark ? '#fff' : '#131211')}">${t.text}</text>`; }
   });
   const b1 = o.seg && o.seg(25, 's1'), b2 = o.seg && o.seg(25, 'd');
-  out += `<circle r="${OUTER}" stroke="#a7a3ae" stroke-width=".8" ${paint(b1, '#078560')}/><circle r="${BULL}" stroke="#a7a3ae" stroke-width=".8" ${paint(b2, '#d01c3a')}/>`;
+  out += `<circle r="${OUTER}" stroke="#aaa59b" stroke-width=".8" ${paint(b1, '#078560')}/><circle r="${BULL}" stroke="#aaa59b" stroke-width=".8" ${paint(b2, '#d01c3a')}/>`;
   if (tap(b1)) taps += `<circle r="${TAP_OUTER}" ${tap(b1)}/>`;
   if (tap(b2)) taps += `<circle r="${TAP_BULL}" ${tap(b2)}/>`;
   out += `<circle r="167" fill="url(#lamp)" pointer-events="none"/>${lit}`;
   const bi = o.inside && o.inside(25);
   if (bi) out += `<text class="in" style="font-size:17px" x="0" y="0" fill="${bi.fill || '#fff'}">${bi.text}</text>`;
-  return `<svg class="board" viewBox="-200 -200 400 400" role="group" aria-label="Dartboard">${out}${o.extra || ''}${o.extra ? '' : camMarks()}${taps}</svg>`;
+  return `<svg class="board" viewBox="-200 -200 400 400" ${o.plain ? 'aria-hidden="true"' : 'role="group" aria-label="Dartboard"'}>${out}${o.extra || ''}${o.extra ? '' : camMarks()}${taps}</svg>`;
 }
-/* Each game's emblem is a tiny dartboard showing what you do in it. */
+/* Each game's emblem is a real board in miniature, with the part you play picked out and the rest in shadow. */
 const EMBLEMS = {
-  x01: (i, n) => [i % 2 ? '#f1e6cd' : '#1f1c27', i % 2 ? '#078560' : '#e0274a', 1],
-  warm: i => [`rgba(255,210,31,${(.12 + i / 20 * .88).toFixed(2)})`, null, 1],
-  lock: i => [i ? 'rgba(255,255,255,.16)' : '#ffd21f', null, 1],
-  check: i => ['rgba(255,255,255,.16)', i === 0 || i === 7 ? '#ffd21f' : null, 1],
-  ladder: i => ['#ffd21f', null, .3 + i / 19 * .7],
-  barney: (i, n) => [n <= 13 ? '#ffd21f' : 'rgba(255,255,255,.16)', null, 1],
-  bob: i => ['rgba(255,255,255,.16)', '#ffd21f', 1]
+  warm: i => .22 + i / 19 * .78,                                         // a clock running round
+  lock: i => i === 1 ? 1 : .3,                                          // one number, again and again
+  check: (i, n, ring) => (n === 20 && ring === 't') || (n === 16 && ring === 'd') ? 1 : .32, // the way out
+  ladder: (i, n, ring) => i / 19 >= { s1: 0, t: .3, s2: .5, d: .85 }[ring] ? 1 : .28,       // climbing outwards
+  barney: (i, n) => n <= 12 ? 1 : .3,                                   // working from 1 to 20
+  bob: (i, n, ring) => ring === 'd' ? 1 : .3                            // doubles only
 };
+const MINI = { s1: [26, 90], t: [90, 110], s2: [110, 146], d: [146, 172] };
 function emblem(id) {
-  let o = '<circle r="50" fill="rgba(10,8,14,.5)"/>';
-  ORDER.forEach((n, i) => { const [bed, ring, size] = EMBLEMS[id](i, n), top = 44 * size; o += `<path d="${wedge(8, ring ? 35 : top, i)}" fill="${bed}"/>${ring ? `<path d="${wedge(35, 44, i)}" fill="${ring}"/>` : ''}`; });
-  return `<svg class="emblem" viewBox="-50 -50 100 100" aria-hidden="true"><g stroke="rgba(10,8,14,.75)" stroke-width="1.3">${o}</g><circle r="7" fill="${id === 'check' || id === 'x01' ? '#ffd21f' : 'rgba(255,255,255,.35)'}"/></svg>`;
+  if (id === 'x01') return `<span class="mini">${board({ plain: true })}</span>`;
+  let o = ''; ORDER.forEach((n, i) => { const dark = i % 2 === 0; for (const [ring, [a, b]] of Object.entries(MINI)) o += `<path d="${wedge(a, b, i)}" fill="${ring[0] === 's' ? (dark ? '#2a2725' : '#f1e6cd') : dark ? '#e0243f' : '#0a9a70'}" opacity="${EMBLEMS[id](i, n, ring).toFixed(2)}"/>`; });
+  const bull = id === 'check' ? 1 : .3;
+  return `<svg class="emblem" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="198" fill="#0f0e0d"/><circle r="195" fill="none" stroke="#6b655b" stroke-width="5"/>${o}<circle r="26" fill="#0a9a70" opacity="${bull}"/><circle r="12" fill="#e0243f" opacity="${bull}"/></svg>`;
 }
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -26 366 214" role="img" aria-label="Good Arrows"><g fill="#f4ecdb"><path transform="translate(-3.97 100.0) scale(0.1527 -0.1527)" d="M194 -6Q114 -6 70 50Q26 105 26 216V424Q26 540 80 600Q133 661 236 661Q338 661 390 602Q443 543 437 443Q435 430 426 430H300Q289 430 290 444Q293 485 280 506Q267 528 236 528Q202 528 188 504Q174 479 174 425V229Q174 172 186 150Q199 127 233 127Q262 127 277 150Q292 172 292 214V247H239Q228 247 228 261V336Q228 349 239 349H426Q437 349 437 336V164Q437 112 439 76Q441 40 445 14Q448 0 434 0H336Q327 0 324 12Q322 22 320 38Q319 55 319 75H317Q300 38 272 16Q243 -6 194 -6Z"/><path transform="translate(65.08 100.0) scale(0.1527 -0.1527)" d="M236 -6Q133 -6 80 52Q26 111 26 225V429Q26 544 80 602Q133 661 236 661Q339 661 392 602Q446 544 446 429V225Q446 111 392 52Q339 -6 236 -6ZM236 127Q269 127 284 150Q298 173 298 230V424Q298 482 284 505Q269 528 236 528Q203 528 188 505Q174 482 174 424V230Q174 173 188 150Q203 127 236 127Z"/><path transform="translate(247.98 100.0) scale(0.1527 -0.1527)" d="M47 0Q34 0 34 13V642Q34 655 47 655H210Q326 655 386 585Q446 515 446 372V295Q446 146 386 73Q327 0 214 0ZM182 131H211Q257 131 278 172Q298 213 298 295V372Q298 448 276 486Q255 524 208 524H182Z"/><path transform="translate(-0.15 182.08) scale(0.1085 -0.1085)" d="M11 0Q-1 0 2 14L139 645Q141 655 152 655H312Q323 655 325 645L461 15Q465 0 453 0H313Q303 0 301 10L250 381Q245 415 241 449Q237 483 233 517H231Q227 483 223 449Q219 415 214 381L160 11Q159 0 147 0ZM155 125 174 242H285L307 125Z"/><path transform="translate(50.80 182.08) scale(0.1085 -0.1085)" d="M45 0Q34 0 34 13V642Q34 655 45 655H209Q317 655 367 608Q417 560 417 455Q417 384 398 340Q380 296 340 275L339 274L443 16Q448 0 435 0H298Q287 0 284 8L202 247H182V13Q182 0 171 0ZM182 369H210Q241 369 255 388Q269 408 269 448Q269 487 254 506Q240 524 209 524H182Z"/><path transform="translate(99.83 182.08) scale(0.1085 -0.1085)" d="M45 0Q34 0 34 13V642Q34 655 45 655H209Q317 655 367 608Q417 560 417 455Q417 384 398 340Q380 296 340 275L339 274L443 16Q448 0 435 0H298Q287 0 284 8L202 247H182V13Q182 0 171 0ZM182 369H210Q241 369 255 388Q269 408 269 448Q269 487 254 506Q240 524 209 524H182Z"/><path transform="translate(149.74 182.08) scale(0.1085 -0.1085)" d="M236 -6Q133 -6 80 52Q26 111 26 225V429Q26 544 80 602Q133 661 236 661Q339 661 392 602Q446 544 446 429V225Q446 111 392 52Q339 -6 236 -6ZM236 127Q269 127 284 150Q298 173 298 230V424Q298 482 284 505Q269 528 236 528Q203 528 188 505Q174 482 174 424V230Q174 173 188 150Q203 127 236 127Z"/><path transform="translate(202.15 182.08) scale(0.1085 -0.1085)" d="M122 0Q112 0 110 10L5 640Q2 655 15 655H140Q151 655 153 645L182 442Q188 393 192 349Q195 305 197 258Q199 212 200 156H202Q205 190 210 226Q215 261 222 296L264 514L241 622Q237 639 250 639H371Q380 639 382 629L430 302Q435 265 440 229Q444 193 446 156H448Q449 213 451 260Q453 306 456 352Q460 397 466 449L493 644Q495 655 505 655H630Q642 655 639 640L532 11Q530 0 521 0H385Q373 0 371 10L343 200Q338 233 334 266Q329 298 325 331H323Q318 298 313 266Q308 233 302 200L270 10Q269 5 265 2Q261 0 257 0Z"/><path transform="translate(273.96 182.08) scale(0.1085 -0.1085)" d="M199 -6Q132 -6 90 18Q49 41 32 86Q15 132 21 195Q22 209 32 209H155Q165 209 164 196Q162 162 171 141Q180 120 201 120Q221 120 230 132Q240 144 240 171Q240 193 231 212Q222 230 204 244L117 311Q67 349 43 390Q19 431 20 494Q21 575 64 618Q107 661 196 661Q295 661 341 610Q387 560 379 466Q378 450 367 450H243Q231 450 232 466Q235 493 228 514Q222 535 202 535Q185 535 176 524Q168 514 168 491Q168 466 179 450Q190 434 207 421L292 356Q329 329 350 304Q370 278 380 246Q389 215 388 170Q387 84 342 39Q298 -6 199 -6Z"/></g><g transform="translate(193.17 50.0)"><g transform="scale(0.3256)"><path d="M-2.49 -15.70L-14.88 -93.93A95.1 95.1 0 0 1 14.88 -93.93L2.49 -15.70A15.9 15.9 0 0 0 -2.49 -15.70Z" fill="#1b1a1a"/><path d="M-14.88 -93.93L-17.35 -109.53A110.9 110.9 0 0 1 17.35 -109.53L14.88 -93.93A95.1 95.1 0 0 0 -14.88 -93.93Z" fill="#d01c3a"/><path d="M-17.35 -109.53L-23.92 -151.02A152.9 152.9 0 0 1 23.92 -151.02L17.35 -109.53A110.9 110.9 0 0 0 -17.35 -109.53Z" fill="#1b1a1a"/><path d="M-23.92 -151.02L-26.59 -167.91A170 170 0 0 1 26.59 -167.91L23.92 -151.02A152.9 152.9 0 0 0 -23.92 -151.02Z" fill="#d01c3a"/><path d="M2.49 -15.70L14.88 -93.93A95.1 95.1 0 0 1 43.17 -84.73L7.22 -14.17A15.9 15.9 0 0 0 2.49 -15.70Z" fill="#f1e6cd"/><path d="M14.88 -93.93L17.35 -109.53A110.9 110.9 0 0 1 50.35 -98.81L43.17 -84.73A95.1 95.1 0 0 0 14.88 -93.93Z" fill="#078560"/><path d="M17.35 -109.53L23.92 -151.02A152.9 152.9 0 0 1 69.42 -136.23L50.35 -98.81A110.9 110.9 0 0 0 17.35 -109.53Z" fill="#f1e6cd"/><path d="M23.92 -151.02L26.59 -167.91A170 170 0 0 1 77.18 -151.47L69.42 -136.23A152.9 152.9 0 0 0 23.92 -151.02Z" fill="#078560"/><path d="M7.22 -14.17L43.17 -84.73A95.1 95.1 0 0 1 67.25 -67.25L11.24 -11.24A15.9 15.9 0 0 0 7.22 -14.17Z" fill="#1b1a1a"/><path d="M43.17 -84.73L50.35 -98.81A110.9 110.9 0 0 1 78.42 -78.42L67.25 -67.25A95.1 95.1 0 0 0 43.17 -84.73Z" fill="#d01c3a"/><path d="M50.35 -98.81L69.42 -136.23A152.9 152.9 0 0 1 108.12 -108.12L78.42 -78.42A110.9 110.9 0 0 0 50.35 -98.81Z" fill="#1b1a1a"/><path d="M69.42 -136.23L77.18 -151.47A170 170 0 0 1 120.21 -120.21L108.12 -108.12A152.9 152.9 0 0 0 69.42 -136.23Z" fill="#d01c3a"/><path d="M11.24 -11.24L67.25 -67.25A95.1 95.1 0 0 1 84.73 -43.17L14.17 -7.22A15.9 15.9 0 0 0 11.24 -11.24Z" fill="#f1e6cd"/><path d="M67.25 -67.25L78.42 -78.42A110.9 110.9 0 0 1 98.81 -50.35L84.73 -43.17A95.1 95.1 0 0 0 67.25 -67.25Z" fill="#078560"/><path d="M78.42 -78.42L108.12 -108.12A152.9 152.9 0 0 1 136.23 -69.42L98.81 -50.35A110.9 110.9 0 0 0 78.42 -78.42Z" fill="#f1e6cd"/><path d="M108.12 -108.12L120.21 -120.21A170 170 0 0 1 151.47 -77.18L136.23 -69.42A152.9 152.9 0 0 0 108.12 -108.12Z" fill="#078560"/><path d="M14.17 -7.22L84.73 -43.17A95.1 95.1 0 0 1 93.93 -14.88L15.70 -2.49A15.9 15.9 0 0 0 14.17 -7.22Z" fill="#1b1a1a"/><path d="M84.73 -43.17L98.81 -50.35A110.9 110.9 0 0 1 109.53 -17.35L93.93 -14.88A95.1 95.1 0 0 0 84.73 -43.17Z" fill="#d01c3a"/><path d="M98.81 -50.35L136.23 -69.42A152.9 152.9 0 0 1 151.02 -23.92L109.53 -17.35A110.9 110.9 0 0 0 98.81 -50.35Z" fill="#1b1a1a"/><path d="M136.23 -69.42L151.47 -77.18A170 170 0 0 1 167.91 -26.59L151.02 -23.92A152.9 152.9 0 0 0 136.23 -69.42Z" fill="#d01c3a"/><path d="M15.70 -2.49L93.93 -14.88A95.1 95.1 0 0 1 93.93 14.88L15.70 2.49A15.9 15.9 0 0 0 15.70 -2.49Z" fill="#f1e6cd"/><path d="M93.93 -14.88L109.53 -17.35A110.9 110.9 0 0 1 109.53 17.35L93.93 14.88A95.1 95.1 0 0 0 93.93 -14.88Z" fill="#078560"/><path d="M109.53 -17.35L151.02 -23.92A152.9 152.9 0 0 1 151.02 23.92L109.53 17.35A110.9 110.9 0 0 0 109.53 -17.35Z" fill="#f1e6cd"/><path d="M151.02 -23.92L167.91 -26.59A170 170 0 0 1 167.91 26.59L151.02 23.92A152.9 152.9 0 0 0 151.02 -23.92Z" fill="#078560"/><path d="M15.70 2.49L93.93 14.88A95.1 95.1 0 0 1 84.73 43.17L14.17 7.22A15.9 15.9 0 0 0 15.70 2.49Z" fill="#1b1a1a"/><path d="M93.93 14.88L109.53 17.35A110.9 110.9 0 0 1 98.81 50.35L84.73 43.17A95.1 95.1 0 0 0 93.93 14.88Z" fill="#d01c3a"/><path d="M109.53 17.35L151.02 23.92A152.9 152.9 0 0 1 136.23 69.42L98.81 50.35A110.9 110.9 0 0 0 109.53 17.35Z" fill="#1b1a1a"/><path d="M151.02 23.92L167.91 26.59A170 170 0 0 1 151.47 77.18L136.23 69.42A152.9 152.9 0 0 0 151.02 23.92Z" fill="#d01c3a"/><path d="M14.17 7.22L84.73 43.17A95.1 95.1 0 0 1 67.25 67.25L11.24 11.24A15.9 15.9 0 0 0 14.17 7.22Z" fill="#f1e6cd"/><path d="M84.73 43.17L98.81 50.35A110.9 110.9 0 0 1 78.42 78.42L67.25 67.25A95.1 95.1 0 0 0 84.73 43.17Z" fill="#078560"/><path d="M98.81 50.35L136.23 69.42A152.9 152.9 0 0 1 108.12 108.12L78.42 78.42A110.9 110.9 0 0 0 98.81 50.35Z" fill="#f1e6cd"/><path d="M136.23 69.42L151.47 77.18A170 170 0 0 1 120.21 120.21L108.12 108.12A152.9 152.9 0 0 0 136.23 69.42Z" fill="#078560"/><path d="M11.24 11.24L67.25 67.25A95.1 95.1 0 0 1 43.17 84.73L7.22 14.17A15.9 15.9 0 0 0 11.24 11.24Z" fill="#1b1a1a"/><path d="M67.25 67.25L78.42 78.42A110.9 110.9 0 0 1 50.35 98.81L43.17 84.73A95.1 95.1 0 0 0 67.25 67.25Z" fill="#d01c3a"/><path d="M78.42 78.42L108.12 108.12A152.9 152.9 0 0 1 69.42 136.23L50.35 98.81A110.9 110.9 0 0 0 78.42 78.42Z" fill="#1b1a1a"/><path d="M108.12 108.12L120.21 120.21A170 170 0 0 1 77.18 151.47L69.42 136.23A152.9 152.9 0 0 0 108.12 108.12Z" fill="#d01c3a"/><path d="M7.22 14.17L43.17 84.73A95.1 95.1 0 0 1 14.88 93.93L2.49 15.70A15.9 15.9 0 0 0 7.22 14.17Z" fill="#f1e6cd"/><path d="M43.17 84.73L50.35 98.81A110.9 110.9 0 0 1 17.35 109.53L14.88 93.93A95.1 95.1 0 0 0 43.17 84.73Z" fill="#078560"/><path d="M50.35 98.81L69.42 136.23A152.9 152.9 0 0 1 23.92 151.02L17.35 109.53A110.9 110.9 0 0 0 50.35 98.81Z" fill="#f1e6cd"/><path d="M69.42 136.23L77.18 151.47A170 170 0 0 1 26.59 167.91L23.92 151.02A152.9 152.9 0 0 0 69.42 136.23Z" fill="#078560"/><path d="M2.49 15.70L14.88 93.93A95.1 95.1 0 0 1 -14.88 93.93L-2.49 15.70A15.9 15.9 0 0 0 2.49 15.70Z" fill="#1b1a1a"/><path d="M14.88 93.93L17.35 109.53A110.9 110.9 0 0 1 -17.35 109.53L-14.88 93.93A95.1 95.1 0 0 0 14.88 93.93Z" fill="#d01c3a"/><path d="M17.35 109.53L23.92 151.02A152.9 152.9 0 0 1 -23.92 151.02L-17.35 109.53A110.9 110.9 0 0 0 17.35 109.53Z" fill="#1b1a1a"/><path d="M23.92 151.02L26.59 167.91A170 170 0 0 1 -26.59 167.91L-23.92 151.02A152.9 152.9 0 0 0 23.92 151.02Z" fill="#d01c3a"/><path d="M-2.49 15.70L-14.88 93.93A95.1 95.1 0 0 1 -43.17 84.73L-7.22 14.17A15.9 15.9 0 0 0 -2.49 15.70Z" fill="#f1e6cd"/><path d="M-14.88 93.93L-17.35 109.53A110.9 110.9 0 0 1 -50.35 98.81L-43.17 84.73A95.1 95.1 0 0 0 -14.88 93.93Z" fill="#078560"/><path d="M-17.35 109.53L-23.92 151.02A152.9 152.9 0 0 1 -69.42 136.23L-50.35 98.81A110.9 110.9 0 0 0 -17.35 109.53Z" fill="#f1e6cd"/><path d="M-23.92 151.02L-26.59 167.91A170 170 0 0 1 -77.18 151.47L-69.42 136.23A152.9 152.9 0 0 0 -23.92 151.02Z" fill="#078560"/><path d="M-7.22 14.17L-43.17 84.73A95.1 95.1 0 0 1 -67.25 67.25L-11.24 11.24A15.9 15.9 0 0 0 -7.22 14.17Z" fill="#1b1a1a"/><path d="M-43.17 84.73L-50.35 98.81A110.9 110.9 0 0 1 -78.42 78.42L-67.25 67.25A95.1 95.1 0 0 0 -43.17 84.73Z" fill="#d01c3a"/><path d="M-50.35 98.81L-69.42 136.23A152.9 152.9 0 0 1 -108.12 108.12L-78.42 78.42A110.9 110.9 0 0 0 -50.35 98.81Z" fill="#1b1a1a"/><path d="M-69.42 136.23L-77.18 151.47A170 170 0 0 1 -120.21 120.21L-108.12 108.12A152.9 152.9 0 0 0 -69.42 136.23Z" fill="#d01c3a"/><path d="M-11.24 11.24L-67.25 67.25A95.1 95.1 0 0 1 -84.73 43.17L-14.17 7.22A15.9 15.9 0 0 0 -11.24 11.24Z" fill="#f1e6cd"/><path d="M-67.25 67.25L-78.42 78.42A110.9 110.9 0 0 1 -98.81 50.35L-84.73 43.17A95.1 95.1 0 0 0 -67.25 67.25Z" fill="#078560"/><path d="M-78.42 78.42L-108.12 108.12A152.9 152.9 0 0 1 -136.23 69.42L-98.81 50.35A110.9 110.9 0 0 0 -78.42 78.42Z" fill="#f1e6cd"/><path d="M-108.12 108.12L-120.21 120.21A170 170 0 0 1 -151.47 77.18L-136.23 69.42A152.9 152.9 0 0 0 -108.12 108.12Z" fill="#078560"/><path d="M-14.17 7.22L-84.73 43.17A95.1 95.1 0 0 1 -93.93 14.88L-15.70 2.49A15.9 15.9 0 0 0 -14.17 7.22Z" fill="#1b1a1a"/><path d="M-84.73 43.17L-98.81 50.35A110.9 110.9 0 0 1 -109.53 17.35L-93.93 14.88A95.1 95.1 0 0 0 -84.73 43.17Z" fill="#d01c3a"/><path d="M-98.81 50.35L-136.23 69.42A152.9 152.9 0 0 1 -151.02 23.92L-109.53 17.35A110.9 110.9 0 0 0 -98.81 50.35Z" fill="#1b1a1a"/><path d="M-136.23 69.42L-151.47 77.18A170 170 0 0 1 -167.91 26.59L-151.02 23.92A152.9 152.9 0 0 0 -136.23 69.42Z" fill="#d01c3a"/><path d="M-15.70 2.49L-93.93 14.88A95.1 95.1 0 0 1 -93.93 -14.88L-15.70 -2.49A15.9 15.9 0 0 0 -15.70 2.49Z" fill="#f1e6cd"/><path d="M-93.93 14.88L-109.53 17.35A110.9 110.9 0 0 1 -109.53 -17.35L-93.93 -14.88A95.1 95.1 0 0 0 -93.93 14.88Z" fill="#078560"/><path d="M-109.53 17.35L-151.02 23.92A152.9 152.9 0 0 1 -151.02 -23.92L-109.53 -17.35A110.9 110.9 0 0 0 -109.53 17.35Z" fill="#f1e6cd"/><path d="M-151.02 23.92L-167.91 26.59A170 170 0 0 1 -167.91 -26.59L-151.02 -23.92A152.9 152.9 0 0 0 -151.02 23.92Z" fill="#078560"/><path d="M-15.70 -2.49L-93.93 -14.88A95.1 95.1 0 0 1 -84.73 -43.17L-14.17 -7.22A15.9 15.9 0 0 0 -15.70 -2.49Z" fill="#1b1a1a"/><path d="M-93.93 -14.88L-109.53 -17.35A110.9 110.9 0 0 1 -98.81 -50.35L-84.73 -43.17A95.1 95.1 0 0 0 -93.93 -14.88Z" fill="#d01c3a"/><path d="M-109.53 -17.35L-151.02 -23.92A152.9 152.9 0 0 1 -136.23 -69.42L-98.81 -50.35A110.9 110.9 0 0 0 -109.53 -17.35Z" fill="#1b1a1a"/><path d="M-151.02 -23.92L-167.91 -26.59A170 170 0 0 1 -151.47 -77.18L-136.23 -69.42A152.9 152.9 0 0 0 -151.02 -23.92Z" fill="#d01c3a"/><path d="M-14.17 -7.22L-84.73 -43.17A95.1 95.1 0 0 1 -67.25 -67.25L-11.24 -11.24A15.9 15.9 0 0 0 -14.17 -7.22Z" fill="#f1e6cd"/><path d="M-84.73 -43.17L-98.81 -50.35A110.9 110.9 0 0 1 -78.42 -78.42L-67.25 -67.25A95.1 95.1 0 0 0 -84.73 -43.17Z" fill="#078560"/><path d="M-98.81 -50.35L-136.23 -69.42A152.9 152.9 0 0 1 -108.12 -108.12L-78.42 -78.42A110.9 110.9 0 0 0 -98.81 -50.35Z" fill="#f1e6cd"/><path d="M-136.23 -69.42L-151.47 -77.18A170 170 0 0 1 -120.21 -120.21L-108.12 -108.12A152.9 152.9 0 0 0 -136.23 -69.42Z" fill="#078560"/><path d="M-11.24 -11.24L-67.25 -67.25A95.1 95.1 0 0 1 -43.17 -84.73L-7.22 -14.17A15.9 15.9 0 0 0 -11.24 -11.24Z" fill="#1b1a1a"/><path d="M-67.25 -67.25L-78.42 -78.42A110.9 110.9 0 0 1 -50.35 -98.81L-43.17 -84.73A95.1 95.1 0 0 0 -67.25 -67.25Z" fill="#d01c3a"/><path d="M-78.42 -78.42L-108.12 -108.12A152.9 152.9 0 0 1 -69.42 -136.23L-50.35 -98.81A110.9 110.9 0 0 0 -78.42 -78.42Z" fill="#1b1a1a"/><path d="M-108.12 -108.12L-120.21 -120.21A170 170 0 0 1 -77.18 -151.47L-69.42 -136.23A152.9 152.9 0 0 0 -108.12 -108.12Z" fill="#d01c3a"/><path d="M-7.22 -14.17L-43.17 -84.73A95.1 95.1 0 0 1 -14.88 -93.93L-2.49 -15.70A15.9 15.9 0 0 0 -7.22 -14.17Z" fill="#f1e6cd"/><path d="M-43.17 -84.73L-50.35 -98.81A110.9 110.9 0 0 1 -17.35 -109.53L-14.88 -93.93A95.1 95.1 0 0 0 -43.17 -84.73Z" fill="#078560"/><path d="M-50.35 -98.81L-69.42 -136.23A152.9 152.9 0 0 1 -23.92 -151.02L-17.35 -109.53A110.9 110.9 0 0 0 -50.35 -98.81Z" fill="#f1e6cd"/><path d="M-69.42 -136.23L-77.18 -151.47A170 170 0 0 1 -26.59 -167.91L-23.92 -151.02A152.9 152.9 0 0 0 -69.42 -136.23Z" fill="#078560"/><circle r="21.0675" fill="#078560"/><circle r="9.275" fill="#d01c3a"/><circle r="171" fill="none" stroke="#121111" stroke-width="3"/></g></g><g transform="translate(193.17 50.0) rotate(-142) scale(.82)"><g fill="none" stroke="#121111" stroke-linejoin="round" stroke-linecap="round"><path d="M0 4V26" stroke-width="11"/><path d="M0 28V64" stroke-width="19"/><path d="M0 64V92" stroke-width="12"/><path d="M0 78L-24 97V130L0 117L24 130V97Z" stroke-width="7" fill="#121111"/></g>
+<path d="M0 0V28" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M0 28V64" stroke="#cfcac0" stroke-width="12" stroke-linecap="round"/><path d="M-6 36H6M-6 43H6M-6 50H6M-6 57H6" stroke="#6d675e" stroke-width="2.6"/><path d="M0 66V92" stroke="#fff" stroke-width="5"/>
+<path d="M0 78L-24 97V130L0 117L24 130V97Z" fill="#d01c3a"/><path d="M0 78L24 97V130L0 117Z" fill="#000" opacity=".22"/></g></svg>`;
 const DARTS = [[-10, -99, 78], [2, -103, 42], [11, -99, 6]].map(([x, y, a], i) => `<g transform="translate(${x} ${y}) rotate(${a})">
   <path d="M0 0V26" stroke="#d9dbe2" stroke-width="2.4"/><path d="M0 24V62" stroke="#8d93a3" stroke-width="8" stroke-linecap="round"/>
   <path d="M-4 34H4M-4 40H4M-4 46H4M-4 52H4" stroke="#4c5060" stroke-width="1.6"/><path d="M0 62V90" stroke="#fff" stroke-width="3.4"/>
-  <path d="M0 80L-13 93V116L0 108L13 116V93Z" fill="${['#ffd21f', '#f4ecdb', '#ffd21f'][i]}"/><path d="M0 80V108" stroke="#1a1822" stroke-width="1.6"/></g>`).join('');
+  <path d="M0 80L-13 93V116L0 108L13 116V93Z" stroke="#121110" stroke-width="1.6" fill="${['#cf1c39', '#f4ecdb', '#078560'][i]}"/><path d="M0 80V108" stroke="#131211" stroke-width="1.6"/></g>`).join('');
 
 /* =====================================================================
    CHECKOUTS
@@ -486,7 +521,7 @@ const FINISHES = Array.from({ length: 169 }, (_, i) => i + 2).filter(n => !BOGEY
 /* =====================================================================
    GAMES: add a new one by adding an object here. The home screen,
    saving, undo, menu and keyboard shortcuts pick it up automatically.
-     id, name, blurb, how, lit, deep (stage colours), and an emblem in EMBLEMS
+     id, name, blurb, how, lit, deep (stage colours), and an emblem in EMBLEMS (which beds to light)
      rec()      blank saved records        start(rec, prev)  new game state
      best(rec)  line for the home screen   act(g, rec, action, ...args)
      view(g, rec) -> {score, board, ctl}   recent(rec) -> {title, vals, low}
@@ -560,7 +595,7 @@ function dartScreen(g) {
       seg: (n, ring) => ({ act: `dart:${code(n, ring)}`, cls: isAim(n, ring) ? 'aim pulse' : '', label: say(code(n, ring)) }),
       num: n => +aim.slice(1) === n ? 'aim' : ''
     }),
-    ctl: `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('dart:' + aim, 'Hit ' + say(aim), '', 'hot', 1)}${key('keypad', db.keypad ? 'Board' : 'Keypad', '', '')}</div>`
+    ctl: `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('dart:' + aim, 'Hit ' + say(aim), '', 'target', 1)}${key('keypad', db.keypad ? 'Board' : 'Keypad', '', '')}</div>`
   };
 }
 
@@ -649,7 +684,7 @@ function matchWon(g, i) {
 
 const MODES = [
 {
-  id: 'x01', name: 'Match play', lit: '#14789a', deep: '#061d29', wide: true,
+  id: 'x01', name: 'Match play', lit: '#4a443c', deep: '#100f0e', wide: true,
   blurb: '501, 301 and more, against a mate, the computer or the clock',
   how: 'Score down from your starting number to exactly 0. With double out, the last dart has to be a double or the bull. With double in, nothing counts until you hit a double, so type only what you scored from that dart on, or 0 if you didn’t get in. Type your visit total, or switch to Darts and tap each one. The throw swaps every leg. Averages are for three darts. Checkout percentage is how often you finish when you start a visit on a score you could take out.',
   cam: (g, s) => 'dart:' + s,
@@ -697,7 +732,7 @@ const MODES = [
   }
 },
 {
-  id: 'warm', name: 'Warm up', lit: '#a26c05', deep: '#2a1a05', timer: true,
+  id: 'warm', name: 'Warm up', lit: '#4a443c', deep: '#100f0e', timer: true,
   blurb: 'A timer that keeps changing your target',
   how: 'Pick 10, 20 or 30 minutes and press Start. Every five minutes you get something different to work on, and the lit target moves every minute. It starts gently and always ends on doubles, with a different mix in between each time. Bored of a drill? Swap gives you a different one without losing any time. Skip jumps ahead, which makes the warm-up shorter. A bell tells you when to change, so leave the sound on. The timer pauses if you go back to the home screen.',
   rec: () => ({ done: 0, mins: 0, log: [] }),
@@ -729,14 +764,14 @@ const MODES = [
         <h3>${w.drill.name}</h3>`,
       board: board({ seg: (q, ring) => ({ cls: lit(q, ring) ? 'aim' + (g.t0 ? ' pulse' : '') : k === 'D' || k === 'T' ? '' : 'dim' }), num: q => q === n ? 'aim' : '' }),
       ctl: begun ? `<div class="row">${key('toggle', g.t0 ? 'Pause' : 'Carry on', `<span id="total">${clock(w.total)}</span> to go`, 'dark', 1)}${key('swap', 'Swap', 'new drill, same time', '', 2)}${key('skip', nxt ? 'Skip' : 'Finish', nxt ? 'jump ahead' : 'end now', '', 3)}</div>`
-        : `<div class="row">${[10, 20, 30].map(x => `<button class="key" data-act="mins:${x}" aria-pressed="${g.mins === x}">${x}<small>minutes</small></button>`).join('')}</div>${key('toggle', 'Start', '', 'go', 1)}`
+        : `<div class="row">${[10, 20, 30].map(x => `<button class="key" data-act="mins:${x}" aria-pressed="${g.mins === x}">${x}<small>minutes</small></button>`).join('')}</div>${key('toggle', 'Start', '', 'hot', 1)}`
     };
   },
   result: g => `<h2>You’re warmed up</h2><p>Arm’s loose, eye’s in. What are you playing?</p>
     ${`<div class="grid2">${MODES.filter(m => !m.timer).map(m => key('open:' + m.id, m.name)).join('')}</div>`}${key('new', 'Warm up again', '', 'alt sm')}`
 },
 {
-  id: 'lock', name: 'Lock On', lit: '#b91a36', deep: '#2f0710',
+  id: 'lock', name: 'Lock On', lit: '#a5172f', deep: '#22050b',
   blurb: 'Hit the same number again and again',
   how: 'Tap a number on the board to pick your target. Any part of it counts, doubles and trebles included. Tap +1 for each dart that hits, or +3 when all three do. The moment a dart misses, tap Missed and you’re back to 0. The small figures on the board are your best run on each number.',
   rec: () => ({ best: {}, log: [] }),
@@ -777,14 +812,14 @@ const MODES = [
       board: board({
         seg: (n, ring) => ({ cls: n === g.n ? 'aim' : '', act: `pick:${n}`, focus: ring === 's2' || (n === 25 && ring === 'd'), label: `Go for ${numName(n)}` }),
         num: n => n === g.n ? 'aim' : '',
-        inside: n => r.best[n] ? { text: r.best[n], fill: n === g.n ? '#1a1822' : '' } : null
+        inside: n => r.best[n] ? { text: r.best[n], fill: n === g.n ? '#131211' : '' } : null
       }),
       ctl: `<div class="row">${key('hit:1', '+1', 'One dart hit', 'lite', 1)}${key('hit:3', '+3', 'All three hit', 'lite', 3)}</div>${key('miss', 'Missed', '', 'dark', 0)}`
     };
   }
 },
 {
-  id: 'check', name: 'Checkout', lit: '#047a5e', deep: '#04211a',
+  id: 'check', name: 'Checkout', lit: '#056e50', deep: '#03170f',
   blurb: 'Take out a random score, 170 or less',
   how: 'Get the score to exactly 0, finishing on a double or the bull. The yellow segment is your suggested next dart. Tap where each dart lands. If you bust, you go back to the score you had at the start of that visit, and the darts still count. Scores that can be done in one, two or three darts each keep their own best, so a 32 never competes with a 170.',
   cam: (g, s) => 'dart:' + s,
@@ -835,7 +870,7 @@ const MODES = [
   }
 },
 {
-  id: 'ladder', name: 'Ladder', lit: '#852d6d', deep: '#230a1e',
+  id: 'ladder', name: 'Ladder', lit: '#4a443c', deep: '#100f0e',
   blurb: 'Climb from 41, nine darts a rung',
   how: 'Start on 41. You have three visits, so nine darts, to check out on a double or the bull. Do it and the score goes up by one. Run out of darts and it drops by one, but never below 41. A bust uses up the rest of that visit. Your place is kept between sessions, and your best is the highest score you’ve taken out.',
   cam: (g, s) => 'dart:' + s,
@@ -878,7 +913,7 @@ const MODES = [
   }
 },
 {
-  id: 'barney', name: 'Barney', lit: '#bd560b', deep: '#331403',
+  id: 'barney', name: 'Barney', lit: '#a5172f', deep: '#22050b',
   blurb: '1 to 20, three darts at each',
   how: 'Work round the board from 1 to 20 with three darts at each number. A single scores 1, a double 2 and a treble 3. Only the number you’re on counts. The most you can score is 180. Tap the button for each dart, or tap the lit number on the board.',
   cam: (g, s) => 'pts:' + (s !== 'M' && +s.slice(1) === g.hits.length ? { S: 1, D: 2, T: 3 }[s[0]] : 0),
@@ -929,7 +964,7 @@ const MODES = [
   }
 },
 {
-  id: 'bob', name: 'Bob’s 27', lit: '#2f55cc', deep: '#0a1338',
+  id: 'bob', name: 'Bob’s 27', lit: '#056e50', deep: '#03170f',
   blurb: 'Doubles under pressure',
   how: 'You start with 27 points. Throw three darts at double 1, then double 2, all the way to double 20 and the bull. Each hit adds what the double is worth, so double 5 is 10 points. If all three miss, you lose that amount once. Drop below 1 and you’re out. The most you can score is 1,437.',
   cam: (g, s) => s === 'D' + (g.d > 20 ? 25 : g.d), // Bob's 27 is scored a visit at a time, so this only says hit or not
@@ -1004,7 +1039,7 @@ const CAM_ACTS = ['hit', 'miss', 'dart', 'pts', 'bob', 'visit'];
 const cam = { on: false, eye: null, stream: null, pts: null, n: 0, seen: [], wait: false, auto: false, alts: [], shots: [], fixing: null, status: '', view: document.createElement('canvas'), work: document.createElement('canvas') };
 cam.view.width = cam.view.height = 240;
 const eyeVideo = () => $('#eye');
-const camMarks = () => cam.on ? cam.seen.filter(d => d.seg !== 'M' || Math.hypot(d.x, d.y) < 195).map(d => `<circle cx="${(d.x * 167 / 170).toFixed(1)}" cy="${(d.y * 167 / 170).toFixed(1)}" r="5.5" fill="#fff" stroke="#1a1822" stroke-width="2.6"/>`).join('') : '';
+const camMarks = () => cam.on ? cam.seen.filter(d => d.seg !== 'M' || Math.hypot(d.x, d.y) < 195).map(d => `<circle cx="${(d.x * 167 / 170).toFixed(1)}" cy="${(d.y * 167 / 170).toFixed(1)}" r="5.5" fill="#fff" stroke="#131211" stroke-width="2.6"/>`).join('') : '';
 function camSay(t) { cam.status = t; const e = $('#camstat'); if (e) e.textContent = t; }
 function speak(t) {
   if (!db.sound || !window.speechSynthesis) return;
@@ -1156,7 +1191,7 @@ function camLineUp() {
       const s = DartEye.cameraSpot(M, W, H).tilt, tip = $('#camtip b'), t = cam.hunt ? (cam.hunt > 4 ? 'Can’t find it yet. Get the whole board in the picture with good light, or drag the dots onto the edge of the doubles.' : 'Looking for the board…') : !good ? 'Drag the dots to the outer edge of the doubles at 20, 6, 3 and 11.' : s < 20 ? 'Lined up, but the phone is too straight on. Lower it or move it to one side.' : 'Got it. Check the 20 dot is on the 20, then start.'; if (tip.textContent !== t) tip.textContent = t;
     }
     x.font = '900 24px "Sofia Sans Extra Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    cam.pts.forEach((p, i) => { x.beginPath(); x.arc(p[0] * k, p[1] * k, i === hold ? 9 : 19, 0, 7); x.fillStyle = i === hold ? 'rgba(255,210,31,.35)' : '#ffd21f'; x.fill(); if (i !== hold) { x.fillStyle = '#1a1822'; x.fillText([20, 6, 3, 11][i], p[0] * k, p[1] * k + 1); } });
+    cam.pts.forEach((p, i) => { x.beginPath(); x.arc(p[0] * k, p[1] * k, i === hold ? 9 : 19, 0, 7); x.fillStyle = i === hold ? 'rgba(255,210,31,.35)' : '#ffd21f'; x.fill(); if (i !== hold) { x.fillStyle = '#131211'; x.fillText([20, 6, 3, 11][i], p[0] * k, p[1] * k + 1); } });
     if (hold >= 0) { // magnifier, in the corner away from your finger
       const p = cam.pts[hold], z = 190, X = p[0] < W / 2 ? c.width - z - 8 : 8; x.drawImage(v, p[0] - 32, p[1] - 32, 64, 64, X, 8, z, z); x.strokeStyle = '#ffd21f'; x.lineWidth = 3; x.strokeRect(X, 8, z, z); x.beginPath(); x.moveTo(X + z / 2, 8 + z / 2 - 16); x.lineTo(X + z / 2, 8 + z / 2 + 16); x.moveTo(X + z / 2 - 16, 8 + z / 2); x.lineTo(X + z / 2 + 16, 8 + z / 2); x.stroke();
     }
@@ -1171,7 +1206,7 @@ function camLook() {
   if (!document.hidden && v.videoWidth === e.w && !($('#dlg').open && $('#camview'))) {
     const c = e.crop, w = cam.work; if (w.width !== c.w || w.height !== c.h) { w.width = c.w; w.height = c.h; }
     const x = w.getContext('2d', { willReadFrequently: true }); x.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h); e.see(x.getImageData(0, 0, c.w, c.h).data);
-    const p = cam.view.getContext('2d'), q = Math.max(c.w, c.h); p.fillStyle = '#1a1822'; p.fillRect(0, 0, 240, 240); p.drawImage(w, (240 - c.w / q * 240) / 2, (240 - c.h / q * 240) / 2, c.w / q * 240, c.h / q * 240);
+    const p = cam.view.getContext('2d'), q = Math.max(c.w, c.h); p.fillStyle = '#131211'; p.fillRect(0, 0, 240, 240); p.drawImage(w, (240 - c.w / q * 240) / 2, (240 - c.h / q * 240) / 2, c.w / q * 240, c.h / q * 240);
   } else if (v.videoWidth && v.videoWidth !== e.w) camSay('The phone has been turned. Tap the picture to line it up.');
 }
 setInterval(camLook, 140);
@@ -1209,7 +1244,7 @@ function bullSheet() {
   if (opp === 'bot') { // the computer really throws one
     const sd = wobble(+db.xs.bot), g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), x = g() * sd, y = g() * sd, d = Math.hypot(x, y), at = DartEye.segment(x, y).seg;
     text = `The computer’s dart is ${at === 'D25' ? 'in the bull' : at === 'S25' ? 'in the 25' : at === 'M' ? 'off the board' : `in the ${say(at).replace('T', 'treble ').replace('D', 'double ')}`}, ${Math.max(1, Math.round(d))} mm from the middle. Now throw yours. Who was nearest?`;
-    art = `<div class="bullart">${board({ extra: `<circle cx="${(x * 167 / 170).toFixed(1)}" cy="${(y * 167 / 170).toFixed(1)}" r="6" fill="#ffd21f" stroke="#1a1822" stroke-width="3"/>` })}</div>`;
+    art = `<div class="bullart">${board({ extra: `<circle cx="${(x * 167 / 170).toFixed(1)}" cy="${(y * 167 / 170).toFixed(1)}" r="6" fill="#ffd21f" stroke="#131211" stroke-width="3"/>` })}</div>`;
   }
   sheet(`<h2>Bull up</h2>${art}<p>${text}</p><div class="row">${key('xfirst:0', esc(me))}${key('xfirst:1', esc(them))}</div>${key('xbull', 'Too close to call, throw again', '', 'alt sm')}${key('xsetup', 'Back', '', 'alt sm')}`);
 }
@@ -1249,11 +1284,11 @@ function lineChart(sets, { unit = '', label }) {
   const W = 380, H = 190, L = 34, R = sets.length > 1 ? 96 : 50, T = 14, B = 24, all = sets.flatMap(q => q.pts); if (!all.length) return '';
   const top = Math.max(...all.map(p => p.y)), low = Math.min(...all.map(p => p.y)), pad = Math.max(2, (top - low) * .15), step = [1, 2, 5, 10, 20, 25, 50].find(q => (top - low + 2 * pad) / q <= 4) || 100;
   const y0 = Math.max(0, Math.floor((low - pad) / step) * step), y1 = Math.ceil((top + pad) / step) * step, X = x => L + x * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
-  let o = ''; for (let v = y0; v <= y1 + .01; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#3a3646"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${v}${unit}</text>`;
+  let o = ''; for (let v = y0; v <= y1 + .01; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#3a3632"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${v}${unit}</text>`;
   const ends = sets.filter(q => q.pts.length).map(q => ({ q, y: Y(q.pts.at(-1).y) })).sort((a, b) => a.y - b.y); if (ends.length > 1 && ends[1].y - ends[0].y < 17) { const m = (ends[0].y + ends[1].y) / 2; ends[0].y = m - 8.5; ends[1].y = m + 8.5; }
   for (const { q, y } of ends) {
     const p = q.pts; if (p.length > 1) o += `<path d="${p.map((a, i) => `${i ? 'L' : 'M'}${X(a.x).toFixed(1)} ${Y(a.y).toFixed(1)}`).join('')}" fill="none" stroke="${q.colour}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    o += `<circle cx="${X(p.at(-1).x)}" cy="${Y(p.at(-1).y)}" r="5" fill="${q.colour}" stroke="#15121c" stroke-width="2"/><text class="end" x="${X(p.at(-1).x) + 10}" y="${y + 5}">${unit ? Math.round(p.at(-1).y) : one(p.at(-1).y)}${unit}${sets.length > 1 ? ` ${q.name}` : ''}</text>`;
+    o += `<circle cx="${X(p.at(-1).x)}" cy="${Y(p.at(-1).y)}" r="5" fill="${q.colour}" stroke="#131211" stroke-width="2"/><text class="end" x="${X(p.at(-1).x) + 10}" y="${y + 5}">${unit ? Math.round(p.at(-1).y) : one(p.at(-1).y)}${unit}${sets.length > 1 ? ` ${q.name}` : ''}</text>`;
   }
   const f = all.reduce((a, b) => a.x <= b.x ? a : b), z = all.reduce((a, b) => a.x >= b.x ? a : b); o += `<text x="${L}" y="${H - 5}">${f.when}</text>${f.when !== z.when ? `<text x="${W - R}" y="${H - 5}" text-anchor="end">${z.when}</text>` : ''}`;
   const dots = all.map(p => [+X(p.x).toFixed(1), +Y(p.y).toFixed(1), p.tip]);
@@ -1277,14 +1312,14 @@ function statsScreen() {
   const coAll = all.map((q, i) => { const w = all.slice(Math.max(0, i - 9), i + 1), c = sum(w.map(z => z.c)); return { ...q, r: c ? sum(w.map(z => z.h)) / c * 100 : null, n: w.length }; }).filter(q => q.r !== null).slice(-40);
   const coPts = spread(coAll, q => ({ y: q.r, tip: `${shortDate(q.d)}: ${Math.round(q.r)}% over ${plural(q.n, 'match').replace('matchs', 'matches')}` }));
   const wk = me ? weekly() : [], line = (k, name, colour) => ({ name, colour, pts: wk.map(([d, q], i) => ({ d, q: q[k], x: wk.length > 1 ? i / (wk.length - 1) : .5 })).filter(p => p.q[1] >= ENOUGH).map(p => ({ x: p.x, y: p.q[0] / p.q[1] * 100, when: shortDate(p.d), tip: `Week of ${shortDate(p.d)}: ${name.toLowerCase()} ${Math.round(p.q[0] / p.q[1] * 100)}% of ${plural(p.q[1], 'dart')}` })) });
-  const hits = [line('num', 'Numbers', '#c98500'), line('dbl', 'Doubles', '#199e70')].filter(q => q.pts.length), few = '<p>Play a couple more and the line starts here.</p>';
+  const hits = [line('num', 'Numbers', '#f1e6cd'), line('dbl', 'Doubles', '#ee4a62')].filter(q => q.pts.length), few = '<p>Play a couple more and the line starts here.</p>';
   return `<div class="page"><header class="top"><h2>Progress</h2></header>
     ${people().length > 1 ? `<div class="chips">${people().map(p => chip('stwho:' + p.id, p.id === v.id, esc(nameOf(p.id)))).join('')}</div>` : ''}
     ${!all.length && !hits.length ? `<div class="cols"><section><h3>Nothing here yet</h3><p>Finish a match, or log a few darts in any game, and your progress shows up here.</p>${me ? `<div style="margin-top:16px">${key('open:x01', 'Set up a match', '', 'hot')}</div>` : ''}</section></div>` : `
     ${all.length ? `<div class="facts"><div><b>${s ? one(x.by[s].avg) : '0'}</b>Best ${recName(s)} average</div><div><b>${x.hiCo || 0}</b>Highest checkout</div><div><b>${x.by[s].leg || 'None'}</b>Best ${recName(s)} leg, darts</div><div><b>${x.co[1] ? Math.round(x.co[0] / x.co[1] * 100) : 0}%</b>Checkouts taken</div><div><b>${x.n180}</b>${x.n180 === 1 ? '180' : '180s'}</div><div><b>${x.won}/${x.won + x.lost}</b>Matches won</div></div>` : ''}
     <div class="cols">
-      ${all.length ? `<section><h3>Three-dart average</h3>${starts.length > 1 ? `<div class="chips" style="margin:6px 0 10px">${starts.map(k => chip('ststart:' + k, k === s, recName(k))).join('')}</div>` : `<p>From ${recName(s)}, match by match</p>`}${avgPts.length > 1 ? lineChart([{ name: 'Average', colour: '#5cc6ee', pts: avgPts }], { label: `Three-dart average over the last ${avgPts.length} matches from ${s}` }) : few}</section>
-      <section><h3>Checkout percentage</h3><p>How often you finish when you could, over ten matches</p>${coPts.length > 1 ? lineChart([{ name: 'Checkouts', colour: '#5cc6ee', pts: coPts }], { unit: '%', label: 'Checkout percentage over time' }) : few}</section>` : ''}
+      ${all.length ? `<section><h3>Three-dart average</h3>${starts.length > 1 ? `<div class="chips" style="margin:6px 0 10px">${starts.map(k => chip('ststart:' + k, k === s, recName(k))).join('')}</div>` : `<p>From ${recName(s)}, match by match</p>`}${avgPts.length > 1 ? lineChart([{ name: 'Average', colour: '#f1e6cd', pts: avgPts }], { label: `Three-dart average over the last ${avgPts.length} matches from ${s}` }) : few}</section>
+      <section><h3>Checkout percentage</h3><p>How often you finish when you could, over ten matches</p>${coPts.length > 1 ? lineChart([{ name: 'Checkouts', colour: '#f1e6cd', pts: coPts }], { unit: '%', label: 'Checkout percentage over time' }) : few}</section>` : ''}
       ${me ? `<section><h3>Hit rate</h3><p>How often you hit what you aimed at, week by week, in every game</p>${hits.some(q => q.pts.length > 1) ? lineChart(hits, { unit: '%', label: 'Weekly hit rate on numbers and doubles' }) : hits.length ? `<p><b>This week: ${hits.map(q => `${q.name.toLowerCase()} ${Math.round(q.pts[0].y)}%`).join(', ')}.</b> The line starts next week.</p>` : few}</section>` : ''}
       ${Object.keys(x.vs).length ? `<section><h3>Head to head</h3><table><thead><tr><th>Against</th><th>Won</th><th>Lost</th></tr></thead><tbody>${Object.entries(x.vs).map(([id, q]) => `<tr><td>${esc(id === 'bot' ? 'Computer' : nameOf(id))}</td><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('')}</tbody></table></section>` : ''}
       ${all.length ? `<section><h3>Last matches</h3><table><thead><tr><th>When</th><th>From</th><th>Average</th><th>Checkouts</th><th>Result</th></tr></thead><tbody>${all.slice(-8).reverse().map(q => `<tr><td>${shortDate(q.d)}</td><td>${recName(q.s)}</td><td>${one(q.a)}</td><td>${q.h}/${q.c}</td><td>${q.w > 0 ? 'Won' : q.w < 0 ? 'Lost' : 'Solo'}</td></tr>`).join('')}</tbody></table></section>` : ''}
@@ -1365,7 +1400,7 @@ function mapScreen() {
   const v = db.map = { kind: 'num', days: 0, sel: 0, ...db.map }, all = strengths(v.days), box = all[v.kind], rank = ranked(box);
   const lo = rank[0], hi = rank.at(-1), sel = v.sel || lo?.n || 0, e = box[sel], dbl = v.kind === 'dbl';
   const heat = p => hi && hi.p > lo.p ? Math.max(0, Math.min(1, (p - lo.p) / (hi.p - lo.p))) : .5; // dark to bright: the brighter, the stronger
-  const mix = p => { const t = heat(p), a = [62, 52, 82], b = [255, 210, 31]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join()})`; };
+  const mix = p => { const t = heat(p), a = [44, 41, 38], b = [16, 176, 128]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join()})`; };
   const good = n => box[n] && box[n].t >= ENOUGH ? box[n].h / box[n].t : null, what = n => dbl ? (n === 25 ? 'The bull' : 'Double ' + n) : n === 25 ? 'The 25' : n + 's';
   const pill = (act, on, t) => `<button class="key" data-act="${act}" aria-pressed="${on}">${t}</button>`;
   return `<div class="game map"><header class="top"><h2>Your board</h2>${icon('mapinfo', 'How this works', 'more')}</header>
@@ -1373,13 +1408,22 @@ function mapScreen() {
     ${sel ? `<h3>${what(sel)}${e ? `, ${Math.round(e.h / e.t * 100)}%` : ''}</h3><p class="say" role="status">${e ? `${e.h} of ${plural(e.t, 'dart')} hit.` : 'No darts here yet.'} ${rank.length > 1 && sel === lo.n ? 'Your weakest. Give it some attention.' : rank.length > 1 && sel === hi.n ? 'Your strongest. Lovely.' : e && e.t < ENOUGH ? `${ENOUGH - e.t} more to colour it in.` : ''}</p>` :
       `<h3>Nothing to show yet</h3><p class="say">Throw ${ENOUGH} darts at a number and it lights up here. ${dbl ? 'Bob’s 27 covers every double.' : 'A round of Barney gets you nearly there.'}</p>`}</section>
     <section class="brd">${board({
-      seg: (n, ring) => { const p = good(n), part = dbl ? ring === 'd' : true; return { fill: p === null || !part ? (part ? '#1f1c27' : '#1a1721') : mix(p), act: 'mapsel:' + n, focus: ring === (n === 25 ? 'd' : 's2'), label: what(n), cls: '' }; },
+      seg: (n, ring) => { const p = good(n), part = dbl ? ring === 'd' : true; return { fill: p === null || !part ? (part ? '#1c1a19' : '#171514') : mix(p), act: 'mapsel:' + n, focus: ring === (n === 25 ? 'd' : 's2'), label: what(n), cls: '' }; },
       num: n => n === sel ? 'aim' : '',
-      inside: n => { const p = good(n); return p === null ? null : { text: Math.round(p * 100), fill: dbl && n !== 25 ? '#fff' : heat(p) > .5 ? '#15121c' : '#fff' }; }
+      inside: n => { const p = good(n); return p === null ? null : { text: Math.round(p * 100), fill: dbl && n !== 25 ? '#fff' : heat(p) > .8 ? '#0b0a0a' : '#fff' }; }
     })}</section>
     <section class="ctl">${!sel ? key(dbl ? 'open:bob' : 'open:barney', dbl ? 'Play Bob’s 27' : 'Play Barney', '', 'hot') : dbl ? key('open:bob', 'Practise doubles', 'with Bob’s 27', 'hot') : key('practise:' + sel, `Practise ${sel === 25 ? 'the bull' : sel + 's'}`, 'with Lock On', 'hot')}</section></div>${dock('map')}`;
 }
 
+/** The numbers card on the home screen. */
+function nowCard() {
+  const span = db.span || 'week', s = nowStats(span), top = Math.max(...s.list.map(d => d.n), 1), pc = v => v === null ? '–' : v + '%', big = n => n.toLocaleString('en-GB');
+  const cells = [[big(s.darts), 'Darts thrown'], span === 'day' ? [s.usual ? big(s.usual) : '–', 'Your usual day'] : [big(s.each), 'Average a day'], [pc(s.num), 'Hit rate'], s.avg !== null ? [one(s.avg), 'Match average'] : [pc(s.dbl), 'Doubles hit']];
+  return `<section class="now" aria-label="Your numbers"><div class="pill">${[['day', 'Today'], ['week', 'This week'], ['month', 'This month']].map(([k, t]) => `<button class="key" data-act="span:${k}" aria-pressed="${k === span}">${t}</button>`).join('')}</div>
+    <dl>${cells.map(([v, t]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <div class="graph"><div class="days" role="img" aria-label="Darts thrown each day. ${plural(s.played, 'day')} played.">${s.list.map(d => `<i class="${d.today ? 'on' : d.n ? '' : 'none'}" style="height:${d.n ? Math.max(8, d.n / top * 100) : 0}%"></i>`).join('')}</div>
+    ${span === 'month' ? `<div class="dayl"><span>1st</span><span>${plural(s.played, 'day')} played</span><span>${s.list.length}${s.list.length === 31 ? 'st' : 'th'}</span></div>` : `<div class="dayl each">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => `<span${s.list[i].today ? ' class="t"' : ''}>${d}</span>`).join('')}</div>`}</div></section>`;
+}
 function render() {
   const m = mode(), focus = document.activeElement?.dataset?.act;
   if (db.view === 'map') $('#app').innerHTML = mapScreen();
@@ -1387,13 +1431,12 @@ function render() {
   else if (db.view === 'settings') $('#app').innerHTML = settingsScreen();
   else if (!m) {
     const s = dayStreak(), x = session(), did = db.sess?.done && db.sess.day === today(), hour = new Date().getHours(), name = esc((db.name || '').trim());
-    const steps = x ? x.steps : ['lock', 'check', new Date().getDate() % 2 ? 'bob' : 'barney'], last = steps[2] === 'bob' ? 'Bob’s\u00a027' : 'Barney';
+    const wide = innerWidth >= 900 && innerWidth > innerHeight, steps = x ? x.steps : ['lock', 'check', new Date().getDate() % 2 ? 'bob' : 'barney'], last = steps[2] === 'bob' ? 'Bob’s\u00a027' : 'Barney';
     const tile = x => `<button class="band${x.wide ? ' wide' : ''}" style="--lit:${x.lit};--deep:${x.deep}" data-act="open:${x.id}">${emblem(x.id)}<span class="txt"><h2>${x.name}</h2><span class="blurb">${x.blurb}</span><span class="best">${db.match?.mode === x.id && !db.match.done ? 'Match in progress' : x.best(rec(x))}</span></span></button>`;
-    $('#app').innerHTML = `<div class="home"><section class="hero"><div class="art">${board({ extra: DARTS })}</div><h1>Good<br>Arrows</h1>
-      ${s > 1 ? `<p class="streak"><b>${s} days</b> running</p>` : db.darts ? `<p class="streak"><b>${db.darts.toLocaleString('en-GB')}</b> ${db.darts === 1 ? 'dart' : 'darts'} thrown</p>` : ''}
-      <div class="foot"><h2>${did ? 'Session done' : `${hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'}${name ? `, ${name}` : ''}`}</h2><p>${did ? 'That’s today sorted. Fancy another?' : x ? `You’re on part ${Math.min(3, x.i + 1)} of 3 in today’s session.` : `Lock On, checkouts and ${last}, all in 15 minutes.`}</p>
+    $('#app').innerHTML = `<div class="home"><section class="hero"><div class="art">${board({ extra: DARTS })}</div><h1 class="logo" aria-label="Good Arrows">${LOGO}</h1>
+      <div class="foot"><div class="hello"><h2>${did ? 'Session done' : `${hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'}${name ? `, ${name}` : ''}`}</h2></div><p>${did ? 'That’s today sorted. Fancy another?' : x ? `You’re on part ${Math.min(3, x.i + 1)} of 3 in today’s session.` : s > 1 ? `<b>${s} days running.</b> Keep it going with a 15-minute session.` : `Lock On, checkouts and ${last}, all in 15 minutes.`}</p>
       ${key('sess', x ? 'Carry on session' : did ? 'Go again' : 'Start today’s session', '', 'hot')}</div></section>
-      <nav class="bands" aria-label="Games">${MODES.filter(m => m.wide).map(tile).join('')}<div class="group"><h2>Practice</h2><button data-act="match">Play with mates</button></div>${MODES.filter(m => !m.wide).map(tile).join('')}</nav></div>${dock('home')}`;
+      ${wide ? '' : nowCard()}      <nav class="bands" aria-label="Games">${wide ? nowCard() : ''}${MODES.filter(m => m.wide).map(tile).join('')}<div class="group"><h2>Practice</h2><button data-act="match">Play with mates</button></div>${MODES.filter(m => !m.wide).map(tile).join('')}</nav></div>${dock('home')}`;
   } else {
     const { g, r, mt } = now(), v = m.view(g, r), x = !mt && session(), step = x && x.steps[x.i] === m.id && !x.show;
     const mates = mt ? `<div class="mates">${mt.players.map((p, i) => `<div class="${i === mt.turn && !mt.done ? 'on' : ''}"><span>${esc(p.name)}</span><b>${m.match.show(p.g)}</b></div>`).join('')}</div>` : '';
@@ -1409,7 +1452,7 @@ function render() {
     if (popped !== null && p !== popped) num.classList.add('pop');
     popped = p;
   }
-  if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m ? m.deep : '#15121c'; }
+  if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m ? m.deep : '#131211'; }
   if (focus) document.querySelector(`#app [data-act="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
 
@@ -1462,7 +1505,7 @@ function party() {
   requestAnimationFrame(() => {
     const f = fxLayer(), c = document.createElement('canvas'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight;
     f.querySelector('canvas')?.remove(); f.prepend(c); cancelAnimationFrame(raf);
-    const cols = ['#d81f3e', '#00906f', '#ffd21f', '#f7801e', '#fff'];
+    const cols = ['#cf1c39', '#078560', '#f4ecdb', '#e8364f', '#fff'];
     const bits = Array.from({ length: 130 }, (_, i) => { const l = i % 2, a = (l ? -120 : -60) + (Math.random() - .5) * 50, s = (.6 + Math.random() * .7) * Math.sqrt(H) * .95;
       return { x: l ? W : 0, y: H * .8, vx: Math.cos(a * Math.PI / 180) * s, vy: Math.sin(a * Math.PI / 180) * s, r: Math.random() * 6, w: (Math.random() - .5) * .3, z: 9 + Math.random() * 10, c: cols[i % 5] }; });
     const t0 = performance.now(); let last = t0;
@@ -1536,7 +1579,7 @@ const SYSTEM = {
     db.play[id] = m.start(rec(m), id === 'lock' ? { n: x.num } : id === 'check' ? { band: 0, start: 0 } : undefined);
     closeSheet(); clearFx(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0);
   },
-  xsetup() { xSetup(); }, xstart() { xStart(); }, xfirst(i) { xStart(i); }, xcoin(c) { coinSheet(c); }, xbull() { bullSheet(); },
+  span(k) { db.span = k; }, xsetup() { xSetup(); }, xstart() { xStart(); }, xfirst(i) { xStart(i); }, xcoin(c) { coinSheet(c); }, xbull() { bullSheet(); },
   xset(k, v) { db.xs[k] = k === 'start' && v !== 'custom' ? +v : v; xSetup(); if (v === 'new') $('#xname')?.focus(); },
   entry() { const g = db.play.x01; if (g?.visit.length) { g.msg = 'Finish this visit first, or undo it.'; return; } db.entry = db.entry === 'dart' ? 'total' : 'dart'; db.typed = ''; },
   xkey(n) { const t = ((db.typed || '') + n).replace(/^0+(?=\d)/, ''); if (+t <= 180) db.typed = t; else sound('miss'); }, xdel() { db.typed = (db.typed || '').slice(0, -1); },
@@ -1583,7 +1626,7 @@ const SYSTEM = {
   restore() {
     const t = $('#backup').value.trim(), old = db, oldLog = log;
     if (!t) return settings('Paste your backup in the box first.');
-    try { load(t); delete db.log; delete db.match; delete db.sess; setLog(JSON.parse(t).log); db.view = 'home'; MODES.forEach(m => m.best(rec(m))); undoStack = []; saveLog(); settings('Backup restored.'); }
+    try { load(t); delete db.log; delete db.match; delete db.sess; setLog(JSON.parse(t).log); backfill(); db.view = 'home'; MODES.forEach(m => m.best(rec(m))); undoStack = []; saveLog(); settings('Backup restored.'); }
     catch (e) { db = old; log = oldLog; settings('That text isn’t a Good Arrows backup. Copy the whole thing and try again.'); }
   },
   wipe() {
@@ -1657,12 +1700,13 @@ function tick() {
 setInterval(tick, 250);
 // A warm-up left running after the app was closed starts afresh instead of counting as finished.
 { const g = db.play.warm; if (g?.t0 && warmAt(g).total <= 0) delete db.play.warm; }
+backfill();
 if (!mode() && !['map', 'stats', 'settings'].includes(db.view)) db.view = 'home';
 try { render(); } catch (e) { db.play = {}; delete db.match; delete db.sess; delete db.map; db.view = 'home'; render(); }
 showResult(); awake();
 // Lets the installed app open without a connection. Skipped where service workers aren't allowed.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; }, get log() { return log; }, set log(x) { log = x; }, strengths, cam, run, endVisit };
+window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; }, get log() { return log; }, set log(x) { log = x; }, strengths, cam, fill: backfill, run, endVisit };
 }
 </script>
 <!-- Fonts (Sofia Sans, SIL Open Font License), built in so the page works offline -->
