@@ -224,6 +224,15 @@ button.vis{background:var(--btn);width:100%}
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.sheet .row.add{grid-template-columns:minmax(0,1fr) 92px;grid-auto-flow:row}
 .file{display:grid;place-items:center;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;height:100%!important;cursor:pointer}
 
+/* ---------- coming soon: the one place with a moving gradient, so it stands out ---------- */
+@property --turn{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes turn{to{--turn:360deg}}
+.soon{border:4px solid transparent;color:var(--fg);animation:turn 4s linear infinite;
+  background:linear-gradient(var(--ground),var(--ground)) padding-box,conic-gradient(from var(--turn),#cf1f3c,#ff5a4d,#ff9d6b,#1fc48d,#067a57,#1fc48d,#ff9d6b,#ff5a4d,#cf1f3c) border-box}
+.band.soon{grid-template-columns:minmax(0,1fr)}.band.soon .best{font-weight:700}
+div.soon{border-radius:18px;padding:24px 20px;display:grid;gap:8px;margin-top:14px}div.soon h3{font:900 46px/.95 var(--big);color:var(--fg)}div.soon p{font-size:18px;line-height:1.4}
+.soonpage .top{justify-content:flex-start}.soonpage ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.soonpage li{display:grid;gap:3px;padding:14px 16px;border-radius:14px;background:var(--card);line-height:1.4}.soonpage li b{font-size:18px}.soonpage li span{color:var(--soft)}
+
 /* ---------- strips ---------- */
 .mates{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:10px}
 .mates div{border-radius:11px;padding:7px 11px;background:var(--well);display:flex;justify-content:space-between;gap:6px;font-weight:700;align-items:center}
@@ -1938,16 +1947,18 @@ function render() {
   if (db.view === 'map') $('#app').innerHTML = mapScreen();
   else if (db.view === 'stats') $('#app').innerHTML = statsScreen();
   else if (db.view === 'settings') $('#app').innerHTML = settingsScreen();
+  else if (SOON[db.view]) $('#app').innerHTML = soonScreen(db.view);
   else if (!m) {
     const s = dayStreak(), x = session(), did = db.sess?.done && db.sess.day === today(), hour = new Date().getHours(), name = esc((db.name || '').trim());
     const wide = innerWidth >= 900 && innerWidth > innerHeight, steps = x ? x.steps : ['lock', 'check', new Date().getDate() % 2 ? 'bob' : 'barney'], last = steps[2] === 'bob' ? 'Bob’s\u00a027' : 'Barney';
     const tile = x => `<button class="band t-${x.tone}${x.wide ? ' wide' : ''}" data-act="open:${x.id}">${emblem(x.id)}<span class="txt"><h2>${x.name}</h2><span class="blurb">${x.blurb}</span><span class="best">${db.match?.mode === x.id && !db.match.done ? 'Match in progress' : x.best(rec(x))}</span></span></button>`;
     const extra = (act, name, blurb, best, cls, art) => `<button class="band ${cls}" data-act="${act}">${art}<span class="txt"><h2>${name}</h2><span class="blurb">${blurb}</span><span class="best">${best}</span></span></button>`;
+    const soon = Object.entries(SOON).map(([id, q]) => extra(`soon:${id}`, q.name, q.short, 'Coming soon...', 'soon t-ink', '')).join('');
     const nudge = backupDue() ? `<section class="nudge"><p><b>Keep your scores safe.</b> They’re only on this device, and it’s been a while since you saved a copy.</p><div class="row">${key('backup', 'Save a copy', '', 'sm hot')}${key('later', 'Not now', '', 'sm')}</div></section>` : '';
     $('#app').innerHTML = `<div class="home"><section class="hero"><div class="art">${board({ extra: DARTS })}</div><h1 class="logo" aria-label="Good Arrows">${LOGO}</h1>
       <div class="foot"><button class="early" data-act="early">Early access</button><div class="hello"><h2>${did ? 'Session done' : `${hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'}${name ? `, ${name}` : ''}`}</h2></div><p>${did ? 'That’s today sorted. Fancy another?' : x ? `You’re on part ${Math.min(3, x.i + 1)} of 3 in today’s session.` : s > 1 ? `<b>${s} days running.</b> Keep it going with a 15-minute session.` : `Lock On, checkouts and ${last}, all in 15 minutes.`}</p>
       ${key('sess', x ? 'Carry on session' : did ? 'Go again' : 'Start today’s session', '', 'hot')}</div></section>
-      ${wide ? '' : nudge + nowCard()}<nav class="bands" aria-label="Games">${wide ? nudge + nowCard() : ''}<div class="group"><h2>Matches</h2></div>${MODES.filter(m => m.wide || m.against).map(tile).join('')}${extra('cup', 'Tournament', 'Three rounds, and each player is better than the last', db.cup?.state === 'on' ? `${ROUNDS[db.cup.round]} next` : db.cups?.won ? `Won ${db.cups.won} of ${db.cups.played}` : 'Win three to lift it', 'wide plain', CUPART)}<div class="group"><h2>Practice</h2></div>${MODES.filter(m => !m.wide && !m.against).map(tile).join('')}${extra('match', 'Mates', 'Take turns at any practice game', 'Take turns at any of these', 'plain', MATEART)}</nav></div>${dock('home')}`;
+      ${wide ? '' : nudge + nowCard()}<nav class="bands" aria-label="Games">${wide ? nudge + nowCard() : ''}${soon}<div class="group"><h2>Matches</h2></div>${MODES.filter(m => m.wide || m.against).map(tile).join('')}${extra('cup', 'Tournament', 'Three rounds, and each player is better than the last', db.cup?.state === 'on' ? `${ROUNDS[db.cup.round]} next` : db.cups?.won ? `Won ${db.cups.won} of ${db.cups.played}` : 'Win three to lift it', 'wide plain', CUPART)}<div class="group"><h2>Practice</h2></div>${MODES.filter(m => !m.wide && !m.against).map(tile).join('')}${extra('match', 'Mates', 'Take turns at any practice game', 'Take turns at any of these', 'plain', MATEART)}</nav></div>${dock('home')}`;
   } else {
     const { g, r, mt } = now(), v = m.view(g, r), x = !mt && session(), step = x && x.steps[x.i] === m.id && !x.show;
     const mates = mt ? `<div class="mates">${mt.players.map((p, i) => `<div class="${i === mt.turn && !mt.done ? 'on' : ''}"><span>${esc(p.name)}</span><b>${m.match.show(p.g)}</b></div>`).join('')}</div>` : '';
@@ -1982,12 +1993,28 @@ function settings(note = '') { setNote = note; db.view = 'settings'; render(); }
 const BUILD = '28 December 2026', FEEDBACK = 'mikeenglefield17@gmail.com'; let phone = '';
 try { navigator.userAgentData?.getHighEntropyValues(['model', 'platformVersion']).then(q => { phone = [q.model, navigator.userAgentData.platform, q.platformVersion].filter(Boolean).join(' '); }).catch(() => {}); } catch (e) {}
 function deviceText() {
-  const u = navigator.userAgent, ios = /(iPhone|iPad)[^)]*OS (\d+)[_.](\d+)/.exec(u); safari = /Version\/([\d.]+)/.exec(u); if (ios) return `${ios[1]}, iOS ${ios[2]}.${ios[3]}${safari ? `, Safari ${safari[1]}` : ''}`; if (phone) return phone;
+  const u = navigator.userAgent, ios = /(iPhone|iPad)[^)]*OS (\d+)[_.](\d+)/.exec(u), safari = /Version\/([\d.]+)/.exec(u); if (ios) return `${ios[1]}, iOS ${ios[2]}.${ios[3]}${safari ? `, Safari ${safari[1]}` : ''}`; if (phone) return phone;
   const a = /Android ([\d.]+)(?:; ([^;)]+))?/.exec(u); return a ? `${a[2] || 'Android phone'}, Android ${a[1]}` : /Macintosh/.test(u) ? (navigator.maxTouchPoints > 1 ? 'iPad' : 'Mac') : /Windows/.test(u) ? 'Windows' : 'Other';
 }
-function feedbackLink(cls = '') {
-  const body = `What happened, or what would you change?\n\n\n\nWhich game were you playing?\n\n\n---\nThis helps me track it down:\nDevice: ${deviceText()}\nScreen: ${screen.width} x ${screen.height}, ${innerWidth > innerHeight ? 'sideways' : 'upright'}\nCamera scoring: ${db.cam ? 'used' : 'not used'}\nVersion: ${BUILD}`;
-  return `<a class="key ${cls}" href="mailto:${FEEDBACK}?subject=${encodeURIComponent('Good Arrows feedback')}&body=${encodeURIComponent(body)}">Send feedback</a>`;
+function feedbackLink(cls = '', text = 'Send feedback', about = '') {
+  const body = about ? `What would you want from ${about}?\n\n\n` : `What happened, or what would you change?\n\n\n\nWhich game were you playing?\n\n\n---\nThis helps me track it down:\nDevice: ${deviceText()}\nScreen: ${screen.width} x ${screen.height}, ${innerWidth > innerHeight ? 'sideways' : 'upright'}\nCamera scoring: ${db.cam ? 'used' : 'not used'}\nVersion: ${BUILD}`;
+  return `<a class="key ${cls}" href="mailto:${FEEDBACK}?subject=${encodeURIComponent(about ? `Good Arrows: ${about}` : 'Good Arrows feedback')}&body=${encodeURIComponent(body)}">${text}</a>`;
+}
+
+/* ----- on the way: a page each, so people know what's coming and can say what they'd want ----- */
+const SOON = {
+  coach: { name: 'AI Coach', short: 'Practice built around your darts', lead: 'A coach that looks at how you really throw, then tells you what to work on.',
+    list: [['Finds what’s costing you', 'Which doubles let you down, which way your darts drift, and which of your three strays most.'], ['Plans your practice', 'A short session built around that, instead of the same routine every time.'], ['Tells you if it’s working', 'A plain-English round-up of what got better and what to do next.']],
+    now: 'It’ll learn from the darts you’ve already logged, so everything you play now helps. Scoring with the camera helps most.' },
+  online: { name: 'Online Matches', short: 'Your board against theirs', lead: 'Play a mate wherever they are. You throw at your board, they throw at theirs.',
+    list: [['Share a code', 'Send it to a mate and you’re in the same match.'], ['Scores stay in step', 'You both see every visit as it goes in, and whose throw it is.'], ['Score it your way', 'Use the camera or tap it in, just like now.']],
+    now: 'You’ll need to sign in to play online. Everything else will still work without an account.' }
+};
+function soonScreen(id) {
+  const q = SOON[id]; return `<div class="page set soonpage"><header class="top">${icon('home', 'Back', 'back')}<h2>${q.name}</h2></header>
+    <div class="soon t-ink"><h3>Coming soon...</h3><p>${q.lead}</p></div>
+    <section><h3>What we’re building</h3><ul>${q.list.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p>${q.now}</p></section>
+    <section>${feedbackLink('hot', 'Tell us what you’d want', q.name)}<p class="fine">Opens an email to ${FEEDBACK}.</p></section></div>${dock('')}`;
 }
 
 function settingsScreen() {
@@ -2102,6 +2129,7 @@ const SYSTEM = {
   lostat(seg) { camFound(seg); },
   camclip() { camSave(); },
   early() { sheet(`<h2>Early access</h2><p>You’re one of the first to play Good Arrows. It’s free while it’s being finished, and some things will change.</p><p>If something goes wrong or gets on your nerves, please say. It opens an email with your type of phone filled in, and you can read it before you send it.</p>${feedbackLink()}${key('close', 'Not now', '', 'alt sm')}`); },
+  soon(id) { if (!SOON[id]) return; db.view = id; scrollTo(0, 0); },
   goal() { goalSheet(); }, goalset(k, n) { if (k === 'off') delete db.goal; else db.goal = { k, n: +n, won: db.goal?.won || [] }; goalSheet(); }, backup() { backupFile(); }, later() { db.later = isoIn(7); },
   look(k) { db.look = k; }, suit() { db.suit = db.suit === false; },
   sess() { if (!session()) newSession(); const x = db.sess; if (x.show) sessionSheet(x); else SYSTEM.open(x.steps[x.i]); },
@@ -2248,7 +2276,7 @@ setInterval(tick, 250);
 // A warm-up left running after the app was closed starts afresh instead of counting as finished.
 { const g = db.play.warm; if (g?.t0 && warmAt(g).total <= 0) delete db.play.warm; }
 backfill();
-if (!mode() && !['map', 'stats', 'settings'].includes(db.view)) db.view = 'home';
+if (!mode() && !['map', 'stats', 'settings', 'coach', 'online'].includes(db.view)) db.view = 'home';
 try { render(); } catch (e) { db.play = {}; delete db.match; delete db.sess; delete db.map; db.view = 'home'; render(); }
 showResult(); awake();
 // Lets the installed app open without a connection. Skipped where service workers aren't allowed.
