@@ -22,13 +22,15 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 **Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles. Bored of a drill? Swap it without losing any time.
 
-**A caller.** Reads out scores and what you require. Turn it off in Settings.
+**A caller.** Reads out scores and what you require. Choose George, Emma or your phone's own voice in Settings, or turn it off.
+
+**Easy to put right.** Every game has an Undo button. In Match play, **Scores** lists every visit in the leg, so you can tap an earlier one and change it. Leave a match to carry on later, or end it early from the back arrow or the menu.
 
 **Camera scoring (beta).** Stand your phone near the board and it scores for you, reading each dart out loud. See [below](#camera-scoring-beta).
 
 ## The games
 
-**Match play.** Start from 501, 301, 201, 101 or any score you like, over as many legs and sets as you want, with double in, double out, both or neither. Decide who throws first with a coin toss or by bulling up. Play a mate, the computer (you choose its average) or on your own. Type your visit total, tap each dart, or use the camera. It keeps your best average for each starting score, your highest checkout, your quickest leg and your 180s.
+**Match play.** Start from 501, 301, 201, 101 or any score you like, over as many legs and sets as you want, with double in, double out, both or neither. Decide who throws first with a coin toss or by bulling up. Play a mate, the computer or on your own. The computer plays at an average of 25 (beginner) to 85 (pro), which you choose when you set up the match and can change from the menu as you play. Type your visit total, tap each dart, or use the camera. It keeps your best average for each starting score, your highest checkout, your quickest leg and your 180s.
 
 **Lock On.** Pick a number and hit it as many times in a row as you can. Doubles and trebles count the same as singles. Tap +1 for each hit, or +3 when all three darts land. One miss and you're back to 0. The board shows your best run on every number.
 
@@ -124,9 +126,10 @@ A button with `data-act="name:value"` calls `act` with that name and value. `boa
 | --- | --- |
 | `index.html` | The app |
 | `camera.js` | Camera scoring: finds the board, spots new darts and works out the segment |
+| `audio/` | The caller's recordings, one file of clips for each voice and a list of where each clip is |
 | `manifest.webmanifest`, `icons/` | Name and icons for the home screen |
 | `sw.js` | Lets the app open offline |
 
 ## Credits
 
-Lettering is [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), used under the SIL Open Font License. This is a personal project and isn't connected to or endorsed by Raymond van Barneveld.
+Lettering is [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), used under the SIL Open Font License. The caller's voices were made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open speech model used under the Apache 2.0 licence. This is a personal project and isn't connected to or endorsed by Raymond van Barneveld.

@@ -140,6 +140,16 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .side{text-align:right;font-weight:600;font-size:16px;line-height:1.3;color:rgb(255 255 255/.84)}
 .side b{display:block;font:900 38px/.95 var(--big);color:#fff}
 .say{font-weight:700;margin-top:10px;min-height:1.4em}
+.sayline{display:flex;align-items:start;gap:8px;margin-top:10px;min-height:38px}
+.sayline .say{flex:1;margin:0;padding-top:7px}
+.sayline button{pointer-events:auto;flex:none;min-height:38px;padding:0 15px;border-radius:99px;font:700 15px/1 var(--text);background:rgb(8 7 6/.36);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.22)}
+.x01+.sayline{margin-top:8px}
+.legs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;max-height:44dvh;overflow:auto}
+.legs>div{display:grid;gap:6px;align-content:start}
+.sheet .legs h3{margin:0}
+.vis{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:4px 13px;border-radius:11px;color:var(--soft);font-weight:600;font-size:15px}
+.vis b{font:900 27px/1 var(--big);color:#fff}
+button.vis{background:rgb(255 255 255/.13);width:100%}
 .brd{grid-area:board;position:relative;min-height:0}
 .brd .board{position:absolute;inset:0}
 .ctl{grid-area:ctl;display:grid;gap:8px}
@@ -290,6 +300,8 @@ dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 .sheet .key.alt[aria-pressed=true]{background:var(--bone);color:var(--ink)}
 .sheet h3{font:700 15px/1.2 var(--text);color:var(--soft);margin:3px 0 -8px}
 .sheet .fine{font-size:15px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.levels .key{font-size:14.5px}.levels b{display:block;font:900 27px/1 var(--big);margin-bottom:2px}
 .sheet .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sheet ol,.sheet ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .sheet li{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -307,6 +319,7 @@ dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 .shout.turn{animation-duration:1.3s}.shout.turn div{background:var(--bone);color:var(--ink)}.shout.turn b{font-size:min(17vw,96px)}
 .shout span{font:900 40px/1 var(--big)}
 @keyframes shout{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.08)}16%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
+@media (max-height: 420px) and (orientation: landscape) { .lvl { display: none; } }
 </style>
 </head>
 <body>
@@ -330,7 +343,7 @@ const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth(
    SAVING: everything lives in this browser under one key.
    ===================================================================== */
 const KEY = 'good-arrows-v1';
-const fresh = () => ({ v: 1, name: '', sound: true, voice: true, keypad: false, darts: 0, days: [], view: 'home', rec: {}, play: {} });
+const fresh = () => ({ v: 1, name: '', sound: true, voice: true, caller: 'george', keypad: false, darts: 0, days: [], view: 'home', rec: {}, play: {} });
 let db = fresh(), undoStack = [], saveFailed = false;
 
 /* Every dart you throw, kept apart from the scores: one text entry per month.
@@ -612,10 +625,11 @@ const one = n => (Math.round(n * 10) / 10).toFixed(1);
 /* The computer throws real darts at the board with a human-sized wobble. SPREAD pairs a three-dart average with the wobble in mm. */
 const SPREAD = [[17, 50], [22, 40], [26, 33], [31, 28], [35, 24], [41, 20], [48, 17], [58, 14], [66, 12], [76, 10], [87, 8]];
 function wobble(a) { let i = SPREAD.findIndex(q => q[0] >= a); if (i < 1) i = i < 0 ? SPREAD.length - 1 : 1; const [p, q] = [SPREAD[i - 1], SPREAD[i]]; return p[1] + (q[1] - p[1]) * Math.max(0, Math.min(1, (a - p[0]) / (q[0] - p[0]))); }
+const LEVELS = [[25, 'Beginner'], [35, 'Improver'], [45, 'Pub player'], [60, 'League'], [75, 'County'], [85, 'Pro']];
 function botDart(aim, sd) {
   const n = +aim.slice(1), t = DartEye.NUMS.indexOf(n) * Math.PI / 10, rad = n === 25 ? (aim[0] === 'D' ? 0 : 11) : { S: 134, D: 166, T: 103 }[aim[0]];
   const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
-  return DartEye.segment(Math.sin(n === 25 ? 0 : t) * rad + g() * sd, -Math.cos(n === 25 ? 0 : t) * rad + g() * sd).seg;
+  const x = Math.sin(n === 25 ? 0 : t) * rad + g() * sd, y = -Math.cos(n === 25 ? 0 : t) * rad + g() * sd; return { seg: DartEye.segment(x, y).seg, x, y };
 }
 /** Can this score be finished in one visit? */
 const canOut = (n, out) => out === 'S' ? n <= 180 && ![179, 178, 176, 175, 173, 172, 169, 166, 163].includes(n) : n <= 170 && n > 1 && !BOGEY.includes(n);
@@ -634,13 +648,14 @@ const seat = start => ({ left: start, legs: 0, sets: 0, darts: 0, pts: 0, ld: 0,
 
 /** Close off a visit: score it, then move to the next player (and play the computer's turn). */
 function endVisit(g, pts, darts, how, detail = '') {
+  (g.vis ||= []).push({ i: g.turn, f: g.from, s: pts, n: darts, h: how || '', o: g.wasOut ? 1 : 0 });
   const id = g.ids[g.turn], p = g.P[g.turn], from = g.from, who = nameOf(id), human = id !== 'bot';
   if (g.wasOut) { p.coV++; if (how === 'win') p.coH++; }
   p.darts += darts; p.ld += darts; p.pts += pts; p.left = from - pts;
   if (pts === 180) p.n180++; else if (pts >= 140) p.n140++; else if (pts >= 100) p.n100++;
   const shut = needIn(g); p.last = how === 'bust' ? 'Bust' : shut ? 'not in' : String(pts); g.visit = []; g.next = false; g.tn = (g.tn || 0) + 1;
   g.msg = `${who} ${who === 'You' ? 'scored' : 'scores'} ${pts}${detail}.`; if (how === 'bust') g.msg = `Bust${human ? '' : ' for the computer'}. Back to ${from}.`; else if (shut) g.msg = `${who} still ${who === 'You' ? 'need' : 'needs'} a double to start${detail}.`;
-  if (human) { sound(pts ? 'hit' : 'miss'); announce(how === 'bust' ? 'Bust' : pts === 180 ? 'One hundred and eighty!' : pts ? String(pts) : shut ? 'Not in' : 'No score'); } else announce(how === 'bust' ? 'Computer busts' : shut ? 'Computer, not in' : `Computer, ${pts}`);
+  if (human) { sound(pts ? 'hit' : 'miss'); announce(how === 'bust' ? 'Bust' : pts === 180 ? '180' : pts ? String(pts) : shut ? 'Not in' : 'No score'); } else announce(how === 'bust' ? 'Computer busts' : shut ? 'Computer, not in' : `Computer, ${pts}`);
   if (human) {
     const x = statsOf(id); x.top = Math.max(x.top || 0, pts); if (pts === 180) { x.n180++; shout(180, 'Maximum'); }
     if (how === 'win' && from > p.hi) p.hi = from;
@@ -651,15 +666,27 @@ function endVisit(g, pts, darts, how, detail = '') {
 }
 function toThrow(g) {
   const p = g.P[g.turn]; g.left = g.from = p.left; g.visit = []; g.next = false; g.wasOut = finishable(g, p.left);
-  if (g.ids[g.turn] !== 'bot') { const n = nameOf(g.ids[g.turn]); if (g.wasOut) announce(`${n}, you require ${p.left}`); return; }
-  // The computer's whole visit happens at once.
-  const sd = wobble(g.bot), thrown = []; let left = p.left, how = '';
-  while (thrown.length < 3 && !how) {
-    const shut = needIn(g), aim = shut ? inDouble(left) : left > 170 ? 'T20' : route(left, 3 - thrown.length, g.out)[0], v = botDart(aim, sd); thrown.push(v);
-    if (shut && v[0] !== 'D') continue; p.in = true; const l = left - (v === 'M' ? 0 : value(v));
-    if (l === 0 && (g.out === 'S' || v[0] === 'D')) { how = 'win'; left = 0; } else if (l < 0 || (g.out !== 'S' && l < 2)) how = 'bust'; else left = l;
+  if (g.ids[g.turn] !== 'bot' && g.wasOut) announce(`${nameOf(g.ids[g.turn])}, you require ${p.left}`);
+}
+/* The computer waits for you to collect your darts, then throws one at a time. botWatch() is called after every redraw. */
+const BOT = { wait: 1600, dart: 550, look: 800, timer: 0, fast: !!window.__fast };
+const botUp = () => { const g = db.view === 'x01' && db.play.x01; return g && !g.done && g.ids[g.turn] === 'bot' ? g : null; };
+function botWatch() {
+  if (!botUp()) { clearTimeout(BOT.timer); BOT.timer = 0; return; }
+  if (BOT.timer) return; const g = botUp();
+  BOT.timer = setTimeout(() => { BOT.timer = 0; if (!botUp()) return; if ($('#dlg').open || document.hidden) return botWatch(); run('bot'); }, g.shots?.over ? BOT.look : g.visit.length ? BOT.dart : BOT.wait);
+}
+function botStep(g) { // one dart, or once they're all in, the score
+  const p = g.P[g.turn], t = g.shots ||= { at: [], over: '' };
+  if (t.over) { const how = t.over === 'done' ? '' : t.over, seen = g.visit.map(say).join(', '), n = g.visit.length; g.shots = null; return endVisit(g, how === 'bust' ? 0 : g.from - g.left, how === 'win' ? n : 3, how, ` (${seen})`); }
+  const shut = needIn(g), left = g.left, aim = shut ? inDouble(left) : left > 170 ? 'T20' : route(left, 3 - g.visit.length, g.out)[0], d = botDart(aim, wobble(g.bot)), v = d.seg;
+  g.visit.push(v); t.at.push([Math.round(d.x), Math.round(d.y)]); sound(v === 'M' ? 'miss' : 'hit');
+  if (!shut || v[0] === 'D') {
+    p.in = true; const l = left - (v === 'M' ? 0 : value(v));
+    if (l === 0 && (g.out === 'S' || v[0] === 'D')) { t.over = 'win'; g.left = 0; } else if (l < 0 || (g.out !== 'S' && l < 2)) t.over = 'bust'; else g.left = l;
   }
-  endVisit(g, how === 'bust' ? 0 : p.left - left, how === 'win' ? thrown.length : 3, how, ` (${thrown.map(say).join(', ')})`);
+  if (!t.over && g.visit.length === 3) t.over = 'done';
+  g.msg = 'Computer’s throw.';
 }
 function legWon(g, i) {
   const p = g.P[i], solo = g.ids.length === 1, who = nameOf(g.ids[i]), need = solo ? g.legs : Math.ceil(g.legs / 2);
@@ -668,7 +695,7 @@ function legWon(g, i) {
   else g.starter = (g.starter + 1) % g.ids.length;
   g.msg = `${what === 'set' ? 'Set' : 'Leg'} to ${who === 'You' ? 'you' : who} in ${plural(p.ld, 'dart')}.`; announce(`Game shot, and the ${what}, ${who}`);
   if (g.ids[i] !== 'bot') sound('win'); flash(who, `${who === 'You' ? 'win' : 'wins'} the ${what}`);
-  g.P.forEach(q => { q.left = g.start; q.ld = 0; q.last = ''; q.in = false; }); g.turn = g.starter; toThrow(g);
+  g.P.forEach(q => { q.left = g.start; q.ld = 0; q.last = ''; q.in = false; }); g.vis = []; g.turn = g.starter; toThrow(g);
 }
 function matchWon(g, i) {
   g.done = true; g.win = i; g.left = 0; g.best = {}; announce(`Game shot, and the match, ${nameOf(g.ids[i])}`);
@@ -699,7 +726,7 @@ const MODES = [
   best() { const x = statsOf('me'), k = Object.keys(x.by).sort((a, b) => x.by[b].n - x.by[a].n)[0], g = db.play.x01; return g && !g.done ? 'Match in progress' : k ? `Best ${recName(k)} average ${one(x.by[k].avg)}${x.hiCo ? `, highest checkout ${x.hiCo}` : ''}` : 'Set up your first match'; },
   recent: r => ({ title: '', vals: [] }),
   act(g, r, a, v, k, how) {
-    if (g.done) return; const id = g.ids[g.turn]; guest = id !== 'me'; guestName = guest ? nameOf(id) : null; db.typed = '';
+    if (g.done) return; if (a === 'bot') return botStep(g); if (g.ids[g.turn] === 'bot') return; const id = g.ids[g.turn]; guest = id !== 'me'; guestName = guest ? nameOf(id) : null; db.typed = '';
     if (a === 'visit') { countDarts(+k); if (+v || how === 'bust') g.P[g.turn].in = true; endVisit(g, +v, +k, how || (g.from - v === 0 ? 'win' : '')); }
     if (a === 'dart') {
       const shut = needIn(g), lit = +v.slice(1), aim = shut ? inDouble(g.left) : g.left <= 170 ? route(g.left, 3 - g.visit.length, g.out)[0] : [19, 3, 7, 17].includes(lit) ? 'T19' : 'T20'; // early on, go by where it landed
@@ -712,16 +739,16 @@ const MODES = [
     guest = false; guestName = null;
   },
   view(g) {
-    const solo = g.ids.length === 1, d = g.done ? null : dartScreen(g), byDart = cam.on || db.entry === 'dart' || g.visit.length > 0;
-    const card = (id, i) => { const p = g.P[i], on = i === g.turn && !g.done; return `<div class="${on || solo ? 'on' : ''}"><div class="who"><span>${esc(nameOf(id))}</span><span>${solo ? `Leg ${Math.min(g.legs, p.legs + 1)} of ${g.legs}` : `${g.sets > 1 ? `${p.sets} set${p.sets === 1 ? '' : 's'}, ` : ''}${plural(p.legs, 'leg')}`}</span></div>
-      <div class="num" data-pop="${on ? g.left : p.left}">${on ? g.left : p.left}</div><p>Average ${one(avg(p.pts, p.darts))}${p.last ? `, last ${p.last}` : ''}${needIn(g, i) && !g.done ? '<br>Double to start' : ''}</p></div>`; };
+    const solo = g.ids.length === 1, d = g.done ? null : dartScreen(g), bot = !g.done && g.ids[g.turn] === 'bot', byDart = !bot && (cam.on || db.entry === 'dart' || g.visit.length > 0);
+    const card = (id, i) => { const who = esc(nameOf(id)); const p = g.P[i], on = i === g.turn && !g.done; return `<div class="${on || solo ? 'on' : ''}"><div class="who"><span>${who}</span><span>${solo ? `Leg ${Math.min(g.legs, p.legs + 1)} of ${g.legs}` : `${g.sets > 1 ? `${p.sets} set${p.sets === 1 ? '' : 's'}, ` : ''}${plural(p.legs, 'leg')}`}</span></div>
+      <div class="num" data-pop="${on ? g.left : p.left}">${on ? g.left : p.left}</div><p>Average ${one(avg(p.pts, p.darts))}${p.last ? `, last ${p.last}` : ''}${needIn(g, i) && !g.done ? '<br>Double to start' : ''}${id === 'bot' ? `<span class="lvl"><br>Plays at ${g.bot}</span>` : ''}</p></div>`; };
     const t = db.typed || '', total = `<div class="tot"><div class="typed"><output aria-label="Visit total" aria-live="polite">${t || '<span style="opacity:.45">Total</span>'}</output></div>
       <div class="quick">${[26, 41, 45, 60, 81, 85, 100, 140].map(n => `<button class="key" data-act="xgo:${n}">${n}</button>`).join('')}</div>
       <div class="digits">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key lite" data-act="xkey:${n}" data-key="${n}">${n}</button>`).join('')}<button class="key" data-act="xdel" data-key="Delete" aria-label="Delete last digit">Del</button><button class="key lite" data-act="xkey:0" data-key="0">0</button><button class="key" data-act="xgo:180">180</button></div></div>`;
     return {
-      score: `<div class="x01"><div class="xp">${g.ids.map(card).join('')}</div>${g.done ? '' : byDart ? `${d.slots}${needIn(g) || canOut(g.left, g.out) ? d.route : ''}` : !needIn(g) && canOut(g.left, g.out) ? d.route : ''}</div>`,
-      board: g.done ? board() : byDart ? d.board : total,
-      ctl: g.done ? key('new', 'Rematch', '', 'hot') : byDart ? `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('keypad', db.keypad ? 'Board' : 'Keypad')}${cam.on ? '' : key('entry', 'Totals')}</div>` : `<div class="row">${key('xbust', 'Bust', '', 'dark')}${key('xenter', 'Enter', '', 'hot', 'Enter')}${key('entry', 'Darts')}</div>`
+      score: `<div class="x01"><div class="xp">${g.ids.map(card).join('')}</div>${g.done ? '' : bot ? d.slots : byDart ? `${d.slots}${needIn(g) || canOut(g.left, g.out) ? d.route : ''}` : !needIn(g) && canOut(g.left, g.out) ? d.route : ''}</div>`,
+      board: g.done ? board() : bot ? board({ extra: (g.shots?.at || []).map(([x, y]) => `<g transform="translate(${(x * 167 / 170).toFixed(1)} ${(y * 167 / 170).toFixed(1)})"><circle r="8" fill="#fff" stroke="#131211" stroke-width="3.4"/><circle r="2.6" fill="#131211"/></g>`).join('') || ' ' }) : byDart ? d.board : total,
+      ctl: g.done ? key('new', 'Rematch', '', 'hot') : bot ? '<div class="row"><button class="key dark" disabled>Computer’s throw</button></div>' : byDart ? `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('keypad', db.keypad ? 'Board' : 'Keypad')}${cam.on ? '' : key('entry', 'Totals')}</div>` : `<div class="row">${key('xbust', 'Bust', '', 'dark')}${key('xenter', 'Enter', '', 'hot', 'Enter')}${key('entry', 'Darts')}</div>`
     };
   },
   result(g) {
@@ -1043,15 +1070,62 @@ cam.view.width = cam.view.height = 240;
 const eyeVideo = () => $('#eye');
 const camMarks = () => cam.on ? cam.seen.filter(d => d.seg !== 'M' || Math.hypot(d.x, d.y) < 195).map(d => `<circle cx="${(d.x * 167 / 170).toFixed(1)}" cy="${(d.y * 167 / 170).toFixed(1)}" r="5.5" fill="#fff" stroke="#131211" stroke-width="2.6"/>`).join('') : '';
 function camSay(t) { cam.status = t; const e = $('#camstat'); if (e) e.textContent = t; }
-function speak(t) {
-  if (!db.sound || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {}
+/* The caller's voice. audio/<name>.mp3 is hundreds of short recordings end to end, and audio/<name>.json says where each one is.
+   A sentence is built from the longest recordings that fit. Anything not recorded is left to the phone's own voice. */
+const VOICES = [['george', 'George'], ['emma', 'Emma'], ['phone', 'Phone’s voice']];
+const caller = { name: '', data: null, at: null, busy: null, clips: {}, playing: [], end: 0, turn: 0 };
+function callerLoad() {
+  const name = db.caller || 'george'; if (name === 'phone' || db.voice === false) return Promise.resolve(false);
+  if (caller.name === name && caller.data) return Promise.resolve(true); if (caller.busy === name) return caller.wait;
+  caller.busy = name;
+  return caller.wait = Promise.all([fetch(`audio/${name}.json`).then(q => q.ok ? q.json() : Promise.reject()), fetch(`audio/${name}.mp3`).then(q => q.ok ? q.arrayBuffer() : Promise.reject())])
+    .then(([at, data]) => { Object.assign(caller, { name, at, data, clips: {}, busy: null }); return true; }).catch(() => { caller.busy = null; return false; });
+}
+/** Turn a sentence into recordings, or null if some of it isn't covered. */
+function toClips(text, at = caller.at) {
+  const w = text.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean), out = [];
+  const names = new Set(['you', ...people().flatMap(p => nameOf(p.id).toLowerCase().replace(/[’']/g, '').split(/\s+/))]);
+  const num = n => at[n] ? [String(n)] : at[Math.floor(n / 100) * 100] ? (n % 100 ? [`${Math.floor(n / 100) * 100}&`, String(n % 100)] : [String(n)]) : null;
+  for (let i = 0; i < w.length;) {
+    let hit = 0; for (let k = Math.min(6, w.length - i); k > 0 && !hit; k--) { const q = w.slice(i, i + k).join(' '); if (at[q] && !(k === 1 && /^\d+$/.test(q))) { out.push(q); hit = k; } }
+    if (hit) { i += hit; continue; }
+    if (/^\d+$/.test(w[i])) { const n = num(+w[i]); if (!n) return null; out.push(...n); }
+    else if (names.has(w[i])) { if (at['name ' + w[i]]) out.push('name ' + w[i]); }  // names we haven't recorded are left out
+    else return null;
+    i++;
+  }
+  return out;
+}
+function hush() { caller.turn++; caller.playing.forEach(q => { try { q.stop(); } catch (e) {} }); caller.playing = []; caller.end = 0; try { speechSynthesis.cancel(); } catch (e) {} }
+/** Say something. With after set, it waits its turn instead of cutting in. */
+async function speak(t, after = false) {
+  if (db.voice === false) return; if (!after) hush(); const turn = caller.turn;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); // iPhones only allow this from a tap
+    if (!t.trim()) callerLoad(); else
+    if (await callerLoad()) {
+      const keys = toClips(t);
+      if (keys) {
+        const bits = await Promise.all(keys.map(k => caller.clips[k] ||= new Promise((ok, no) => ac.decodeAudioData(caller.data.slice(caller.at[k][0], caller.at[k][0] + caller.at[k][1]), ok, no))));
+        if (turn !== caller.turn) return; let when = Math.max(ac.currentTime + .03, after ? caller.end + .3 : 0);
+        for (const b of bits) { const q = ac.createBufferSource(); q.buffer = b; q.connect(ac.destination); q.start(when); caller.playing.push(q); when += b.duration + .05; }
+        caller.end = when; return;
+      }
+    }
+  } catch (e) {}
+  if (turn !== caller.turn || !window.speechSynthesis) return;
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = 1.05; const v = bestVoice(); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+}
+/** The most natural British voice this phone has. */
+function bestVoice() {
+  const all = speechSynthesis.getVoices().filter(v => /^en[-_]GB/i.test(v.lang)), rank = v => (/premium|natural|neural/i.test(v.name) ? 4 : 0) + (/enhanced|online/i.test(v.name) ? 3 : 0) + (/google|siri/i.test(v.name) ? 2 : 0) + (/daniel|arthur|serena/i.test(v.name) ? 1 : 0);
+  return all.sort((a, b) => rank(b) - rank(a))[0];
 }
 /* The caller. Games set what to call with announce(); it is spoken once the tap is dealt with. */
 let callNext = '';
 const announce = t => { callNext = callNext ? `${callNext}. ${t}` : t; };
 const callOut = () => { if (callNext && db.voice !== false) speak(callNext); callNext = ''; };
-const aloud = s => s === 'M' ? 'miss' : s === 'D25' ? 'bull' : s === 'S25' ? 'twenty-five' : { S: '', D: 'double ', T: 'treble ' }[s[0]] + s.slice(1);
+const aloud = s => s === 'M' ? 'miss' : s === 'D25' ? 'bull' : s === 'S25' ? '25' : { S: '', D: 'double ', T: 'treble ' }[s[0]] + s.slice(1);
 const visitOver = (m, g, mt, turned) => cam.n >= 3 || g.done || (turned && !(m.id === 'lock' && !mt)) || (g.visit && (g.next || !g.visit.length));
 
 function camDart(seg, x, y, others = []) {
@@ -1166,7 +1240,7 @@ function camReady(still) { if (still) return camSay(cam.wait ? 'Pull your darts 
   const was = cam.pts.map(p => [...p]); camSnap();
   if (cam.match < GOOD_MATCH) cam.pts = was;
   else if (!cam.tidy && was.some((p, i) => Math.hypot(p[0] - cam.pts[i][0], p[1] - cam.pts[i][1]) > 1.2)) { cam.tidy = true; camWatch(3); return; }
-  cam.tidy = false; camShot('ready'); camSay('Ready. Throw when you like.'); speak('Ready');
+  cam.tidy = false; camShot('ready'); camSay('Ready. Throw when you like.'); speak('Ready', true);
 }
 function camMoved() { // everything looks different but nothing is moving: a knocked phone or a light switched on
   const v = eyeVideo(), px = camFrame(), q = DartEye.snap(cam.pts, px, v.videoWidth, v.videoHeight), f = q.match > GOOD_MATCH ? q : DartEye.find(px, v.videoWidth, v.videoHeight);
@@ -1214,6 +1288,7 @@ function camLook() {
 setInterval(camLook, 140);
 
 /* ----- match play setup and typing ----- */
+const levelKeys = (act, on) => `<div class="levels">${LEVELS.map(([n, t]) => `<button class="key alt sm" data-act="${act}:${n}" aria-pressed="${+on === n}"><b>${n}</b>${t}</button>`).join('')}</div>`;
 function xSetup(note = '') {
   const x = db.xs = { start: 501, custom: '701', inn: 'S', out: 'D', legs: 3, sets: 1, opp: 'bot', bot: 45, first: 'me', name: '', ...db.xs }, mates = people().filter(p => p.id !== 'me');
   if (!['none', 'bot', 'new'].includes(x.opp) && !person(x.opp)) x.opp = 'bot';
@@ -1222,13 +1297,39 @@ function xSetup(note = '') {
     ${x.start === 'custom' ? `<input id="xcustom" data-xs="custom" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Custom starting score" placeholder="Any score from 2 to 9999" value="${esc(x.custom)}">` : ''}
     <h3>Who are you playing?</h3>${chips('opp', [['none', 'Just me'], ['bot', 'Computer'], ...mates.map(p => [p.id, esc(p.name)]), ['new', mates.length ? 'Someone new' : 'A mate']])}
     ${x.opp === 'new' ? `<input id="xname" data-xs="name" maxlength="12" autocomplete="off" aria-label="Their name" placeholder="Their name" value="${esc(x.name)}">` : ''}
-    ${x.opp === 'bot' ? `<h3>Computer’s average</h3>${chips('bot', [[25, '25'], [35, '35'], [45, '45'], [60, '60'], [75, '75'], [85, '85']])}` : ''}
+    ${x.opp === 'bot' ? `<h3>How good is the computer? (three-dart average)</h3>${levelKeys('xset:bot', x.bot)}` : ''}
     <h3>${solo ? 'Legs to play' : 'Legs, best of'}</h3>${chips('legs', [1, 3, 5, 7, 9].map(n => [n, n]))}
     ${solo ? '' : `<h3>Sets, best of</h3>${chips('sets', [1, 3, 5, 7].map(n => [n, n]))}`}
     <h3>Start on</h3>${chips('inn', [['S', 'Anything'], ['D', 'A double']])}
     <h3>Finish on</h3>${chips('out', [['D', 'A double'], ['S', 'Anything']])}
     ${solo ? '' : `<h3>Who throws first?</h3>${chips('first', [['me', 'You'], ['opp', 'Them'], ['coin', 'Toss a coin'], ['bull', 'Bull up']])}`}
     <p role="status"><b>${note}</b></p><div class="row">${key('close', 'Cancel', '', 'alt')}${key('xstart', 'Game on')}</div>`);
+}
+/** This leg's scores, for checking and correcting. */
+function scoreSheet(note = '') {
+  const g = db.play.x01; if (!g) return; const v = g.vis || [], mine = k => g.ids[k] !== 'bot';
+  sheet(`<h2>This leg</h2>${v.length ? `<p>Tap a score to change it.</p><div class="legs">${g.ids.map((id, i) => `<div><h3>${esc(nameOf(id))}</h3>${v.map((q, k) => q.i !== i ? '' : `<${mine(i) ? `button data-act="xfix:${k}"` : 'div'} class="vis"><b>${q.h === 'bust' ? 'Bust' : q.s}</b><span>${q.f - q.s} left</span></${mine(i) ? 'button' : 'div'}>`).join('')}</div>`).join('')}</div>` : '<p>No scores in this leg yet. If the last leg ended by mistake, use Undo.</p>'}
+    <p role="status"><b>${note}</b></p>${key('close', 'Back to match')}`);
+}
+function fixSheet(k, note = '') {
+  const g = db.play.x01, q = g.vis[k];
+  sheet(`<h2>Change ${q.h === 'bust' ? 'a bust' : q.s}</h2><p>${esc(nameOf(g.ids[q.i]))} was on ${q.f}. What did they really score?</p><input id="fixto" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Correct score" value="" placeholder="${q.s}">
+    <p role="status"><b>${note}</b></p><div class="row">${key('xscores', 'Cancel', '', 'alt')}${key('xfixed:' + k, 'Save')}</div>`); $('#fixto').focus();
+}
+/** Put a visit right and carry the difference through the rest of the leg. */
+function fixVisit(k, to) {
+  const g = db.play.x01, q = g.vis[k], diff = to - q.s, least = g.out === 'S' ? 1 : 2, p = g.P[q.i], later = g.vis.filter((z, n) => n > k && z.i === q.i), no = t => { fixSheet(k, t); return false; };
+  if (!Number.isInteger(to) || to < 0 || to > 180 || [179, 178, 176, 175, 173, 172, 169, 166, 163].includes(to)) return no('That can’t be scored with three darts.');
+  if (q.f - to < least) return no(q.f === to ? 'That would finish the leg. Undo back to that visit and enter it again.' : 'That would be a bust, so put 0.');
+  if (later.some(z => z.f - diff - z.s < least)) return no('That clashes with a later score. Put the later one right first.');
+  undoStack.push({ s: JSON.stringify(db), k: today().slice(0, 7), len: (log[today().slice(0, 7)] || '').length });
+  const count = (n, by) => { if (n === 180) { p.n180 += by; const x = statsOf(g.ids[q.i]); x.n180 = Math.max(0, x.n180 + by); } else if (n >= 140) p.n140 += by; else if (n >= 100) p.n100 += by; };
+  count(q.s, -1); count(to, 1); q.s = to; if (to || q.h === 'bust') q.h = ''; p.pts += diff; p.left -= diff; later.forEach(z => { z.f -= diff; });
+  const all = g.vis.filter(z => z.i === q.i); let inside = g.inn !== 'D';
+  for (const z of all) { const could = inside ? canOut(z.f, g.out) : inOut(z.f, g.out) <= 3; p.coV += (could ? 1 : 0) - z.o; z.o = could ? 1 : 0; if (z.s || z.h === 'bust') inside = true; }
+  p.in = inside; const end = all.at(-1); p.last = end.h === 'bust' ? 'Bust' : inside ? String(end.s) : 'not in';
+  if (g.turn === q.i) { const part = g.from - g.left; g.from = p.left; g.left = g.from - part; g.wasOut = finishable(g, p.left); }
+  g.msg = `Changed to ${to}. ${nameOf(g.ids[q.i])} ${nameOf(g.ids[q.i]) === 'You' ? 'have' : 'has'} ${p.left} left.`; return true;
 }
 /** Settle who throws first. */
 function coinSheet(call = '') {
@@ -1446,8 +1547,8 @@ function render() {
     const ctl = mt?.done ? `<div class="row">${key('mstart', 'Rematch', '', 'hot')}${key('home', 'Home')}</div>` : x?.show || (db.sess?.show && db.sess.done && !mt) ? key('sessshow', 'Carry on', '', 'hot') : v.ctl;
     const eyeOn = cam.on && m.cam;
     $('#app').innerHTML = `<div class="game" style="--lit:${m.lit};--deep:${m.deep}">
-      <header class="top">${icon('home', 'Home', 'back')}<h2>${m.name}</h2>${m.cam ? `<button class="icon" data-act="camsetup" aria-label="Camera scoring, beta"><svg viewBox="0 0 24 24">${ICON.cam}</svg><span class="beta">beta</span></button>` : ''}${m.timer ? '' : icon('undo', 'Undo last tap', 'undo', !undoStack.length)}${icon('menu', 'Menu and how to play', 'more')}</header>
-      <section class="score">${mates}${strip}${eyeOn ? `<div class="strip cam"><span id="camstat">${esc(cam.status)}</span>${cam.alts.map(s => `<button class="alt" data-act="camalt:${s}">${m.id === 'bob' ? 'Other way' : say(s)}</button>`).slice(0, m.id === 'bob' ? 1 : 2).join('')}<button data-act="camfix"${cam.seen.length ? '' : ' disabled'}>Fix</button><button data-act="camnext"${cam.n ? '' : ' disabled'}>Next</button></div>` : ''}${v.score}<p class="say" role="status">${esc(g.msg)}</p></section>
+      <header class="top">${icon('leave', 'Back', 'back')}<h2>${m.name}</h2>${m.cam ? `<button class="icon" data-act="camsetup" aria-label="Camera scoring, beta"><svg viewBox="0 0 24 24">${ICON.cam}</svg><span class="beta">beta</span></button>` : ''}${icon('menu', 'Menu and how to play', 'more')}</header>
+      <section class="score">${mates}${strip}${eyeOn ? `<div class="strip cam"><span id="camstat">${esc(cam.status)}</span>${cam.alts.map(s => `<button class="alt" data-act="camalt:${s}">${m.id === 'bob' ? 'Other way' : say(s)}</button>`).slice(0, m.id === 'bob' ? 1 : 2).join('')}<button data-act="camfix"${cam.seen.length ? '' : ' disabled'}>Fix</button><button data-act="camnext"${cam.n ? '' : ' disabled'}>Next</button></div>` : ''}${v.score}<div class="sayline"><p class="say" role="status">${esc(g.msg)}</p>${m.id === 'x01' && g.vis?.length && !g.done ? '<button data-act="xscores">Scores</button>' : ''}${!m.timer && undoStack.length ? '<button data-act="undo">Undo</button>' : ''}</div></section>
       <section class="brd">${v.board}${eyeOn ? '<button class="inset" data-act="camsetup" aria-label="Camera picture. Tap to line up again"></button>' : ''}</section><section class="ctl">${ctl}</section></div>`;
     if (eyeOn) $('.inset').append(cam.view);
     const num = $('.num'), p = num.dataset.pop;
@@ -1455,6 +1556,7 @@ function render() {
     popped = p;
   }
   if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m ? m.deep : '#2b2824'; }
+  botWatch();
   if (focus) document.querySelector(`#app [data-act="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
 
@@ -1472,7 +1574,8 @@ function settingsScreen() {
   const flip = (act, on, t, d) => `<button class="switch" data-act="${act}" aria-pressed="${on}"><span>${t}<small>${d}</small></span><i></i></button>`;
   return `<div class="page set"><header class="top"><h2>Settings</h2></header>
     <section><label>Your name<input id="name" maxlength="16" autocomplete="given-name" placeholder="So we can cheer you on" value="${esc(db.name)}"></label>
-      ${flip('sound', db.sound, 'Sounds', 'Hits, misses and celebrations')}${flip('voice', db.voice !== false, 'Caller', 'Reads out scores and what you require')}</section>
+      ${flip('sound', db.sound, 'Sounds', 'Hits, misses and celebrations')}${flip('voice', db.voice !== false, 'Caller', 'Reads out scores and what you require')}
+      ${db.voice === false ? '' : `<div class="chips" aria-label="Caller’s voice">${VOICES.map(([v, t]) => `<button class="key" data-act="caller:${v}" aria-pressed="${(db.caller || 'george') === v}">${t}</button>`).join('')}</div><p class="fine">Tap a voice to hear it.</p>`}</section>
     <section><h3>Your scores</h3><p>They’re saved in this browser on this device only${saveFailed ? ', but this browser is blocking saving right now' : ''}. Copy a backup now and then, or to move to another device.</p>
       <textarea id="backup" aria-label="Backup text" placeholder="Paste a backup here to restore it" autocomplete="off" spellcheck="false"></textarea>
       <div class="row">${key('copy', 'Copy backup', '', 'sm')}${key('restore', 'Restore', '', 'sm')}</div><p role="status"><b>${setNote}</b></p></section>
@@ -1534,6 +1637,7 @@ function flash(big, small) {
 }
 let lock = null;
 async function awake() {
+  if (mode()) callerLoad();
   try { if (mode() && document.visibilityState === 'visible') { if (!lock || lock.released) lock = await navigator.wakeLock.request('screen'); } else if (lock) { lock.release(); lock = null; } } catch (e) {}
 }
 document.addEventListener('visibilitychange', awake);
@@ -1581,7 +1685,17 @@ const SYSTEM = {
     db.play[id] = m.start(rec(m), id === 'lock' ? { n: x.num } : id === 'check' ? { band: 0, start: 0 } : undefined);
     closeSheet(); clearFx(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0);
   },
-  span(k) { db.span = k; }, xsetup() { xSetup(); }, xstart() { xStart(); }, xfirst(i) { xStart(i); }, xcoin(c) { coinSheet(c); }, xbull() { bullSheet(); },
+  span(k) { db.span = k; }, xscores() { scoreSheet(); }, xfix(k) { fixSheet(+k); }, xfixed(k) { const t = $('#fixto').value.trim(); if (t && fixVisit(+k, Number(t))) scoreSheet('Changed.'); else if (!t) fixSheet(+k, 'Type the right score first.'); },
+  xlevel(n) { const g = db.play.x01; if (g) g.bot = +n; if (db.xs) db.xs.bot = +n; SYSTEM.menu(); },
+  leave() { // the back arrow: straight out of practice, but ask first in the middle of a match
+    const { m, g, mt } = now() || {}; if (!m || !(mt ? !mt.done : m.id === 'x01' && !g.done && g.vis?.length + g.tn > 0)) return SYSTEM.home();
+    sheet(`<h2>Leaving the match?</h2><p>Keep it and it’ll be here when you come back. End it and it won’t count as a win or a loss, though your darts still count.</p>${key('home', 'Keep it for later')}${key('endgame', 'End match', '', 'alt')}${key('close', 'Carry on playing', '', 'alt')}`);
+  },
+  endgame() { // stop now, whatever the game
+    const m = mode(); if (!m) return; const mt = db.match?.mode === m.id; if (mt) delete db.match; else if (m.id !== 'ladder') delete db.play[m.id];
+    if (!mt && session()?.steps[session().i] === m.id) delete db.sess; SYSTEM.home();
+  },
+  xsetup() { xSetup(); }, xstart() { xStart(); }, xfirst(i) { xStart(i); }, xcoin(c) { coinSheet(c); }, xbull() { bullSheet(); },
   xset(k, v) { db.xs[k] = k === 'start' && v !== 'custom' ? +v : v; xSetup(); if (v === 'new') $('#xname')?.focus(); },
   entry() { const g = db.play.x01; if (g?.visit.length) { g.msg = 'Finish this visit first, or undo it.'; return; } db.entry = db.entry === 'dart' ? 'total' : 'dart'; db.typed = ''; },
   xkey(n) { const t = ((db.typed || '') + n).replace(/^0+(?=\d)/, ''); if (+t <= 180) db.typed = t; else sound('miss'); }, xdel() { db.typed = (db.typed || '').slice(0, -1); },
@@ -1603,8 +1717,8 @@ const SYSTEM = {
   menu() {
     const { m, g, mt } = now();
     if (mt) return sheet(`<h2>${m.name}</h2><p>${m.match.rule()}</p><p>${m.how}</p><div class="row">${key('mend', 'End match', '', 'alt')}${key('close', 'Back to game')}</div>`);
-    sheet(`<h2>${m.name}</h2><p>${m.how}</p>${m.cam ? key('camsetup', 'Camera scoring (beta)', '', 'alt sm') : ''}${m.options ? m.options(g) : ''}${recentBars(m)}
-      <div class="row">${m.id === 'lock' ? '' : key('new', m.id === 'check' ? 'New score' : m.id === 'ladder' ? 'Back to 41' : 'Start again', '', 'alt')}${m.id === 'x01' ? key('xsetup', 'New match', '', 'alt') : ''}${key('close', 'Back to game')}</div>`);
+    sheet(`<h2>${m.name}</h2><p>${m.how}</p>${m.cam ? key('camsetup', 'Camera scoring (beta)', '', 'alt sm') : ''}${m.id === 'x01' && g.ids.includes('bot') ? `<p>How good is the computer? Change it any time.</p>${levelKeys('xlevel', g.bot)}` : ''}${m.options ? m.options(g) : ''}${recentBars(m)}
+      <div class="row">${m.id === 'lock' || m.id === 'x01' ? '' : key('new', m.id === 'check' ? 'New score' : m.id === 'ladder' ? 'Back to 41' : 'Start again', '', 'alt')}${m.id === 'x01' ? '' : key('endgame', m.timer ? 'End now' : 'End game', '', 'alt')}</div>${m.id === 'x01' ? `<div class="row">${key('xsetup', 'New match', '', 'alt')}${key('endgame', 'End match', '', 'alt')}</div>` : ''}${key('close', 'Back to game')}`);
   },
   settings() { SYSTEM.home(); wipeArmed = false; settings(); },
   // Clears the saved copy of the app, never the scores (those are in localStorage).
@@ -1618,7 +1732,8 @@ const SYSTEM = {
     location.reload();
   },
   sound() { db.sound = !db.sound; settings(); sound('hit'); },
-  voice() { db.voice = db.voice === false; settings(); announce('One hundred and eighty'); callOut(); },
+  voice() { db.voice = db.voice === false; settings(); if (db.voice) speak('180. Game shot, and the match'); else hush(); },
+  caller(v) { db.caller = v; db.voice = true; settings(); speak('180. You require 81'); },
   async copy() {
     const t = JSON.stringify({ ...db, view: 'home', play: {}, match: undefined, sess: undefined, log });
     let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; }
@@ -1633,7 +1748,7 @@ const SYSTEM = {
   },
   wipe() {
     if (!wipeArmed) { wipeArmed = true; settings('This deletes every score and best. Tap the button again to go ahead.'); return; }
-    wipeArmed = false; db = { ...fresh(), sound: db.sound, name: db.name }; log = {}; dirty = false; saveLog(); undoStack = []; settings('All scores deleted.');
+    wipeArmed = false; db = { ...fresh(), sound: db.sound, voice: db.voice, caller: db.caller, name: db.name }; log = {}; dirty = false; saveLog(); undoStack = []; settings('All scores deleted.');
   }
 };
 function showResult() {
@@ -1649,7 +1764,7 @@ function run(act) {
   if (SYSTEM[a]) SYSTEM[a](...args);
   else {
     const m = mode(); if (!m) return;
-    if (!m.timer) { const k = today().slice(0, 7); undoStack.push({ s: JSON.stringify(db), k, len: (log[k] || '').length }); if (undoStack.length > 80) undoStack.shift(); }
+    if (!m.timer && a !== 'bot') { const k = today().slice(0, 7); undoStack.push({ s: JSON.stringify(db), k, len: (log[k] || '').length }); if (undoStack.length > 80) undoStack.shift(); }
     const { g, r, mt } = now();
     if (mt && (mt.done || a === 'pick')) { undoStack.pop(); return; }
     const turn = g.tn || 0, size = r.log.length;
@@ -1666,7 +1781,8 @@ function run(act) {
     showResult();
   }
   save(); render();
-  if (!cam.auto) callOut();
+  if (BOT.fast) for (let k = 0; k < 4 && botUp() && a !== 'bot'; k++) run('bot');
+  if (!cam.auto || a === 'bot') callOut();
 }
 document.addEventListener('click', e => {
   if (e.target === $('#dlg')) { const c = now(); if (!(c && (c.mt ? c.mt.done : c.g.done || db.sess?.show))) closeSheet(); return; }
@@ -1708,7 +1824,7 @@ try { render(); } catch (e) { db.play = {}; delete db.match; delete db.sess; del
 showResult(); awake();
 // Lets the installed app open without a connection. Skipped where service workers aren't allowed.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; }, get log() { return log; }, set log(x) { log = x; }, strengths, cam, fill: backfill, run, endVisit };
+window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; }, get log() { return log; }, set log(x) { log = x; }, strengths, cam, fill: backfill, BOT, toClips, caller, speak, callerLoad, run, endVisit };
 }
 </script>
 <!-- Fonts (Sofia Sans, SIL Open Font License), built in so the page works offline -->
