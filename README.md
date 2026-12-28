@@ -22,11 +22,11 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 **Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles. Bored of a drill? Swap it without losing any time.
 
-**A caller.** Reads out scores and what you require. Choose George, Emma or your phone's own voice in Settings, or turn it off.
+**A caller.** Calls your three-dart total, and what you require once you're on a checkout. Choose George, Emma or your phone's own voice in Settings, or turn it off.
 
 **Easy to put right.** Every game has an Undo button. In Match play, **Scores** lists every visit in the leg, so you can tap an earlier one and change it. Leave a match to carry on later, or end it early from the back arrow or the menu.
 
-**Camera scoring (beta).** Stand your phone near the board and it scores for you, reading each dart out loud. See [below](#camera-scoring-beta).
+**Camera scoring (beta).** Stand your phone near the board and it scores for you, calling your total after three darts in a match, or each dart in the other games. See [below](#camera-scoring-beta).
 
 ## The games
 

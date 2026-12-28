@@ -1146,10 +1146,11 @@ function camDart(seg, x, y, others = []) {
     cam.n++; line += a ? ', hit' : ', no'; voice = a ? 'hit' : 'no';
     if (cam.n >= 3) camRun('bob:' + cam.seen.filter(d => d.hit).length); else { sound(a ? 'hit' : 'miss'); render(); }
   } else camRun(a);
+  const match = m.id === 'x01'; if (match && !alts.length) voice = '';     // a match caller only gives the total, unless a dart was too close to call
   if (alts.length) voice += m.id === 'bob' ? ', I think' : `, or ${alts.map(aloud).join(' or ')}?`;
-  if (callNext) voice += `. ${callNext}`; else if (g.visit && !g.done) voice += `. ${g.left} left`;
+  if (callNext) voice += `${voice && '. '}${callNext}`; else if (g.visit && !g.done && !match) voice += `. ${g.left} left`;
   callNext = '';
-  camSay(alts.length ? `${line}? It’s close` : `Saw ${line}`); speak(voice.replace('?.', '?'));
+  camSay(alts.length ? `${line}? It’s close` : `Saw ${line}`); if (voice) speak(voice.replace('?.', '?'));
 }
 /** You told it what a dart really was. If it was only just out, lean that way from now on. */
 function camLearn(d, seg) {
@@ -1179,7 +1180,7 @@ function camCleared() {
   if (c && c.m.cam && !open && cam.n && !cam.wait && gone > 0) {
     if (c.m.id === 'bob') camRun('bob:' + cam.seen.filter(d => d.hit).length);
     else for (let k = 0; k < gone && !cam.wait && !$('#dlg').open; k++) camRun(c.m.cam(c.g, 'M'));
-    speak(`${plural(gone, 'dart')} not seen. Counted as missed`);
+    speak(`${plural(gone, 'dart')} not seen. Counted as missed${c.m.id === 'x01' && callNext ? `. ${callNext}` : ''}`); callNext = '';
   }
   camNext(c);
 }
@@ -1219,7 +1220,7 @@ function camSetup(note = '') {
     $('#dlg').className = 'lining'; cam.edit = true; cam.note = note ? Date.now() + 5000 : 0; return camLineUp();
   }
   sheet(`<div class="tag">Beta</div><h2>Camera scoring</h2>${note ? `<p role="status"><b>${note}</b></p>` : ''}
-    <p>Your phone watches the board and scores for you, then reads each dart out loud.</p>
+    <p>Your phone watches the board and scores for you. In a match it calls your total after three darts. In the other games it reads out each dart.</p>
       <ol class="steps2"><li>Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side beats directly below, because darts hide each other less. Keep it out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Press start, then walk back. It says “Ready” out loud once you’re clear and it’s watching.</li></ol>
       <p>It’s early days and it will get some wrong, especially close to a wire. Tap Fix when it does, or Next if it doesn’t notice you’ve pulled your darts out. Pictures stay on your phone unless you save and send a test clip.</p>
       ${key('camstart', 'Start camera')}${key('close', 'Not now', '', 'alt sm')}`);
@@ -1608,7 +1609,7 @@ function settingsScreen() {
   const flip = (act, on, t, d) => `<button class="switch" data-act="${act}" aria-pressed="${on}"><span>${t}<small>${d}</small></span><i></i></button>`;
   return `<div class="page set"><header class="top"><h2>Settings</h2></header>
     <section><label>Your name<input id="name" maxlength="16" autocomplete="given-name" placeholder="So we can cheer you on" value="${esc(db.name)}"></label>
-      ${flip('sound', db.sound, 'Sounds', 'Hits, misses and celebrations')}${flip('voice', db.voice !== false, 'Caller', 'Reads out scores and what you require')}
+      ${flip('sound', db.sound, 'Sounds', 'Hits, misses and celebrations')}${flip('voice', db.voice !== false, 'Caller', 'Calls your score, and what you require on a checkout')}
       ${db.voice === false ? '' : `<div class="chips" aria-label="Caller’s voice">${VOICES.map(([v, t]) => `<button class="key" data-act="caller:${v}" aria-pressed="${(db.caller || 'george') === v}">${t}</button>`).join('')}</div><p class="fine">Tap a voice to hear it.</p>`}</section>
     <section><h3>Your scores</h3><p>They’re saved in this browser on this device only${saveFailed ? ', but this browser is blocking saving right now' : ''}. Copy a backup now and then, or to move to another device.</p>
       <textarea id="backup" aria-label="Backup text" placeholder="Paste a backup here to restore it" autocomplete="off" spellcheck="false"></textarea>
