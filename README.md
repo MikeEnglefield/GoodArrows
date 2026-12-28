@@ -108,7 +108,7 @@ In Match play, type your visit total and press `Enter`.
 
 ## Hosting
 
-It's a static site with no build step, served by GitHub Pages from the `main` branch. Push a change and the site updates itself. To host your own copy:
+It's a static site served by GitHub Pages from the `main` branch. There's nothing to compile, but run `node tools/release.mjs` before each push. It stamps a new version on the files so phones never mix old and new ones. Then push and the site updates itself. To host your own copy:
 
 1. In this repository, go to **Settings**, then **Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**.
@@ -118,7 +118,7 @@ The site appears at the link above after a minute or two. To run it locally, ope
 
 ## Adding a game
 
-Every game is one object in the `MODES` list in `index.html`. Add another and the home screen, saving, undo and menu pick it up.
+Every game is one file in `js/games/` that adds an object to the `MODES` list. Add another file, put it in `index.html` after the other games, and the home screen, saving, undo and menu pick it up.
 
 | Part | What it does |
 | --- | --- |
@@ -142,8 +142,17 @@ A button with `data-act="name:value"` calls `act` with that name and value. `boa
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The app |
-| `camera.js` | Camera scoring: finds the board, spots new darts and works out the segment |
+| `index.html` | The page, and the list of files to load. The order matters |
+| `css/` | `app.css` is the look, `fonts.css` is the lettering |
+| `js/core.js`, `js/app.js` | Saving and the dart log. Taps, undo and starting up |
+| `js/board.js`, `js/checkouts.js` | Drawing the dartboard. Working out finishes |
+| `js/games/` | One file for each game, plus the parts they share |
+| `js/players.js`, `js/match-setup.js`, `js/tournament.js`, `js/mates.js` | Players and match scoring, the computer, match setup, the tournament and taking turns |
+| `js/home.js`, `js/your-board.js`, `js/progress.js`, `js/session.js`, `js/settings.js`, `js/goals-backup.js` | The other screens |
+| `js/dart-eye.js` | Finds the board in the camera picture, spots new darts and works out the segment |
+| `js/camera-scoring.js` | Connects the camera to the games, and holds the caller |
+| `js/screens.js`, `js/sound.js` | Shared screen parts. Sounds and celebrations |
+| `tools/release.mjs` | Run before each push |
 | `audio/` | The caller's recordings, one file of clips for each voice and a list of where each clip is |
 | `manifest.webmanifest`, `icons/` | Name and icons for the home screen |
 | `sw.js` | Lets the app open offline |
