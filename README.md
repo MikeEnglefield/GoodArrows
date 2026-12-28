@@ -60,6 +60,8 @@ Tap the camera button in any game.
 3. Press start and walk back. It says "Ready" once you're clear.
 4. Throw. When you pull your darts out it moves on by itself and says "Ready" again. Any it didn't see count as missed. If it doesn't move on, tap **Next**.
 
+It works with the phone upright or sideways. If you turn the phone part way through, it finds the board again and carries on.
+
 If a dart is close to a wire, it tells you and shows a button for the other bed. If it gets one wrong, tap **Fix** and tap what it really was. It learns from small corrections. If it says it didn't catch one, tap where it landed. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got about five darts in six exactly right, so expect mistakes. **Save a test clip**, on the camera screen after a few visits, saves pictures of what it saw and what it scored, which is the best way to help improve it.
 
 Everything happens on your phone. No pictures leave it unless you save a test clip and send it yourself.

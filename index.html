@@ -283,7 +283,14 @@ label{font-weight:700;display:grid;gap:7px}
 .inset{position:absolute;left:0;bottom:0;width:74px;height:74px;border-radius:14px;background:var(--ink);padding:0;overflow:hidden;box-shadow:0 0 0 2px rgb(255 255 255/.25),0 8px 20px rgb(0 0 0/.4)}
 .inset canvas{display:block;width:100%;height:100%}
 @media(min-width:600px) and (min-height:600px){.inset{width:150px;height:150px}}
-#camview{display:block;width:100%;border-radius:14px;background:var(--ink);touch-action:none;cursor:grab}
+#camview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+dialog.lining{width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;overflow:hidden;overscroll-behavior:none}
+.lining .sheet{height:100%;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:12px;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+.lookbox{position:relative;min-width:0;min-height:0;border-radius:14px;overflow:hidden;background:var(--ink)}
+.lookside{display:grid;gap:9px;align-content:end;min-width:0}.lining .sheet h2{font-size:34px}.lookside #camtip{min-height:2.7em;font-weight:600;line-height:1.35}
+.lookside .row{gap:8px}
+@media(orientation:landscape){.lining .sheet{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(250px,34vw,400px)}.lookside{align-content:center}.lookside #camtip{min-height:4em}}
+@media(orientation:landscape) and (max-height:420px){.lookside{gap:7px}.lining .sheet h2{font-size:28px}.lookside #camtip{font-size:15px}.lining .sheet .key:not(.alt){min-height:50px}}
 .sheet .steps2{display:grid;gap:8px;list-style:decimal;padding-left:22px}.sheet .steps2 li{display:list-item;border:0;padding:0;font-weight:500}
 
 /* ---------- sheets and celebration ---------- */
@@ -319,7 +326,7 @@ dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 .shout.turn{animation-duration:1.3s}.shout.turn div{background:var(--bone);color:var(--ink)}.shout.turn b{font-size:min(17vw,96px)}
 .shout span{font:900 40px/1 var(--big)}
 @keyframes shout{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.08)}16%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
-@media (max-height: 420px) and (orientation: landscape) { .lvl { display: none; } }
+@media (max-height: 420px) and (orientation: landscape) { .lvl { display: none; } .strip.cam { margin-bottom: 6px; min-height: 42px; padding-block: 2px; } }
 </style>
 </head>
 <body>
@@ -1163,7 +1170,7 @@ async function camSave() {
   for (const s of cam.shots) out.push({ ...s, pic: s.pic ? await read(s.pic) : null });
   const file = new File([JSON.stringify({ app: 'good-arrows-test-clip', made: today(), device: navigator.userAgent, mem: db.cam?.mem, shots: out })], 'good-arrows-test-clip.json', { type: 'application/json' });
   const u = URL.createObjectURL(file), l = document.createElement('a'); l.href = u; l.download = file.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-  camSetup('Saved to your downloads as good-arrows-test-clip.json.');
+  camSetup('Saved to your downloads as good-arrows-test-clip.json. It has pictures of your last few visits, to help improve the camera.');
 }
 function camRun(a) { cam.auto = true; try { run(a); } finally { cam.auto = false; } }
 /** Darts are out of the board: any we never saw must have missed it. */
@@ -1203,17 +1210,19 @@ async function camStart() {
 }
 function camStop() { cam.stream?.getTracks().forEach(t => t.stop()); cam.stream = null; cam.on = false; cam.eye = null; cam.n = 0; cam.seen = []; cam.wait = false; const v = eyeVideo(); v.srcObject = null; }
 function camSetup(note = '') {
-  const live = !!cam.stream;
-  sheet(`<div class="tag">Beta</div><h2>Camera scoring</h2>${note ? `<p role="status"><b>${note}</b></p>` : ''}
-    ${live ? `<p>Pull all your darts out. I’ll find the board and draw the lines on it. If they need a tweak, drag the dots.</p>
-      <canvas id="camview" width="960" height="540" aria-label="Camera picture with board lines to line up"></canvas><p id="camtip" role="status"><b>&nbsp;</b></p>
+  if (cam.stream) {
+    sheet(`<div class="lookbox"><canvas id="camview" width="960" height="540" aria-label="Camera picture with board lines to line up"></canvas></div>
+      <div class="lookside"><h2>Line up the board</h2><p id="camtip" role="status">${note || 'Pull all your darts out first.'}</p>
+      ${key('camsave', 'Lines match, start')}
       <div class="row">${key('camfind', 'Find the board', '', 'alt sm')}${key('camturn', 'Turn it one way', '', 'alt sm')}</div>
-      ${key('camsave', 'Lines match, start')}${cam.shots.length > 1 ? key('camclip', 'Save a test clip', '', 'alt sm') + '<p class="fine">Saves pictures of your last few visits, with what it thought each dart was. Send it to whoever looks after the app to help improve the camera.</p>' : ''}<div class="row">${key('camoff', 'Turn off', '', 'alt sm')}${key('close', 'Cancel', '', 'alt sm')}</div>` :
-      `<p>Your phone watches the board and scores for you, then reads each dart out loud.</p>
+      <div class="row">${key('camoff', 'Turn off', '', 'alt sm')}${cam.shots.length > 1 ? key('camclip', 'Save test clip', '', 'alt sm') : ''}${key('close', 'Cancel', '', 'alt sm')}</div></div>`);
+    $('#dlg').className = 'lining'; cam.edit = true; cam.note = note ? Date.now() + 5000 : 0; return camLineUp();
+  }
+  sheet(`<div class="tag">Beta</div><h2>Camera scoring</h2>${note ? `<p role="status"><b>${note}</b></p>` : ''}
+    <p>Your phone watches the board and scores for you, then reads each dart out loud.</p>
       <ol class="steps2"><li>Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side beats directly below, because darts hide each other less. Keep it out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Press start, then walk back. It says “Ready” out loud once you’re clear and it’s watching.</li></ol>
       <p>It’s early days and it will get some wrong, especially close to a wire. Tap Fix when it does, or Next if it doesn’t notice you’ve pulled your darts out. Pictures stay on your phone unless you save and send a test clip.</p>
-      ${key('camstart', 'Start camera')}${key('close', 'Not now', '', 'alt sm')}`}`);
-  if (live) camLineUp();
+      ${key('camstart', 'Start camera')}${key('close', 'Not now', '', 'alt sm')}`);
 }
 function camFrame() { const v = eyeVideo(), c = cam.work; c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; }
 function camSnap() { const v = eyeVideo(), q = DartEye.snap(cam.pts, camFrame(), v.videoWidth, v.videoHeight); cam.pts = q.pts; cam.match = q.match; }
@@ -1227,10 +1236,12 @@ function camHunt() {
 }
 /** Start (or restart) watching with the current line-up. */
 function camWatch(wait) {
-  const v = eyeVideo(); db.cam = { pts: cam.pts, w: v.videoWidth, h: v.videoHeight, mem: db.cam?.mem && typeof db.cam.mem === 'object' ? db.cam.mem : {} };
+  const v = eyeVideo(); cam.w = v.videoWidth; cam.h = v.videoHeight; cam.turned = null; cam.edit = false;
+  const views = { ...(db.cam?.views && typeof db.cam.views === 'object' ? db.cam.views : {}), [`${cam.w}x${cam.h}`]: cam.pts.map(p => [...p]) }; for (const k of Object.keys(views).slice(0, -4)) delete views[k];
+  db.cam = { pts: cam.pts, w: cam.w, h: cam.h, views, mem: db.cam?.mem && typeof db.cam.mem === 'object' ? db.cam.mem : {} };
   cam.eye = new DartEye.Eye(cam.pts, v.videoWidth, v.videoHeight, { dart: camDart, cleared: camCleared, status: camSay, ready: camReady, moved: camMoved,
     stray: camStray }, wait, db.cam.mem);
-  cam.eye.carry = cam.n > 0;
+  cam.eye.pts = cam.pts.map(p => [...p]); cam.eye.carry = cam.n > 0;
   return cam.eye;
 }
 /** Something landed, but either off the board or with its point hidden. Better to ask than guess. */
@@ -1247,29 +1258,48 @@ function camMoved() { // everything looks different but nothing is moving: a kno
   if (!f || f.match < GOOD_MATCH) return camSay('Can’t see the whole board. If the phone has moved, tap the picture.');
   cam.pts = f.pts; camSay('Lining up again…'); const old = cam.eye; camWatch(8).adopt(old);
 }
+/** Where the board was last time the phone was held this way up. */
+function camKnown(W, H) { const q = db.cam?.views?.[`${W}x${H}`] || (db.cam?.w === W && db.cam?.h === H ? db.cam.pts : null); return Array.isArray(q) && q.length === 4 && q.every(p => Array.isArray(p) && p.every(Number.isFinite)) ? q.map(p => [...p]) : null; }
+/** The phone has been turned, so the picture is a different shape. Find the board again and carry on. */
+function camTurned(W, H) {
+  const now = Date.now(), t = cam.turned;
+  if (!t || t.W !== W || t.H !== H) { cam.turned = { W, H, next: now + 900, tries: 0 }; return camSay('Phone turned. Lining up again…'); }
+  if (now < t.next || document.hidden) return;
+  const px = camFrame(), q = camKnown(W, H); let f = q && DartEye.snap(q, px, W, H);
+  if (!f || f.match < GOOD_MATCH) try { f = DartEye.find(px, W, H); } catch (e) { f = null; }
+  if (!f || f.match < GOOD_MATCH) { t.next = Date.now() + Math.min(4000, 800 * ++t.tries); if (t.tries > 1) camSay('Can’t see the whole board. Move the phone, or tap the picture.'); return; }
+  cam.pts = f.pts; cam.w = W; cam.h = H; cam.match = f.match; const old = cam.eye; camWatch(9).adopt(old); camSay('Lined up again. Step back.');
+}
 function camLineUp() {
   const c = $('#camview'), v = eyeVideo(), W = v.videoWidth, H = v.videoHeight, x = c.getContext('2d'), k = Math.min(1, 960 / Math.max(W, H)); let hold = -1, from = null;
+  if (!W) { setTimeout(() => { if ($('#camview') === c && cam.stream) camLineUp(); }, 200); return; }
   c.width = W * k; c.height = H * k; cam.match = 0;
-  if (!cam.pts || cam.w !== W) { const q = db.cam && db.cam.w === W && db.cam.h === H && db.cam.pts?.length === 4 ? db.cam.pts : null, a = Math.min(W, H) * .34; cam.pts = q ? q.map(p => [...p]) : [[W / 2, H / 2 - a], [W / 2 + a, H / 2], [W / 2, H / 2 + a], [W / 2 - a, H / 2]]; cam.w = W; if (q) camSnap(); if (!q || cam.match < GOOD_MATCH) cam.hunt = 1; }
+  if (!cam.pts || cam.w !== W || cam.h !== H) {
+    const q = camKnown(W, H), a = Math.min(W, H) * .34; cam.w = W; cam.h = H;
+    cam.pts = q || [[W / 2, H / 2 - a], [W / 2 + a, H / 2], [W / 2, H / 2 + a], [W / 2 - a, H / 2]]; if (q) camSnap(); if (!q || cam.match < GOOD_MATCH) cam.hunt = 1;
+  } else if (!cam.hunt) camSnap();
   if (cam.hunt) camHunt();
-  const spot = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H]; };
-  c.onpointerdown = e => { cam.hunt = 0; const p = spot(e); hold = cam.pts.map((q, i) => [Math.hypot(q[0] - p[0], q[1] - p[1]), i]).sort((a, b) => a[0] - b[0])[0][1]; from = [p, [...cam.pts[hold]]]; try { c.setPointerCapture(e.pointerId); } catch (_) {} };
+  const spot = e => { const b = c.getBoundingClientRect(); m = Math.min(b.width / W, b.height / H); return [(e.clientX - b.left - (b.width - W * m) / 2) / m, (e.clientY - b.top - (b.height - H * m) / 2) / m, m]; };
+  c.onpointerdown = e => { // only a touch on a dot moves anything
+    const p = spot(e), [far, i] = cam.pts.map((q, i) => [Math.hypot(q[0] - p[0], q[1] - p[1]), i]).sort((a, b) => a[0] - b[0])[0]; if (hold >= 0 || far * p[2] > 36) return; cam.hunt = 0; hold = i; from = [p, [...cam.pts[hold]]]; try { c.setPointerCapture(e.pointerId); } catch (_) {} };
   c.onpointermove = e => { if (hold < 0) return; const p = spot(e); cam.pts[hold] = [Math.max(0, Math.min(W, from[1][0] + p[0] - from[0][0])), Math.max(0, Math.min(H, from[1][1] + p[1] - from[0][1]))]; };
   c.onpointerup = c.onpointercancel = () => { if (hold < 0) return; hold = -1; camSnap(); };
   (function draw() {
     if ($('#camview') !== c || !cam.stream || !$('#dlg').open) return;
+    if (v.videoWidth && (v.videoWidth !== W || v.videoHeight !== H)) return camLineUp();              // turned while lining up
+    const box = c.getBoundingClientRect(), u = 1 / Math.max(.2, Math.min(box.width / c.width, box.height / c.height)); // one screen pixel
     x.drawImage(v, 0, 0, c.width, c.height); const M = DartEye.homography(cam.pts), good = cam.match > GOOD_MATCH;
     if (M) {
       const at = (r, d) => { const a = d * Math.PI / 180, p = DartEye.project(M, r * Math.sin(a), -r * Math.cos(a)); return [p[0] * k, p[1] * k]; };
-      x.lineWidth = 2; x.strokeStyle = good ? '#3dffb0' : '#ffd21f'; x.beginPath();
+      x.lineWidth = 1.4 * u; x.strokeStyle = good ? '#3dffb0' : '#ffd21f'; x.beginPath();
       for (const r of [170, 162, 107, 99, 15.9]) for (let d = 0; d <= 360; d += 6) x[d ? 'lineTo' : 'moveTo'](...at(r, d));
       for (let d = 9; d < 360; d += 18) { x.moveTo(...at(15.9, d)); x.lineTo(...at(170, d)); } x.stroke();
-      const s = DartEye.cameraSpot(M, W, H).tilt, tip = $('#camtip b'), t = cam.hunt ? (cam.hunt > 4 ? 'Can’t find it yet. Get the whole board in the picture with good light, or drag the dots onto the edge of the doubles.' : 'Looking for the board…') : !good ? 'Drag the dots to the outer edge of the doubles at 20, 6, 3 and 11.' : s < 20 ? 'Lined up, but the phone is too straight on. Lower it or move it to one side.' : 'Got it. Check the 20 dot is on the 20, then start.'; if (tip.textContent !== t) tip.textContent = t;
+      const s = DartEye.cameraSpot(M, W, H).tilt, tip = $('#camtip'), t = Date.now() < cam.note ? tip.textContent : cam.hunt ? (cam.hunt > 4 ? 'Can’t find it yet. Get the whole board in the picture with good light, or drag the dots onto the edge of the doubles.' : 'Looking for the board… Make sure your darts are out.') : !good ? 'Drag the yellow dots to the outer edge of the doubles at 20, 6, 3 and 11.' : s < 20 ? 'Lined up, but the phone is too straight on. Lower it or move it to one side.' : 'Got it. Check the 20 dot is on the 20, then start.'; if (tip.textContent !== t) tip.textContent = t;
     }
-    x.font = '900 24px "Sofia Sans Extra Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    cam.pts.forEach((p, i) => { x.beginPath(); x.arc(p[0] * k, p[1] * k, i === hold ? 9 : 19, 0, 7); x.fillStyle = i === hold ? 'rgba(255,210,31,.35)' : '#ffd21f'; x.fill(); if (i !== hold) { x.fillStyle = '#131211'; x.fillText([20, 6, 3, 11][i], p[0] * k, p[1] * k + 1); } });
+    x.font = `900 ${17 * u}px "Sofia Sans Extra Condensed",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    cam.pts.forEach((p, i) => { x.beginPath(); x.arc(p[0] * k, p[1] * k, (i === hold ? 6 : 13) * u, 0, 7); x.fillStyle = i === hold ? 'rgba(255,210,31,.35)' : '#ffd21f'; x.fill(); if (i !== hold) { x.fillStyle = '#131211'; x.fillText([20, 6, 3, 11][i], p[0] * k, p[1] * k + u); } });
     if (hold >= 0) { // magnifier, in the corner away from your finger
-      const p = cam.pts[hold], z = 190, X = p[0] < W / 2 ? c.width - z - 8 : 8; x.drawImage(v, p[0] - 32, p[1] - 32, 64, 64, X, 8, z, z); x.strokeStyle = '#ffd21f'; x.lineWidth = 3; x.strokeRect(X, 8, z, z); x.beginPath(); x.moveTo(X + z / 2, 8 + z / 2 - 16); x.lineTo(X + z / 2, 8 + z / 2 + 16); x.moveTo(X + z / 2 - 16, 8 + z / 2); x.lineTo(X + z / 2 + 16, 8 + z / 2); x.stroke();
+      const p = cam.pts[hold], z = 120 * u, X = p[0] < W / 2 ? c.width - z - 8 : 8; x.drawImage(v, p[0] - 32, p[1] - 32, 64, 64, X, 8, z, z); x.strokeStyle = '#ffd21f'; x.lineWidth = 3; x.strokeRect(X, 8, z, z); x.beginPath(); x.moveTo(X + z / 2, 8 + z / 2 - 16); x.lineTo(X + z / 2, 8 + z / 2 + 16); x.moveTo(X + z / 2 - 16, 8 + z / 2); x.lineTo(X + z / 2 + 16, 8 + z / 2); x.stroke();
     }
     requestAnimationFrame(draw);
   })();
@@ -1279,11 +1309,15 @@ function camLook() {
   const v = eyeVideo(), e = cam.eye;
   if (!cam.on || !e) return;
   if (cam.stream.getVideoTracks()[0]?.readyState !== 'live') { camStop(); render(); return; }
-  if (!document.hidden && v.videoWidth === e.w && !($('#dlg').open && $('#camview'))) {
+  const lining = $('#dlg').open && $('#camview'); if (lining || !v.videoWidth) return;
+  if (cam.edit) { cam.edit = false; cam.hunt = 0; cam.pts = e.pts.map(p => [...p]); cam.w = e.w; cam.h = e.h; }      // lining up was cancelled, so nothing changes
+  if (v.videoWidth !== e.w || v.videoHeight !== e.h) return camTurned(v.videoWidth, v.videoHeight);
+  cam.turned = null;
+  if (!document.hidden) {
     const c = e.crop, w = cam.work; if (w.width !== c.w || w.height !== c.h) { w.width = c.w; w.height = c.h; }
     const x = w.getContext('2d', { willReadFrequently: true }); x.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h); e.see(x.getImageData(0, 0, c.w, c.h).data);
     const p = cam.view.getContext('2d'), q = Math.max(c.w, c.h); p.fillStyle = '#131211'; p.fillRect(0, 0, 240, 240); p.drawImage(w, (240 - c.w / q * 240) / 2, (240 - c.h / q * 240) / 2, c.w / q * 240, c.h / q * 240);
-  } else if (v.videoWidth && v.videoWidth !== e.w) camSay('The phone has been turned. Tap the picture to line it up.');
+  }
 }
 setInterval(camLook, 140);
 
@@ -1560,7 +1594,7 @@ function render() {
   if (focus) document.querySelector(`#app [data-act="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
 
-function sheet(html) { const d = $('#dlg'); d.innerHTML = `<div class="sheet">${html}</div>`; if (!d.open) { d.tabIndex = -1; d.showModal(); d.focus(); } d.scrollTop = 0; }
+function sheet(html) { const d = $('#dlg'); d.className = ''; d.innerHTML = `<div class="sheet">${html}</div>`; if (!d.open) { d.tabIndex = -1; d.showModal(); d.focus(); } d.scrollTop = 0; }
 function closeSheet() { if ($('#dlg').open) $('#dlg').close(); }
 function recentBars(m) {
   const x = m.recent(rec(m)), v = x.vals.slice(-12);
@@ -1785,7 +1819,7 @@ function run(act) {
   if (!cam.auto || a === 'bot') callOut();
 }
 document.addEventListener('click', e => {
-  if (e.target === $('#dlg')) { const c = now(); if (!(c && (c.mt ? c.mt.done : c.g.done || db.sess?.show))) closeSheet(); return; }
+  if (e.target === $('#dlg')) { if (e.target.className === 'lining') return; const c = now(); if (!(c && (c.mt ? c.mt.done : c.g.done || db.sess?.show))) closeSheet(); return; }
   const b = e.target.closest('[data-act]'); if (b && !b.disabled) run(b.dataset.act);
 });
 document.addEventListener('input', e => { if (e.target.dataset.xs) { db.xs[e.target.dataset.xs] = e.target.value; save(); }
