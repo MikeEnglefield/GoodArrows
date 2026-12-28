@@ -5,7 +5,7 @@
 <title>Good Arrows</title>
 <meta name="claude:search" content="Darts practice app with match play from 501 with legs, sets and a computer opponent, a warm-up timer, a daily session, progress charts, pass and play, a map of your strong and weak numbers, and five games: Lock On (consecutive hits), Checkout, Ladder, Barney (1 to 20) and Bob's 27 (doubles). You tap a dartboard or big buttons to log darts, and it saves personal bests on the device. Bold colour screens around a large dartboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b2824">
+<meta name="theme-color" content="#f1e5cb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Good Arrows">
@@ -14,15 +14,20 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-/* The look: a darts stage in the colours of a dartboard. Black, cream, red and green, lit from the board outwards.
-   Red is the main action. Cream is a scoring key or a chosen option. Yellow is used for one thing only: where to aim. */
-:root{--ink:#131211;--bg:#2b2824;--s1:#3a3631;--s2:#524c45;--line:rgb(244 236 219/.2);--soft:#d3ccbe;--bone:#f4ecdb;--red:#d6203e;--green:#078560;--aim:#ffd21f;
-  --lit:#6a6257;--deep:#2b2824;--big:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;--text:"Sofia Sans",system-ui,sans-serif;color-scheme:dark}
+/* The look: the four colours of a dartboard, flat. Sisal cream and black for pages, solid red and green for games. No gradients, bevels or glows:
+   the board is the only detailed thing on screen. Yellow is used for one thing only: where to aim.
+   Everything is drawn from the tokens below, and a red or green area (.t-red, .t-green) just swaps them. */
+:root{--ink:#161514;--bone:#f4e9d2;--red:#cf1f3c;--green:#067a57;--aim:#ffd21f;
+  --ground:#f1e5cb;--card:#fbf4e4;--fg:#161514;--soft:#5b5344;--line:rgb(22 21 20/.2);--btn:rgb(22 21 20/.11);--well:rgb(22 21 20/.09);--pick:#161514;--pickfg:#f4e9d2;--lite:#fffaf0;--dark:#161514;--mute:#8a7d62;--redline:#cf1f3c;
+  --big:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif;--text:"Sofia Sans",system-ui,sans-serif;color-scheme:light}
+[data-look=dark]{--ground:#1f1d1b;--card:#2d2a26;--fg:#f9f1e0;--soft:#c3b9a6;--line:rgb(255 246 226/.2);--btn:rgb(255 246 226/.15);--well:rgb(255 246 226/.09);--pick:#f4e9d2;--pickfg:#161514;--lite:#f4e9d2;--dark:#0e0d0c;--mute:#8f8570;--redline:#ff6b80;color-scheme:dark}
+.t-red,.t-green,.t-ink{--fg:#fff;--soft:rgb(255 255 255/.88);--line:rgb(255 255 255/.32);--btn:rgb(0 0 0/.25);--well:rgb(0 0 0/.2);--pick:#f4e9d2;--pickfg:#161514;--lite:#f4e9d2;--dark:#161514;color-scheme:dark}
+.t-red{--ground:var(--red);--card:#ab1830}.t-green{--ground:var(--green);--card:#055f44}.t-ink{--ground:#161514;--card:#2d2a26}[data-look=dark] .t-ink{--ground:#403b32}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:#fffaf0;font:500 17px/1.4 var(--text);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--fg);font:500 17px/1.4 var(--text);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-:focus-visible{outline:3px solid var(--aim);outline-offset:2px}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -44,90 +49,88 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 @keyframes pulse{50%{fill:#fff3b8}}
 
 /* ---------- buttons ---------- */
-.key{min-height:64px;border-radius:14px;background:rgb(255 255 255/.17);color:#fff;font:900 31px/1 var(--big);padding:8px 6px;box-shadow:inset 0 1px 0 rgb(255 255 255/.14);transition:background .12s,transform .08s}
-.key small{display:block;font:600 14px/1.2 var(--text);margin-top:3px;opacity:.82}
-.key.lite{background:var(--bone);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(19 18 17/.13)}
-.key.dark{background:rgb(8 7 6/.46);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.16)}
-.key.hot{background:var(--red);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 -3px 0 rgb(60 0 10/.35)}
-.key.target{background:var(--aim);color:var(--ink);box-shadow:inset 0 -3px 0 rgb(120 80 0/.22)}
+.key{min-height:64px;border-radius:12px;background:var(--btn);color:var(--fg);font:900 31px/1 var(--big);padding:8px 6px;transition:transform .08s}
+.key small{display:block;font:600 14px/1.2 var(--text);margin-top:3px;opacity:.86}
+.key.lite{background:var(--lite);color:var(--ink)}
+.key.dark{background:var(--dark);color:var(--bone)}
+.key.hot{background:var(--red);color:#fff}
+.t-red .key.hot{background:var(--bone);color:var(--ink)}
+.key.target{background:var(--aim);color:var(--ink)}
 .key:active{transform:scale(.975)}
-.key:disabled{opacity:.35;cursor:default}
-@media(hover:hover){.key:not(.hot,.lite,.target,[aria-pressed=true]):hover{background:rgb(255 255 255/.2)}}
+.key:disabled{opacity:.4;cursor:default}
+@media(hover:hover){.key:hover{filter:brightness(.95)}}
 .icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
 .icon svg,.dock svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .icon:disabled{opacity:.3;cursor:default}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 
 /* ---------- dock ---------- */
-.dock{position:fixed;z-index:5;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:24px;
-  background:rgb(66 61 55/.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line),0 12px 34px rgb(0 0 0/.5)}
-.dock button{display:grid;justify-items:center;gap:3px;padding:8px 2px 7px;border-radius:19px;color:var(--soft);font:700 13px/1 var(--text)}
+.dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,116px));justify-content:center;gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--ink)}
+.dock button{display:grid;justify-items:center;gap:3px;padding:8px 2px 7px;border-radius:12px;color:#cfc5b1;font:700 13px/1 var(--text)}
 .dock [aria-current]{background:var(--bone);color:var(--ink)}
 
 /* ---------- home ---------- */
 .home{min-height:100dvh;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-.hero{position:relative;overflow:hidden;min-height:clamp(296px,36dvh,470px);padding:calc(20px + env(safe-area-inset-top)) 18px 18px;display:flex;flex-direction:column;
-  background:radial-gradient(circle at 88% 30%,#a39680 0,#575047 42%,var(--bg) 80%)}
-.hero .art{position:absolute;width:clamp(350px,100vw,620px);aspect-ratio:1;left:55%;top:-5%}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent 25%,var(--bg) 97%);pointer-events:none}
+.hero{position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 16px 14px;display:flex;flex-direction:column}
+.hero .art{position:absolute;width:clamp(330px,92vw,560px);aspect-ratio:1;left:53%;top:calc(env(safe-area-inset-top) - 34px)}
 .hero>*:not(.art){position:relative;z-index:1}
-.hero h1{font-size:clamp(66px,19.5vw,104px);line-height:.79}
-.hero .foot{margin-top:auto;padding-top:14px;display:grid;gap:5px}
-.hero .foot h2{font-size:38px}
-.hero .foot p{color:#e8e1d3;max-width:23ch;line-height:1.3}
-.hero .foot .key{margin-top:12px}
-.hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.hero .foot{padding-top:16px;display:grid;gap:5px}
+.hero .foot h2{font-size:36px}
+.hero .foot p{color:var(--soft);max-width:min(46vw,24ch);line-height:1.3;min-height:4em}
+.hero .foot .key{margin-top:14px}
+.hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:48vw}
 .bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px}
 .group{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:14px 6px 4px}
 .group h2{font-size:30px}
-.group button{font:700 15px/1 var(--text);color:var(--bone);padding:12px 14px;margin:-8px -4px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--line)}
-.band{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:center;text-align:left;padding:12px 11px;min-height:84px;border-radius:18px;
-  background:linear-gradient(140deg,var(--lit),var(--deep) 135%);box-shadow:inset 0 1px 0 rgb(255 255 255/.16);transition:transform .1s}
+.band{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:center;text-align:left;padding:12px 11px;min-height:84px;border-radius:14px;background:var(--ground);color:var(--fg);transition:transform .1s}
+.band.plain{background:var(--card)}
 .band:active{transform:scale(.98)}
 .band h2{font-size:28px}
 .band .txt{display:grid;gap:4px}
-.band .best{text-wrap:balance;font-size:14px;line-height:1.2;color:rgb(255 255 255/.86)}
+.band .best{text-wrap:balance;font-size:14px;line-height:1.2;color:var(--soft)}
 .band .blurb{display:none}
 .band .emblem{width:46px;height:46px}
 .band.wide{grid-column:1/-1;padding:14px 16px;min-height:92px;column-gap:16px}
 .band.wide h2{font-size:42px}.band.wide .emblem{width:64px;height:64px}
-@media(hover:hover){.band:hover{filter:brightness(1.12)}}
+@media(hover:hover){.band:hover{filter:brightness(1.08)}}
 @media(max-width:374px){.band .emblem{width:38px;height:38px}.band{padding:10px 9px;column-gap:9px}.band h2{font-size:25px}.band.wide .emblem{width:54px;height:54px}}
 @media(min-width:600px){.bands{gap:12px;padding:0 24px}.band{padding:20px;column-gap:18px;min-height:120px}.band h2{font-size:42px}.band .emblem{width:72px;height:72px}.band .best{font-size:16px}.band .blurb{display:block;font-size:16px;line-height:1.25}
-  .band.wide h2{font-size:56px}.band.wide .emblem{width:96px;height:96px}.hero{padding-inline:30px}.hero .foot h2{font-size:52px}.hero .foot .key{max-width:380px;width:100%}.group h2{font-size:40px}}
+  .band.wide h2{font-size:56px}.band.wide .emblem{width:96px;height:96px}.hero{padding:26px 28px 22px}.hero .foot h2{font-size:52px}.hero .foot .key{max-width:380px;width:100%}.hero .foot p{min-height:0}.group h2{font-size:40px}}
 @media(min-width:900px) and (orientation:landscape){
   .home{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);padding:0}
-  .hero{height:100dvh;position:sticky;top:0;padding:44px 40px 104px;min-height:0}
-  .hero h1{font-size:clamp(96px,min(12vw,22vh),200px)}.hero .art{width:min(64vw,106vh);left:44%;top:26%}
-  .hero::before{content:"";position:absolute;inset:0 0 0 auto;width:22%;z-index:1;background:linear-gradient(90deg,transparent,var(--bg));pointer-events:none}
+  .goal{grid-column:1/-1}.nudge{margin:0;grid-template-columns:1fr auto;align-items:center}
+  .hero{height:100dvh;position:sticky;top:0;padding:40px 40px 110px;border-right:1px solid var(--line)}
+  .hero .art{width:min(44vw,74vh);left:26%;top:auto;bottom:-20vh}.hero .foot p{max-width:34ch}.hello{max-width:none}
+  .hero .foot{order:2}
   .bands{align-content:center;padding:32px 36px 112px 20px;min-height:100dvh}
 }
 @media(min-width:900px) and (orientation:landscape) and (max-height:820px){.band{min-height:0;padding:13px 16px}.band .emblem{width:58px;height:58px}.band h2{font-size:36px}.band .blurb{font-size:15px}.band .best{font-size:14.5px}.band.wide h2{font-size:46px}.band.wide .emblem{width:78px;height:78px}.bands{gap:10px;padding-block:20px 100px}.group{padding-block:6px 2px}}
 
-.hero .logo{width:min(56vw,300px)}
+.hero .logo{width:min(48vw,300px)}
+.logo svg g[fill="#f4ecdb"]{fill:var(--fg)}
 .logo svg{display:block;width:100%;height:auto}
-.now{margin:4px 12px 10px;padding:14px;border-radius:20px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
+.now{margin:4px 12px 10px;padding:14px;border-radius:14px;background:var(--card)}
 .now .pill{margin-bottom:14px}
 .now dl{margin:0;display:grid;grid-template-columns:1.45fr 1.05fr 1fr 1.1fr;gap:8px}
 .now dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px}
 .now dd{margin:0;font:900 38px/.95 var(--big);font-variant-numeric:tabular-nums}
 .now dt{font-size:14px;font-weight:600;line-height:1.2;color:var(--soft)}
 .days{display:flex;align-items:end;gap:3px;height:42px;margin-top:12px}
-.days i{flex:1;min-height:3px;border-radius:3px 3px 0 0;background:#857b6d}
+.days i{flex:1;min-height:3px;border-radius:3px 3px 0 0;background:var(--mute)}
 .days i.on{background:var(--red)}
-.days i.none{background:#524c45}
+.days i.none{background:var(--line)}
 .dayl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--soft);padding-top:5px}
-.dayl.each span{flex:1;text-align:center}.dayl .t{color:#fff}
+.dayl.each span{flex:1;text-align:center}.dayl .t{color:var(--fg)}
 .band .mini{width:46px;height:46px}.band.wide .mini{width:78px;height:78px}
 @media(min-width:600px){.now{margin:8px 24px 14px;padding:20px}.now dd{font-size:56px}.now dt{font-size:16px}.band .mini{width:72px;height:72px}.band.wide .mini{width:104px;height:104px}}
-@media(min-width:900px) and (orientation:landscape){.now{margin:0;grid-column:1/-1;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:26px;align-items:end}.now .pill{grid-column:1;margin-bottom:12px}.now dl{grid-column:1}.now .graph{grid-column:2;grid-row:1/3}.now dd{font-size:42px}.now dt{font-size:14.5px}.days{height:74px}.hero .logo{width:min(30vw,440px)}
+@media(min-width:900px) and (orientation:landscape){.now{margin:0;grid-column:1/-1;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:26px;align-items:end}.now .pill{grid-column:1;margin-bottom:12px}.now dl{grid-column:1}.now .graph{grid-column:2;grid-row:1/3}.now dd{font-size:42px}.now dt{font-size:14.5px}.days{height:74px}.hero .logo{width:min(26vw,38vh,360px)}
   .bands{align-content:start!important}}
 @media(min-width:900px) and (orientation:landscape) and (max-height:820px){.band .mini{width:56px;height:56px}.band.wide .mini{width:80px;height:80px}}
 
 @media(min-width:900px) and (max-width:1240px) and (orientation:landscape){.now{display:block}.days{height:40px}.now .pill .key{white-space:nowrap}}
 
 /* ---------- game ---------- */
-.game{height:100dvh;display:grid;gap:8px;background:radial-gradient(circle at 50% 60%,var(--lit) 0,var(--deep) 96%) var(--deep);
+.game{height:100dvh;display:grid;gap:8px;background:var(--ground);color:var(--fg);
   grid-template:"top" auto "score" auto "board" minmax(170px,1fr) "ctl" auto/minmax(0,1fr);
   padding:calc(6px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
 .top{grid-area:top;display:flex;align-items:center;gap:0;margin-inline:-8px}
@@ -137,35 +140,36 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .num{font-size:clamp(96px,30vw,190px);line-height:.74;padding-top:.06em;font-variant-numeric:tabular-nums}
 .num.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.8)}}
-.side{text-align:right;font-weight:600;font-size:16px;line-height:1.3;color:rgb(255 255 255/.84)}
-.side b{display:block;font:900 38px/.95 var(--big);color:#fff}
+.side{text-align:right;font-weight:600;font-size:16px;line-height:1.3;color:var(--soft)}
+.side b{display:block;font:900 38px/.95 var(--big);color:var(--fg)}
 .say{font-weight:700;margin-top:10px;min-height:1.4em}
 .sayline{display:flex;align-items:start;gap:8px;margin-top:10px;min-height:38px}
 .sayline .say{flex:1;margin:0;padding-top:7px}
-.sayline button{pointer-events:auto;flex:none;min-height:38px;padding:0 15px;border-radius:99px;font:700 15px/1 var(--text);background:rgb(8 7 6/.36);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.22)}
+.sayline button{pointer-events:auto;flex:none;min-height:38px;padding:0 15px;border-radius:99px;font:700 15px/1 var(--text);background:var(--btn)}
 .x01+.sayline{margin-top:8px}
 .legs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;max-height:44dvh;overflow:auto}
 .legs>div{display:grid;gap:6px;align-content:start}
 .sheet .legs h3{margin:0}
 .vis{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:4px 13px;border-radius:11px;color:var(--soft);font-weight:600;font-size:15px}
-.vis b{font:900 27px/1 var(--big);color:#fff}
-button.vis{background:rgb(255 255 255/.13);width:100%}
+.vis b{font:900 27px/1 var(--big);color:var(--fg)}
+button.vis{background:var(--btn);width:100%}
 .brd{grid-area:board;position:relative;min-height:0}
 .brd .board{position:absolute;inset:0}
 .ctl{grid-area:ctl;display:grid;gap:8px}
 .num.clock{font-size:clamp(84px,25vw,190px)}
 .score h3{font:900 34px/1 var(--big);margin:12px 0 -4px}
 .steps{display:flex;gap:5px;margin-top:14px}
-.steps i{flex:1;height:8px;border-radius:9px;background:rgb(255 255 255/.2);overflow:hidden}
-.steps u{display:block;height:100%;background:var(--bone)}
-.ctl [aria-pressed=true],.pad [aria-pressed=true]{background:var(--bone);color:var(--ink)}
+.steps i{flex:1;height:8px;border-radius:9px;background:var(--well);overflow:hidden}
+.steps u{display:block;height:100%;background:var(--fg)}
+.ctl [aria-pressed=true],.pad [aria-pressed=true]{background:var(--pick);color:var(--pickfg)}
 .slots{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
-.slot{min-width:48px;height:34px;padding:0 6px;border-radius:9px;display:grid;place-items:center;font:900 23px/1 var(--big);background:rgb(8 7 6/.32);color:#fff;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.17)}
-.slot.f{background:var(--bone);color:var(--ink);box-shadow:none}
+.slot{min-width:48px;height:34px;padding:0 6px;border-radius:9px;display:grid;place-items:center;font:900 23px/1 var(--big);background:var(--well);color:var(--fg)}
+.slot.f{background:var(--pick);color:var(--pickfg)}
 .route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-weight:600}
-.route span{background:rgb(8 7 6/.46);border-radius:9px;padding:5px 11px 4px;font:900 27px/1 var(--big)}
+.route span{background:var(--btn);border-radius:9px;padding:5px 11px 4px;font:900 27px/1 var(--big)}
 .route span:first-of-type{background:var(--aim);color:var(--ink)}
-.route span.later{background:none;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.4)}
+.route small{font-size:15px;color:var(--soft)}
+.route span.later{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
 .pad{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;gap:8px;max-width:640px;margin:auto}
 .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .nums .w{grid-column:span 2}
@@ -173,8 +177,8 @@ button.vis{background:rgb(255 255 255/.13);width:100%}
 
 /* ---------- match play ---------- */
 .xp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.xp>div{border-radius:16px;padding:11px 14px 10px;background:rgb(8 7 6/.36);display:grid;gap:3px;align-content:start;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.12);color:rgb(255 255 255/.82)}
-.xp>div.on{background:var(--bone);color:var(--ink);box-shadow:0 10px 26px rgb(0 0 0/.28)}
+.xp>div{border-radius:16px;padding:11px 14px 10px;background:var(--well);display:grid;gap:3px;align-content:start}
+.xp>div.on{background:var(--pick);color:var(--pickfg)}
 .xp .who{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
 .xp .who span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xp .who span:last-child{flex:none;font-weight:600}
@@ -182,10 +186,10 @@ button.vis{background:rgb(255 255 255/.13);width:100%}
 .xp p{font-weight:600;font-size:15px}
 .x01 .slots{justify-content:flex-start}
 .x01 .route,.x01 .say{margin-top:8px}
-.typed output{display:grid;place-items:center;font:900 50px/1 var(--big);min-height:58px;border-radius:14px;background:rgb(8 7 6/.42);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.16);font-variant-numeric:tabular-nums}
+.typed output{display:grid;place-items:center;font:900 50px/1 var(--big);min-height:58px;border-radius:12px;background:var(--well);font-variant-numeric:tabular-nums}
 .tot{position:absolute;inset:0;max-width:640px;margin:auto;display:grid;grid-template-rows:auto auto 1fr;gap:7px}
 .tot .quick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
-.tot .quick .key{min-height:42px;font-size:22px;padding:2px;border-radius:10px;background:rgb(8 7 6/.34)}
+.tot .quick .key{min-height:42px;font-size:22px;padding:2px;border-radius:10px}
 .tot .digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .tot .digits .key{min-height:40px;font-size:36px}
 .res{width:100%;border-collapse:collapse;font-weight:600}
@@ -195,29 +199,44 @@ button.vis{background:rgb(255 255 255/.13);width:100%}
 .res td{font:900 25px/1 var(--big)}.res td:first-child{font:600 16px/1.2 var(--text)}
 .coin{height:170px;display:grid;place-items:center;perspective:700px}
 .coin>div{width:140px;height:140px;position:relative;transform-style:preserve-3d}
-.coin span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:900 92px/1 var(--big);background:var(--bone);color:var(--ink);box-shadow:inset 0 0 0 6px #cdbf9f,inset 0 0 0 9px #fff;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.coin span+span{background:var(--red);color:#fff;box-shadow:inset 0 0 0 6px #97122a,inset 0 0 0 9px #ff8b9b;transform:rotateX(180deg)}
+.coin span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:900 92px/1 var(--big);background:var(--bone);color:var(--ink);border:6px solid #cdbf9f;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin span+span{background:var(--red);color:#fff;border-color:#97122a;transform:rotateX(180deg)}
 .coin.T>div{transform:rotateX(180deg)}
 .coin.toss>div{animation:tossH 1.4s cubic-bezier(.3,.1,.4,1)}.coin.toss.T>div{animation-name:tossT}
 @keyframes tossH{0%{transform:none}45%{transform:translateY(-60px) scale(1.25) rotateX(900deg)}100%{transform:rotateX(1800deg)}}
 @keyframes tossT{0%{transform:none}45%{transform:translateY(-60px) scale(1.25) rotateX(1000deg)}100%{transform:rotateX(1980deg)}}
 .bullart{height:min(300px,40vh)}
 
+.slots.left{justify-content:flex-start;margin-top:8px}
+.crk{width:100%;border-collapse:separate;border-spacing:0 4px;table-layout:fixed;font:600 16px/1.1 var(--text)!important;letter-spacing:0;padding:0!important}
+.crk thead th{font:900 24px/1 var(--big);color:var(--soft);padding-bottom:1px}.crk th:first-child{width:29%;text-align:left;padding-left:11px;border-radius:10px 0 0 10px}
+.crk tbody th{height:46px;background:var(--well)}.crk tbody th span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crk tbody b{font:900 24px/.95 var(--big)}
+.crk td{background:var(--well);text-align:center;padding:0}.crk td:last-child{border-radius:0 10px 10px 0}.crk td svg{width:25px;height:25px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}
+.crk .on>*{background:var(--pick);color:var(--pickfg)}
+.kill{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));font:600 14px/1.15 var(--text)!important;letter-spacing:0;padding:0!important}.kill.n2{grid-template-columns:1fr 1fr}.kill.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kill>div{background:var(--well);border-radius:10px;padding:8px 9px;display:grid;gap:3px}.kill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kill b{font:900 30px/.9 var(--big)}.kill em{font-style:normal;font-size:13px}
+.kill i{display:flex;gap:4px}.kill u{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}.kill u.f{background:currentColor}.kill .on{background:var(--pick);color:var(--pickfg)}.kill .gone{opacity:.5}
+.goal{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:7px 10px;width:100%;text-align:left;font-size:15px;font-weight:600;margin-top:14px;padding:12px 0 2px;border-top:1px solid var(--line);color:var(--soft)}.goal b{color:var(--fg)}
+.goal i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--well);overflow:hidden}.goal u{display:block;height:100%;background:var(--green)}
+.nudge{margin:4px 12px 10px;padding:14px;border-radius:14px;background:var(--card);display:grid;gap:12px;grid-column:1/-1}.band .art{padding:3px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.sheet .row.add{grid-template-columns:minmax(0,1fr) 92px;grid-auto-flow:row}
+.file{display:grid;place-items:center;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;height:100%!important;cursor:pointer}
+
 /* ---------- strips ---------- */
 .mates{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:10px}
-.mates div{border-radius:11px;padding:7px 11px;background:rgb(8 7 6/.36);display:flex;justify-content:space-between;gap:6px;font-weight:700;align-items:center}
-.mates div.on{background:var(--bone);color:var(--ink)}
+.mates div{border-radius:11px;padding:7px 11px;background:var(--well);display:flex;justify-content:space-between;gap:6px;font-weight:700;align-items:center}
+.mates div.on{background:var(--pick);color:var(--pickfg)}
 .mates span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mates b{font:900 24px/1 var(--big)}
-.strip{font-weight:700;font-size:16px;background:rgb(8 7 6/.42);border-radius:11px;padding:8px 13px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.strip{font-weight:700;font-size:16px;background:var(--well);border-radius:11px;padding:8px 13px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
 .strip.cam{align-items:center;gap:6px;padding:4px 5px 4px 13px;pointer-events:auto;min-height:46px}
 .strip.cam span{flex:1}
-.strip.cam button{background:rgb(255 255 255/.16);border-radius:8px;font-weight:700;min-height:38px;padding:0 14px;flex:none}
+.strip.cam button{background:var(--btn);border-radius:8px;font-weight:700;min-height:38px;padding:0 14px;flex:none}
 .strip.cam button:disabled{opacity:.35}
 
 /* ---------- game at other sizes ---------- */
 @media(min-width:800px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
-  .game{grid-template:"board top" auto "board score" 1fr "board ctl" auto/minmax(0,1.25fr) minmax(0,1fr);column-gap:clamp(16px,4vw,64px);background:radial-gradient(circle at 29% 50%,var(--lit) 0,var(--deep) 74%) var(--deep);
+  .game{grid-template:"board top" auto "board score" 1fr "board ctl" auto/minmax(0,1.25fr) minmax(0,1fr);column-gap:clamp(16px,4vw,64px);
     padding:max(16px,env(safe-area-inset-top)) clamp(16px,3vw,48px) max(20px,env(safe-area-inset-bottom))}
   .score{align-self:center}
 }
@@ -233,17 +252,16 @@ button.vis{background:rgb(255 255 255/.13);width:100%}
 @media(max-height:700px){.num.clock{font-size:84px}.score h3{font-size:28px;margin-top:8px}.steps{margin-top:8px}.xp .num{font-size:60px}.xp p{font-size:14px}.typed output{min-height:44px;font-size:38px}.tot .digits .key{font-size:28px;min-height:32px}.tot .quick .key{min-height:34px}}
 
 /* ---------- your board, progress, settings ---------- */
-.map,.page{--lit:#6f675b;--deep:var(--bg)}
 .game.map{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .map .score{pointer-events:auto}
-.pill,.sheet .chips,.page .chips{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:14px;background:rgb(8 7 6/.42);box-shadow:inset 0 0 0 1px var(--line)}
-.pill .key,.chips .key{flex:1 1 auto;min-width:50px;min-height:42px;border-radius:11px;font:700 16px/1.1 var(--text);padding:6px 8px;background:none;color:var(--soft);box-shadow:none}
-.pill .key[aria-pressed=true],.chips .key[aria-pressed=true]{background:var(--bone);color:var(--ink)}
+.pill,.sheet .chips,.page .chips{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:12px;background:var(--well)}
+.pill .key,.chips .key{flex:1 1 auto;min-width:50px;min-height:42px;border-radius:11px;font:700 16px/1.1 var(--text);padding:6px 8px;background:none;color:var(--soft)}
+.pill .key[aria-pressed=true],.chips .key[aria-pressed=true]{background:var(--pick);color:var(--pickfg)}
 @media(max-width:374px){.pill .key{font-size:14px;padding:6px 3px;min-width:0}}
 .pill{flex-wrap:nowrap}
-.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pills{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:8px}.pills .key{font-size:15px;padding-inline:3px;min-width:0}
 .map h3{font-size:46px;margin-top:16px}
-.map .say{margin-top:6px;font-weight:600;color:#e8e1d3}
+.map .say{margin-top:6px;font-weight:600;color:var(--soft)}
 .page{min-height:100dvh;padding:calc(6px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));max-width:1180px;margin:auto}
 .page .top{margin:0 0 6px;min-height:46px}
 .page .top h2,.map .top h2{font-size:38px;padding-left:8px}.page .top h2{padding-left:0}
@@ -252,12 +270,12 @@ button.vis{background:rgb(255 255 255/.13);width:100%}
 .page h3{font:900 32px/1 var(--big);margin:0 0 5px}
 .page section>p{color:var(--soft)}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px;margin:22px 0 0}
-.facts div{font-weight:600;font-size:15px;line-height:1.25;color:var(--soft)}.facts b{display:block;font:900 50px/.95 var(--big);color:#fff}
+.facts div{font-weight:600;font-size:15px;line-height:1.25;color:var(--soft)}.facts b{display:block;font:900 50px/.95 var(--big);color:var(--fg)}
 @media(min-width:900px){.facts{grid-template-columns:repeat(6,minmax(0,1fr))}.facts b{font-size:66px}}
 .chart{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
 .chart text{font:600 12px var(--text);fill:var(--soft)}
-.chart .end{font-weight:800;fill:#fff;font-size:14px}
-.page .read{min-height:1.4em;font-weight:700;color:#fff}
+.chart .end{font-weight:800;fill:var(--fg);font-size:14px}
+.page .read{min-height:1.4em;font-weight:700;color:var(--fg)}
 .legend{display:flex;gap:16px;font-weight:700}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle}
 .page table{width:100%;border-collapse:collapse;font-size:15px}.page td,.page th{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}.page th{color:var(--soft)}.page td:first-child,.page th:first-child{text-align:left}
 .set{max-width:620px;margin:auto}
@@ -265,29 +283,29 @@ button.vis{background:rgb(255 255 255/.13);width:100%}
 .set .top{margin-bottom:0}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;font-weight:700;padding:6px 0;min-height:54px}
 .switch small{display:block;font-weight:500;font-size:15px;color:var(--soft)}
-.switch i{flex:none;width:58px;height:34px;border-radius:99px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line);position:relative;transition:background .15s}
-.switch i::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:var(--soft);left:4px;top:4px;transition:left .15s}
+.switch i{flex:none;width:58px;height:34px;border-radius:99px;background:var(--mute);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;left:4px;top:4px;transition:left .15s}
 .switch[aria-pressed=true] i{background:var(--green)}.switch[aria-pressed=true] i::after{left:28px;background:#fff}
 .set .fine{font-size:15px;color:var(--soft)}.set .credit{text-align:center;color:var(--soft);margin-top:36px;font-weight:600}
 .key.sm{font:700 16px/1.15 var(--text);min-height:52px}
-.key.bad{color:#ff8f9e}
-input:not([type=hidden]),textarea{width:100%;font:600 17px/1.2 var(--text);height:50px;border:0;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.2);border-radius:12px;padding:0 14px;background:rgb(8 7 6/.42);color:#fff}
+.key.bad{color:var(--redline)}
+input:not([type=hidden]),textarea{width:100%;font:600 17px/1.2 var(--text);height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--lite);color:var(--ink)}
 textarea{height:88px;padding:12px 14px;font-weight:500;font-size:16px;resize:vertical}
-input::placeholder,textarea::placeholder{color:#b9b1a4}
+input::placeholder,textarea::placeholder{color:#6f6654}
 label{font-weight:700;display:grid;gap:7px}
 
 /* ---------- camera ---------- */
 #eye{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
-.beta{position:absolute;top:1px;right:-3px;font:700 11px/1 var(--text);background:rgb(8 7 6/.7);color:#fff;border-radius:99px;padding:3px 5px}
-.inset{position:absolute;left:0;bottom:0;width:74px;height:74px;border-radius:14px;background:var(--ink);padding:0;overflow:hidden;box-shadow:0 0 0 2px rgb(255 255 255/.25),0 8px 20px rgb(0 0 0/.4)}
+.beta{position:absolute;top:1px;right:-3px;font:700 11px/1 var(--text);background:var(--ink);color:#fff;border-radius:99px;padding:3px 5px}
+.inset{position:absolute;left:0;bottom:0;width:74px;height:74px;border-radius:14px;background:var(--ink);padding:0;overflow:hidden;box-shadow:0 0 0 3px var(--ground)}
 .inset canvas{display:block;width:100%;height:100%}
 @media(min-width:600px) and (min-height:600px){.inset{width:150px;height:150px}}
-.asks{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:auto;max-width:620px;max-height:calc(100dvh - 20px);overflow:auto;padding:14px;border-radius:22px;background:linear-gradient(#4b453e,#35312c);box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 0 0 1px rgb(0 0 0/.4),0 14px 50px rgb(0 0 0/.65);display:grid;gap:12px}
+.asks{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:auto;max-width:620px;max-height:calc(100dvh - 20px);overflow:auto;padding:14px;border-radius:18px;background:var(--ink);display:grid;gap:12px}
 .askhead{display:flex;justify-content:space-between;align-items:center}.askhead h3{font:900 30px/1 var(--big);margin:0}
-.askhead button{min-height:42px;padding:0 16px;border-radius:99px;font-weight:700;background:rgb(8 7 6/.36);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.22)}
+.askhead button{min-height:42px;padding:0 16px;border-radius:99px;font-weight:700;background:rgb(255 255 255/.18)}
 .ask{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.ask>span{flex:0 0 100%;font-weight:700;font-size:15px;color:var(--soft)}
-.ask button{flex:1 1 0;min-width:0;min-height:60px;border-radius:13px;font:900 30px/1 var(--big);background:rgb(255 255 255/.16);padding:0 4px}
-.ask button.on{background:var(--bone);color:var(--ink)}.ask button.none{font:700 15px/1.15 var(--text);flex:1.1 1 0;background:rgb(8 7 6/.4);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.22)}
+.ask button{flex:1 1 0;min-width:0;min-height:60px;border-radius:13px;font:900 30px/1 var(--big);background:rgb(255 255 255/.18);padding:0 4px}
+.ask button.on{background:var(--bone);color:var(--ink)}.ask button.none{font:700 15px/1.15 var(--text);flex:1.1 1 0;background:none;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.35)}
 @media(orientation:landscape) and (max-height:560px){.asks{left:auto;right:max(10px,env(safe-area-inset-right));width:min(52vw,460px);padding:11px;gap:8px}.ask button{min-height:48px;font-size:26px}.ask>span{flex:0 0 100%}}
 .lookbox.pick{background:none;overflow:visible}.lookbox.pick .board{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 #camview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
@@ -301,19 +319,21 @@ dialog.lining{width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;
 .sheet .steps2{display:grid;gap:8px;list-style:decimal;padding-left:22px}.sheet .steps2 li{display:list-item;border:0;padding:0;font-weight:500}
 
 /* ---------- sheets and celebration ---------- */
-dialog{border:0;padding:0;color:#fff;background:linear-gradient(#4b453e,#35312c 220px);width:min(520px,100%);max-width:none;max-height:92dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 -20px 60px rgb(0 0 0/.5)}
+dialog{border:0;padding:0;color:var(--fg);background:var(--card);width:min(520px,100%);max-width:none;max-height:92dvh;overflow:auto;margin:auto auto 0;border-radius:20px 20px 0 0}
 dialog:focus{outline:none}
-@media(min-width:600px){dialog{margin:auto;border-radius:26px}}
-dialog::backdrop{background:rgb(8 7 6/.68)}
+@media(min-width:600px){dialog{margin:auto;border-radius:20px}}
+dialog::backdrop{background:rgb(22 21 20/.62)}
 dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(46px);opacity:.4}}
 .sheet{padding:28px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:15px}
 .sheet h2{font-size:46px}
-.sheet p{color:#e8e1d3}.sheet p b{color:#fff}
+.sheet p{color:var(--soft)}.sheet p b{color:var(--fg)}
 .sheet .huge{font:900 150px/.76 var(--big);padding-top:8px}
-.sheet .key:not(.alt,.chips .key){background:var(--red);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 -3px 0 rgb(60 0 10/.35);min-height:60px}
-.sheet .key.alt[aria-pressed=true]{background:var(--bone);color:var(--ink)}
+.sheet .key:not(.alt,.chips .key){background:var(--red);color:#fff;min-height:60px}
+.sheet .key.alt[aria-pressed=true]{background:var(--pick);color:var(--pickfg)}
 .sheet h3{font:700 15px/1.2 var(--text);color:var(--soft);margin:3px 0 -8px}
 .sheet .fine{font-size:15px}
+.cup{display:grid;gap:12px}.sheet .cup h3{margin:0 0 6px}.cup ol{gap:6px}.sheet .cup li{border:0;padding:9px 12px;border-radius:10px;background:var(--well);display:grid;grid-template-columns:1fr 1fr}
+.cup li span+span{text-align:right}.cup small{color:var(--soft)}.cup .lost{opacity:.6;text-decoration:line-through}
 .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .levels .key{font-size:14.5px}.levels b{display:block;font:900 27px/1 var(--big);margin-bottom:2px}
 .sheet .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -322,17 +342,20 @@ dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 .sheet li b{font:900 34px/1 var(--big);text-align:right}
 .tag{justify-self:start;background:var(--green);color:#fff;font-weight:700;padding:6px 13px;border-radius:99px}
 .bars{display:flex;align-items:end;gap:5px;height:104px;padding-top:0;margin-top:26px}
-.bars div{flex:1;max-width:44px;background:#857b6d;border-radius:5px 5px 0 0;position:relative;min-height:4px}
+.bars div{flex:1;max-width:44px;background:var(--mute);border-radius:4px 4px 0 0;position:relative;min-height:4px}
 .bars div.top1{background:var(--red)}
 .bars i{position:absolute;bottom:100%;left:-6px;right:-6px;text-align:center;font:900 19px/1.15 var(--big)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;border:0;padding:0;background:none;margin:0;max-width:none;max-height:none;overflow:hidden}
 #fx canvas{position:absolute;inset:0;width:100%;height:100%}
 .shout{position:absolute;inset:0;display:grid;place-content:center;text-align:center;animation:shout 2.1s both}
-.shout div{background:var(--red);color:#fff;border:6px solid var(--bone);padding:26px 44px 22px;border-radius:24px;transform:rotate(-4deg);box-shadow:0 24px 70px rgb(0 0 0/.5)}
+.shout div{background:var(--red);color:#fff;border:6px solid var(--bone);padding:26px 44px 22px;border-radius:20px;transform:rotate(-4deg)}
 .shout b{display:block;font:900 min(46vw,230px)/.76 var(--big);padding-top:10px}
-.shout.turn{animation-duration:1.3s}.shout.turn div{background:var(--bone);color:var(--ink)}.shout.turn b{font-size:min(17vw,96px)}
+.shout.turn{animation-duration:1.3s}.shout.turn div{background:var(--bone);color:var(--ink);border-color:var(--ink)}.shout.turn b{font-size:min(17vw,96px)}
 .shout span{font:900 40px/1 var(--big)}
 @keyframes shout{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.08)}16%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
+@media(max-height:700px){.crk tbody th{height:36px}.crk tbody th b{font-size:20px}.kill>div{padding:5px 8px;gap:2px}.kill b{font-size:25px}}
+@media(max-height:560px) and (orientation:landscape){.dock{padding:4px 10px}.dock button{grid-auto-flow:column;align-items:center;justify-content:center;gap:7px;padding:7px 2px}.dock svg{width:20px;height:20px}.game.map{padding-bottom:64px}.map .brd{height:calc(100dvh - 76px)}
+  .crk tbody th{height:31px}.crk tbody th span{display:inline-block;max-width:58%;vertical-align:middle}.crk tbody th b{float:right;margin-right:8px;font-size:19px}.crk{border-spacing:0 3px}.crk td svg{width:20px;height:20px}.crk thead th{font-size:19px}.kill,.kill.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.kill em{display:none}.kill b{font-size:21px}.slots.left{margin-top:5px}.game{gap:5px}.score .sayline{margin-top:5px}}
 @media (max-height: 420px) and (orientation: landscape) { .lvl { display: none; } .strip.cam { margin-bottom: 6px; min-height: 42px; padding-block: 2px; } }
 </style>
 </head>
@@ -365,14 +388,19 @@ let db = fresh(), undoStack = [], saveFailed = false;
    After ">", H is a hit (exact bed not known) and M is a miss. */
 const DKEY = 'good-arrows-darts-';
 let log = {}, guest = false, dirty = false;
-const LETTER = { lock: 'l', check: 'c', ladder: 'a', barney: 'b', bob: 'o', x01: 'x' };
+const LETTER = { lock: 'l', check: 'c', press: 'p', killer: 'k', ladder: 'a', barney: 'b', bob: 'o', x01: 'x' };
 function logDart(game, aim, got) {
   if (guest) return;
   const t = today(), k = t.slice(0, 7), d = '#' + +t.slice(8);
   const old = log[k] || '', at = old.lastIndexOf('#');
   log[k] = (at < 0 || old.slice(at).split(' ')[0] !== d ? old + d + ' ' : old) + `${LETTER[game]}${aim}>${got} `;
-  dirty = k;
+  dirty = k; lastAim = aim;
 }
+/* Where the camera saw each of your darts land, for the grouping map: [day, aim, x, y, dart of the visit], in mm from the bull. */
+const SPOTS = 'good-arrows-spots-v1'; let spots = [], spotsDirty = false, lastAim = '';
+function setSpots(x) { spots = (Array.isArray(x) ? x : []).filter(q => Array.isArray(q) && q.length === 5 && /^[SDT]\d{1,2}$/.test(q[1]) && [0, 2, 3, 4].every(i => Number.isFinite(q[i]))).slice(-4000); }
+try { setSpots(JSON.parse(localStorage.getItem(SPOTS) || '[]')); } catch (e) {}
+function spotAdd(d) { if (lastAim && !d.off && Math.hypot(d.x, d.y) < 260) { spots.push([+dayKey(), lastAim, +d.x.toFixed(1), +d.y.toFixed(1), d.n]); spotsDirty = true; } }
 function setLog(x) { log = {}; for (const [k, v] of Object.entries(x || {})) if (/^\d{4}-\d\d$/.test(k) && typeof v === 'string' && /^[#\w> ]*$/.test(v)) log[k] = v; }
 function saveLog() { // rewrites every month, used after a restore or a wipe
   try { Object.keys(localStorage).filter(k => k.startsWith(DKEY)).forEach(k => localStorage.removeItem(k)); for (const k in log) localStorage.setItem(DKEY + k, log[k]); } catch (e) { saveFailed = true; }
@@ -409,19 +437,19 @@ function clean(x, depth = 0) {
   if (depth > 7) return null;
   if (typeof x === 'number') return Number.isFinite(x) ? x : 0;
   if (typeof x === 'boolean' || x === null) return x;
-  if (typeof x === 'string') return x.replace(/[^\p{L}\p{N}_ .,'’!()-]/gu, '').slice(0, 120);
+  if (typeof x === 'string') return x.replace(/[^\p{L}\p{N}_ .,'’!()-]/gu, '').slice(0, 240);
   if (Array.isArray(x)) return x.slice(-400).map(y => clean(y, depth + 1));
   if (typeof x === 'object') return Object.fromEntries(Object.entries(x).filter(([k]) => /^\w{1,20}$/.test(k) && k !== '__proto__').map(([k, y]) => [k, clean(y, depth + 1)]));
   return null;
 }
 function load(text) {
   const d = clean(JSON.parse(text));
-  if (d) delete d.log;
+  if (d) { delete d.log; delete d.spots; }
   if (!d || d.v !== 1 || typeof d.rec !== 'object' || !d.rec || !Array.isArray(d.days)) throw new Error('not a backup');
   db = { ...fresh(), ...d, play: d.play && typeof d.play === 'object' ? d.play : {} };
 }
 try { const t = localStorage.getItem(KEY); if (t) load(t); } catch (e) { db = fresh(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); if (dirty) localStorage.setItem(DKEY + dirty, log[dirty]); dirty = false; saveFailed = false; } catch (e) { saveFailed = true; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); if (dirty) localStorage.setItem(DKEY + dirty, log[dirty]); dirty = false; if (spotsDirty) localStorage.setItem(SPOTS, JSON.stringify(spots.slice(-4000))); spotsDirty = false; saveFailed = false; } catch (e) { saveFailed = true; } }
 function countDarts(n) { if (guest) return; const d = dayKey(); (db.per ||= {})[d] = (db.per[d] || 0) + n; db.darts += n; const t = today(); if (db.days.at(-1) !== t) db.days.push(t); }
 const dayKey = (d = new Date()) => String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
 /** Darts per day before this was kept: rebuilt from the dart log, which misses match totals that were typed in. */
@@ -462,9 +490,7 @@ function board(o = {}) {
   const paint = (q, base) => `class="${(q && q.cls) || ''}" fill="${(q && q.fill) || base}"`;
   const tap = q => q && q.act ? `class="tap" fill="transparent" data-act="${q.act}"${q.focus ? ' tabindex="0" role="button"' : ''} aria-label="${q.label || ''}"` : '';
   let taps = '';
-  let out = `<defs><radialGradient id="lamp" cx=".42" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>
-    <radialGradient id="drop"><stop offset=".84" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-    <circle cy="9" r="222" fill="url(#drop)" pointer-events="none"/><circle r="199" fill="#121110"/><circle r="197.6" fill="none" stroke="#57524a" stroke-width="1.4"/>`, lit = '';
+  let out = '<circle r="199" fill="#161514"/><circle r="197.6" fill="none" stroke="#4a463f" stroke-width="1.4"/>', lit = '';
   ORDER.forEach((n, i) => {
     const dark = i % 2 === 0;
     for (const [ring, [r0, r1]] of Object.entries(RINGS)) {
@@ -483,7 +509,7 @@ function board(o = {}) {
   out += `<circle r="${OUTER}" stroke="#aaa59b" stroke-width=".8" ${paint(b1, '#078560')}/><circle r="${BULL}" stroke="#aaa59b" stroke-width=".8" ${paint(b2, '#d01c3a')}/>`;
   if (tap(b1)) taps += `<circle r="${TAP_OUTER}" ${tap(b1)}/>`;
   if (tap(b2)) taps += `<circle r="${TAP_BULL}" ${tap(b2)}/>`;
-  out += `<circle r="167" fill="url(#lamp)" pointer-events="none"/>${lit}`;
+  out += `${lit}`;
   const bi = o.inside && o.inside(25);
   if (bi) out += `<text class="in" style="font-size:17px" x="0" y="0" fill="${bi.fill || '#fff'}">${bi.text}</text>`;
   return `<svg class="board" viewBox="-200 -200 400 400" ${o.plain ? 'aria-hidden="true"' : 'role="group" aria-label="Dartboard"'}>${out}${o.extra || ''}${o.extra ? '' : camMarks()}${taps}</svg>`;
@@ -495,15 +521,19 @@ const EMBLEMS = {
   check: (i, n, ring) => (n === 20 && ring === 't') || (n === 16 && ring === 'd') ? 1 : .32, // the way out
   ladder: (i, n, ring) => i / 19 >= { s1: 0, t: .3, s2: .5, d: .85 }[ring] ? 1 : .28,       // climbing outwards
   barney: (i, n) => n <= 12 ? 1 : .3,                                   // working from 1 to 20
+  cricket: (i, n) => n >= 15 ? 1 : .3,                                  // 15 to 20 and the bull
+  killer: (i, n, ring) => ring === 'd' && [20, 6, 3, 11].includes(n) ? 1 : .3, // everyone guards a double
+  press: (i, n, ring) => ring === 'd' || (ring === 't' && n >= 15) ? 1 : .3,
   bob: (i, n, ring) => ring === 'd' ? 1 : .3                            // doubles only
 };
 const MINI = { s1: [26, 90], t: [90, 110], s2: [110, 146], d: [146, 172] };
 function emblem(id) {
   if (id === 'x01') return `<span class="mini">${board({ plain: true })}</span>`;
   let o = ''; ORDER.forEach((n, i) => { const dark = i % 2 === 0; for (const [ring, [a, b]] of Object.entries(MINI)) o += `<path d="${wedge(a, b, i)}" fill="${ring[0] === 's' ? (dark ? '#2a2725' : '#f1e6cd') : dark ? '#e0243f' : '#0a9a70'}" opacity="${EMBLEMS[id](i, n, ring).toFixed(2)}"/>`; });
-  const bull = id === 'check' ? 1 : .3;
+  const bull = id === 'check' || id === 'cricket' ? 1 : .3;
   return `<svg class="emblem" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="198" fill="#0f0e0d"/><circle r="195" fill="none" stroke="#6b655b" stroke-width="5"/>${o}<circle r="26" fill="#0a9a70" opacity="${bull}"/><circle r="12" fill="#e0243f" opacity="${bull}"/></svg>`;
 }
+const CUPART = '<svg class="emblem art" viewBox="0 0 100 100" aria-hidden="true"><path d="M27 14h46v24a23 23 0 0 1-46 0z" fill="#cf1f3c"/><path d="M27 21H12v7a17 17 0 0 0 17 17M73 21h15v7a17 17 0 0 1-17 17" fill="none" stroke="#cf1f3c" stroke-width="6"/><path d="M46 60h8v14h-8z" fill="#067a57"/><path d="M31 74h38v12H31z" fill="#067a57"/></svg>', MATEART = '<svg class="emblem art" viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="32" r="15" fill="#cf1f3c"/><path d="M8 84c0-20 10-32 26-32s26 12 26 32z" fill="#cf1f3c"/><circle cx="69" cy="38" r="12" fill="#067a57"/><path d="M65 84c0-14-3-22-7-27 3-2 7-3 11-3 14 0 23 11 23 30z" fill="#067a57"/></svg>';
 const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -26 366 214" role="img" aria-label="Good Arrows"><g fill="#f4ecdb"><path transform="translate(-3.97 100.0) scale(0.1527 -0.1527)" d="M194 -6Q114 -6 70 50Q26 105 26 216V424Q26 540 80 600Q133 661 236 661Q338 661 390 602Q443 543 437 443Q435 430 426 430H300Q289 430 290 444Q293 485 280 506Q267 528 236 528Q202 528 188 504Q174 479 174 425V229Q174 172 186 150Q199 127 233 127Q262 127 277 150Q292 172 292 214V247H239Q228 247 228 261V336Q228 349 239 349H426Q437 349 437 336V164Q437 112 439 76Q441 40 445 14Q448 0 434 0H336Q327 0 324 12Q322 22 320 38Q319 55 319 75H317Q300 38 272 16Q243 -6 194 -6Z"/><path transform="translate(65.08 100.0) scale(0.1527 -0.1527)" d="M236 -6Q133 -6 80 52Q26 111 26 225V429Q26 544 80 602Q133 661 236 661Q339 661 392 602Q446 544 446 429V225Q446 111 392 52Q339 -6 236 -6ZM236 127Q269 127 284 150Q298 173 298 230V424Q298 482 284 505Q269 528 236 528Q203 528 188 505Q174 482 174 424V230Q174 173 188 150Q203 127 236 127Z"/><path transform="translate(247.98 100.0) scale(0.1527 -0.1527)" d="M47 0Q34 0 34 13V642Q34 655 47 655H210Q326 655 386 585Q446 515 446 372V295Q446 146 386 73Q327 0 214 0ZM182 131H211Q257 131 278 172Q298 213 298 295V372Q298 448 276 486Q255 524 208 524H182Z"/><path transform="translate(-0.15 182.08) scale(0.1085 -0.1085)" d="M11 0Q-1 0 2 14L139 645Q141 655 152 655H312Q323 655 325 645L461 15Q465 0 453 0H313Q303 0 301 10L250 381Q245 415 241 449Q237 483 233 517H231Q227 483 223 449Q219 415 214 381L160 11Q159 0 147 0ZM155 125 174 242H285L307 125Z"/><path transform="translate(50.80 182.08) scale(0.1085 -0.1085)" d="M45 0Q34 0 34 13V642Q34 655 45 655H209Q317 655 367 608Q417 560 417 455Q417 384 398 340Q380 296 340 275L339 274L443 16Q448 0 435 0H298Q287 0 284 8L202 247H182V13Q182 0 171 0ZM182 369H210Q241 369 255 388Q269 408 269 448Q269 487 254 506Q240 524 209 524H182Z"/><path transform="translate(99.83 182.08) scale(0.1085 -0.1085)" d="M45 0Q34 0 34 13V642Q34 655 45 655H209Q317 655 367 608Q417 560 417 455Q417 384 398 340Q380 296 340 275L339 274L443 16Q448 0 435 0H298Q287 0 284 8L202 247H182V13Q182 0 171 0ZM182 369H210Q241 369 255 388Q269 408 269 448Q269 487 254 506Q240 524 209 524H182Z"/><path transform="translate(149.74 182.08) scale(0.1085 -0.1085)" d="M236 -6Q133 -6 80 52Q26 111 26 225V429Q26 544 80 602Q133 661 236 661Q339 661 392 602Q446 544 446 429V225Q446 111 392 52Q339 -6 236 -6ZM236 127Q269 127 284 150Q298 173 298 230V424Q298 482 284 505Q269 528 236 528Q203 528 188 505Q174 482 174 424V230Q174 173 188 150Q203 127 236 127Z"/><path transform="translate(202.15 182.08) scale(0.1085 -0.1085)" d="M122 0Q112 0 110 10L5 640Q2 655 15 655H140Q151 655 153 645L182 442Q188 393 192 349Q195 305 197 258Q199 212 200 156H202Q205 190 210 226Q215 261 222 296L264 514L241 622Q237 639 250 639H371Q380 639 382 629L430 302Q435 265 440 229Q444 193 446 156H448Q449 213 451 260Q453 306 456 352Q460 397 466 449L493 644Q495 655 505 655H630Q642 655 639 640L532 11Q530 0 521 0H385Q373 0 371 10L343 200Q338 233 334 266Q329 298 325 331H323Q318 298 313 266Q308 233 302 200L270 10Q269 5 265 2Q261 0 257 0Z"/><path transform="translate(273.96 182.08) scale(0.1085 -0.1085)" d="M199 -6Q132 -6 90 18Q49 41 32 86Q15 132 21 195Q22 209 32 209H155Q165 209 164 196Q162 162 171 141Q180 120 201 120Q221 120 230 132Q240 144 240 171Q240 193 231 212Q222 230 204 244L117 311Q67 349 43 390Q19 431 20 494Q21 575 64 618Q107 661 196 661Q295 661 341 610Q387 560 379 466Q378 450 367 450H243Q231 450 232 466Q235 493 228 514Q222 535 202 535Q185 535 176 524Q168 514 168 491Q168 466 179 450Q190 434 207 421L292 356Q329 329 350 304Q370 278 380 246Q389 215 388 170Q387 84 342 39Q298 -6 199 -6Z"/></g><g transform="translate(193.17 50.0)"><g transform="scale(0.3256)"><path d="M-2.49 -15.70L-14.88 -93.93A95.1 95.1 0 0 1 14.88 -93.93L2.49 -15.70A15.9 15.9 0 0 0 -2.49 -15.70Z" fill="#1b1a1a"/><path d="M-14.88 -93.93L-17.35 -109.53A110.9 110.9 0 0 1 17.35 -109.53L14.88 -93.93A95.1 95.1 0 0 0 -14.88 -93.93Z" fill="#d01c3a"/><path d="M-17.35 -109.53L-23.92 -151.02A152.9 152.9 0 0 1 23.92 -151.02L17.35 -109.53A110.9 110.9 0 0 0 -17.35 -109.53Z" fill="#1b1a1a"/><path d="M-23.92 -151.02L-26.59 -167.91A170 170 0 0 1 26.59 -167.91L23.92 -151.02A152.9 152.9 0 0 0 -23.92 -151.02Z" fill="#d01c3a"/><path d="M2.49 -15.70L14.88 -93.93A95.1 95.1 0 0 1 43.17 -84.73L7.22 -14.17A15.9 15.9 0 0 0 2.49 -15.70Z" fill="#f1e6cd"/><path d="M14.88 -93.93L17.35 -109.53A110.9 110.9 0 0 1 50.35 -98.81L43.17 -84.73A95.1 95.1 0 0 0 14.88 -93.93Z" fill="#078560"/><path d="M17.35 -109.53L23.92 -151.02A152.9 152.9 0 0 1 69.42 -136.23L50.35 -98.81A110.9 110.9 0 0 0 17.35 -109.53Z" fill="#f1e6cd"/><path d="M23.92 -151.02L26.59 -167.91A170 170 0 0 1 77.18 -151.47L69.42 -136.23A152.9 152.9 0 0 0 23.92 -151.02Z" fill="#078560"/><path d="M7.22 -14.17L43.17 -84.73A95.1 95.1 0 0 1 67.25 -67.25L11.24 -11.24A15.9 15.9 0 0 0 7.22 -14.17Z" fill="#1b1a1a"/><path d="M43.17 -84.73L50.35 -98.81A110.9 110.9 0 0 1 78.42 -78.42L67.25 -67.25A95.1 95.1 0 0 0 43.17 -84.73Z" fill="#d01c3a"/><path d="M50.35 -98.81L69.42 -136.23A152.9 152.9 0 0 1 108.12 -108.12L78.42 -78.42A110.9 110.9 0 0 0 50.35 -98.81Z" fill="#1b1a1a"/><path d="M69.42 -136.23L77.18 -151.47A170 170 0 0 1 120.21 -120.21L108.12 -108.12A152.9 152.9 0 0 0 69.42 -136.23Z" fill="#d01c3a"/><path d="M11.24 -11.24L67.25 -67.25A95.1 95.1 0 0 1 84.73 -43.17L14.17 -7.22A15.9 15.9 0 0 0 11.24 -11.24Z" fill="#f1e6cd"/><path d="M67.25 -67.25L78.42 -78.42A110.9 110.9 0 0 1 98.81 -50.35L84.73 -43.17A95.1 95.1 0 0 0 67.25 -67.25Z" fill="#078560"/><path d="M78.42 -78.42L108.12 -108.12A152.9 152.9 0 0 1 136.23 -69.42L98.81 -50.35A110.9 110.9 0 0 0 78.42 -78.42Z" fill="#f1e6cd"/><path d="M108.12 -108.12L120.21 -120.21A170 170 0 0 1 151.47 -77.18L136.23 -69.42A152.9 152.9 0 0 0 108.12 -108.12Z" fill="#078560"/><path d="M14.17 -7.22L84.73 -43.17A95.1 95.1 0 0 1 93.93 -14.88L15.70 -2.49A15.9 15.9 0 0 0 14.17 -7.22Z" fill="#1b1a1a"/><path d="M84.73 -43.17L98.81 -50.35A110.9 110.9 0 0 1 109.53 -17.35L93.93 -14.88A95.1 95.1 0 0 0 84.73 -43.17Z" fill="#d01c3a"/><path d="M98.81 -50.35L136.23 -69.42A152.9 152.9 0 0 1 151.02 -23.92L109.53 -17.35A110.9 110.9 0 0 0 98.81 -50.35Z" fill="#1b1a1a"/><path d="M136.23 -69.42L151.47 -77.18A170 170 0 0 1 167.91 -26.59L151.02 -23.92A152.9 152.9 0 0 0 136.23 -69.42Z" fill="#d01c3a"/><path d="M15.70 -2.49L93.93 -14.88A95.1 95.1 0 0 1 93.93 14.88L15.70 2.49A15.9 15.9 0 0 0 15.70 -2.49Z" fill="#f1e6cd"/><path d="M93.93 -14.88L109.53 -17.35A110.9 110.9 0 0 1 109.53 17.35L93.93 14.88A95.1 95.1 0 0 0 93.93 -14.88Z" fill="#078560"/><path d="M109.53 -17.35L151.02 -23.92A152.9 152.9 0 0 1 151.02 23.92L109.53 17.35A110.9 110.9 0 0 0 109.53 -17.35Z" fill="#f1e6cd"/><path d="M151.02 -23.92L167.91 -26.59A170 170 0 0 1 167.91 26.59L151.02 23.92A152.9 152.9 0 0 0 151.02 -23.92Z" fill="#078560"/><path d="M15.70 2.49L93.93 14.88A95.1 95.1 0 0 1 84.73 43.17L14.17 7.22A15.9 15.9 0 0 0 15.70 2.49Z" fill="#1b1a1a"/><path d="M93.93 14.88L109.53 17.35A110.9 110.9 0 0 1 98.81 50.35L84.73 43.17A95.1 95.1 0 0 0 93.93 14.88Z" fill="#d01c3a"/><path d="M109.53 17.35L151.02 23.92A152.9 152.9 0 0 1 136.23 69.42L98.81 50.35A110.9 110.9 0 0 0 109.53 17.35Z" fill="#1b1a1a"/><path d="M151.02 23.92L167.91 26.59A170 170 0 0 1 151.47 77.18L136.23 69.42A152.9 152.9 0 0 0 151.02 23.92Z" fill="#d01c3a"/><path d="M14.17 7.22L84.73 43.17A95.1 95.1 0 0 1 67.25 67.25L11.24 11.24A15.9 15.9 0 0 0 14.17 7.22Z" fill="#f1e6cd"/><path d="M84.73 43.17L98.81 50.35A110.9 110.9 0 0 1 78.42 78.42L67.25 67.25A95.1 95.1 0 0 0 84.73 43.17Z" fill="#078560"/><path d="M98.81 50.35L136.23 69.42A152.9 152.9 0 0 1 108.12 108.12L78.42 78.42A110.9 110.9 0 0 0 98.81 50.35Z" fill="#f1e6cd"/><path d="M136.23 69.42L151.47 77.18A170 170 0 0 1 120.21 120.21L108.12 108.12A152.9 152.9 0 0 0 136.23 69.42Z" fill="#078560"/><path d="M11.24 11.24L67.25 67.25A95.1 95.1 0 0 1 43.17 84.73L7.22 14.17A15.9 15.9 0 0 0 11.24 11.24Z" fill="#1b1a1a"/><path d="M67.25 67.25L78.42 78.42A110.9 110.9 0 0 1 50.35 98.81L43.17 84.73A95.1 95.1 0 0 0 67.25 67.25Z" fill="#d01c3a"/><path d="M78.42 78.42L108.12 108.12A152.9 152.9 0 0 1 69.42 136.23L50.35 98.81A110.9 110.9 0 0 0 78.42 78.42Z" fill="#1b1a1a"/><path d="M108.12 108.12L120.21 120.21A170 170 0 0 1 77.18 151.47L69.42 136.23A152.9 152.9 0 0 0 108.12 108.12Z" fill="#d01c3a"/><path d="M7.22 14.17L43.17 84.73A95.1 95.1 0 0 1 14.88 93.93L2.49 15.70A15.9 15.9 0 0 0 7.22 14.17Z" fill="#f1e6cd"/><path d="M43.17 84.73L50.35 98.81A110.9 110.9 0 0 1 17.35 109.53L14.88 93.93A95.1 95.1 0 0 0 43.17 84.73Z" fill="#078560"/><path d="M50.35 98.81L69.42 136.23A152.9 152.9 0 0 1 23.92 151.02L17.35 109.53A110.9 110.9 0 0 0 50.35 98.81Z" fill="#f1e6cd"/><path d="M69.42 136.23L77.18 151.47A170 170 0 0 1 26.59 167.91L23.92 151.02A152.9 152.9 0 0 0 69.42 136.23Z" fill="#078560"/><path d="M2.49 15.70L14.88 93.93A95.1 95.1 0 0 1 -14.88 93.93L-2.49 15.70A15.9 15.9 0 0 0 2.49 15.70Z" fill="#1b1a1a"/><path d="M14.88 93.93L17.35 109.53A110.9 110.9 0 0 1 -17.35 109.53L-14.88 93.93A95.1 95.1 0 0 0 14.88 93.93Z" fill="#d01c3a"/><path d="M17.35 109.53L23.92 151.02A152.9 152.9 0 0 1 -23.92 151.02L-17.35 109.53A110.9 110.9 0 0 0 17.35 109.53Z" fill="#1b1a1a"/><path d="M23.92 151.02L26.59 167.91A170 170 0 0 1 -26.59 167.91L-23.92 151.02A152.9 152.9 0 0 0 23.92 151.02Z" fill="#d01c3a"/><path d="M-2.49 15.70L-14.88 93.93A95.1 95.1 0 0 1 -43.17 84.73L-7.22 14.17A15.9 15.9 0 0 0 -2.49 15.70Z" fill="#f1e6cd"/><path d="M-14.88 93.93L-17.35 109.53A110.9 110.9 0 0 1 -50.35 98.81L-43.17 84.73A95.1 95.1 0 0 0 -14.88 93.93Z" fill="#078560"/><path d="M-17.35 109.53L-23.92 151.02A152.9 152.9 0 0 1 -69.42 136.23L-50.35 98.81A110.9 110.9 0 0 0 -17.35 109.53Z" fill="#f1e6cd"/><path d="M-23.92 151.02L-26.59 167.91A170 170 0 0 1 -77.18 151.47L-69.42 136.23A152.9 152.9 0 0 0 -23.92 151.02Z" fill="#078560"/><path d="M-7.22 14.17L-43.17 84.73A95.1 95.1 0 0 1 -67.25 67.25L-11.24 11.24A15.9 15.9 0 0 0 -7.22 14.17Z" fill="#1b1a1a"/><path d="M-43.17 84.73L-50.35 98.81A110.9 110.9 0 0 1 -78.42 78.42L-67.25 67.25A95.1 95.1 0 0 0 -43.17 84.73Z" fill="#d01c3a"/><path d="M-50.35 98.81L-69.42 136.23A152.9 152.9 0 0 1 -108.12 108.12L-78.42 78.42A110.9 110.9 0 0 0 -50.35 98.81Z" fill="#1b1a1a"/><path d="M-69.42 136.23L-77.18 151.47A170 170 0 0 1 -120.21 120.21L-108.12 108.12A152.9 152.9 0 0 0 -69.42 136.23Z" fill="#d01c3a"/><path d="M-11.24 11.24L-67.25 67.25A95.1 95.1 0 0 1 -84.73 43.17L-14.17 7.22A15.9 15.9 0 0 0 -11.24 11.24Z" fill="#f1e6cd"/><path d="M-67.25 67.25L-78.42 78.42A110.9 110.9 0 0 1 -98.81 50.35L-84.73 43.17A95.1 95.1 0 0 0 -67.25 67.25Z" fill="#078560"/><path d="M-78.42 78.42L-108.12 108.12A152.9 152.9 0 0 1 -136.23 69.42L-98.81 50.35A110.9 110.9 0 0 0 -78.42 78.42Z" fill="#f1e6cd"/><path d="M-108.12 108.12L-120.21 120.21A170 170 0 0 1 -151.47 77.18L-136.23 69.42A152.9 152.9 0 0 0 -108.12 108.12Z" fill="#078560"/><path d="M-14.17 7.22L-84.73 43.17A95.1 95.1 0 0 1 -93.93 14.88L-15.70 2.49A15.9 15.9 0 0 0 -14.17 7.22Z" fill="#1b1a1a"/><path d="M-84.73 43.17L-98.81 50.35A110.9 110.9 0 0 1 -109.53 17.35L-93.93 14.88A95.1 95.1 0 0 0 -84.73 43.17Z" fill="#d01c3a"/><path d="M-98.81 50.35L-136.23 69.42A152.9 152.9 0 0 1 -151.02 23.92L-109.53 17.35A110.9 110.9 0 0 0 -98.81 50.35Z" fill="#1b1a1a"/><path d="M-136.23 69.42L-151.47 77.18A170 170 0 0 1 -167.91 26.59L-151.02 23.92A152.9 152.9 0 0 0 -136.23 69.42Z" fill="#d01c3a"/><path d="M-15.70 2.49L-93.93 14.88A95.1 95.1 0 0 1 -93.93 -14.88L-15.70 -2.49A15.9 15.9 0 0 0 -15.70 2.49Z" fill="#f1e6cd"/><path d="M-93.93 14.88L-109.53 17.35A110.9 110.9 0 0 1 -109.53 -17.35L-93.93 -14.88A95.1 95.1 0 0 0 -93.93 14.88Z" fill="#078560"/><path d="M-109.53 17.35L-151.02 23.92A152.9 152.9 0 0 1 -151.02 -23.92L-109.53 -17.35A110.9 110.9 0 0 0 -109.53 17.35Z" fill="#f1e6cd"/><path d="M-151.02 23.92L-167.91 26.59A170 170 0 0 1 -167.91 -26.59L-151.02 -23.92A152.9 152.9 0 0 0 -151.02 23.92Z" fill="#078560"/><path d="M-15.70 -2.49L-93.93 -14.88A95.1 95.1 0 0 1 -84.73 -43.17L-14.17 -7.22A15.9 15.9 0 0 0 -15.70 -2.49Z" fill="#1b1a1a"/><path d="M-93.93 -14.88L-109.53 -17.35A110.9 110.9 0 0 1 -98.81 -50.35L-84.73 -43.17A95.1 95.1 0 0 0 -93.93 -14.88Z" fill="#d01c3a"/><path d="M-109.53 -17.35L-151.02 -23.92A152.9 152.9 0 0 1 -136.23 -69.42L-98.81 -50.35A110.9 110.9 0 0 0 -109.53 -17.35Z" fill="#1b1a1a"/><path d="M-151.02 -23.92L-167.91 -26.59A170 170 0 0 1 -151.47 -77.18L-136.23 -69.42A152.9 152.9 0 0 0 -151.02 -23.92Z" fill="#d01c3a"/><path d="M-14.17 -7.22L-84.73 -43.17A95.1 95.1 0 0 1 -67.25 -67.25L-11.24 -11.24A15.9 15.9 0 0 0 -14.17 -7.22Z" fill="#f1e6cd"/><path d="M-84.73 -43.17L-98.81 -50.35A110.9 110.9 0 0 1 -78.42 -78.42L-67.25 -67.25A95.1 95.1 0 0 0 -84.73 -43.17Z" fill="#078560"/><path d="M-98.81 -50.35L-136.23 -69.42A152.9 152.9 0 0 1 -108.12 -108.12L-78.42 -78.42A110.9 110.9 0 0 0 -98.81 -50.35Z" fill="#f1e6cd"/><path d="M-136.23 -69.42L-151.47 -77.18A170 170 0 0 1 -120.21 -120.21L-108.12 -108.12A152.9 152.9 0 0 0 -136.23 -69.42Z" fill="#078560"/><path d="M-11.24 -11.24L-67.25 -67.25A95.1 95.1 0 0 1 -43.17 -84.73L-7.22 -14.17A15.9 15.9 0 0 0 -11.24 -11.24Z" fill="#1b1a1a"/><path d="M-67.25 -67.25L-78.42 -78.42A110.9 110.9 0 0 1 -50.35 -98.81L-43.17 -84.73A95.1 95.1 0 0 0 -67.25 -67.25Z" fill="#d01c3a"/><path d="M-78.42 -78.42L-108.12 -108.12A152.9 152.9 0 0 1 -69.42 -136.23L-50.35 -98.81A110.9 110.9 0 0 0 -78.42 -78.42Z" fill="#1b1a1a"/><path d="M-108.12 -108.12L-120.21 -120.21A170 170 0 0 1 -77.18 -151.47L-69.42 -136.23A152.9 152.9 0 0 0 -108.12 -108.12Z" fill="#d01c3a"/><path d="M-7.22 -14.17L-43.17 -84.73A95.1 95.1 0 0 1 -14.88 -93.93L-2.49 -15.70A15.9 15.9 0 0 0 -7.22 -14.17Z" fill="#f1e6cd"/><path d="M-43.17 -84.73L-50.35 -98.81A110.9 110.9 0 0 1 -17.35 -109.53L-14.88 -93.93A95.1 95.1 0 0 0 -43.17 -84.73Z" fill="#078560"/><path d="M-50.35 -98.81L-69.42 -136.23A152.9 152.9 0 0 1 -23.92 -151.02L-17.35 -109.53A110.9 110.9 0 0 0 -50.35 -98.81Z" fill="#f1e6cd"/><path d="M-69.42 -136.23L-77.18 -151.47A170 170 0 0 1 -26.59 -167.91L-23.92 -151.02A152.9 152.9 0 0 0 -69.42 -136.23Z" fill="#078560"/><circle r="21.0675" fill="#078560"/><circle r="9.275" fill="#d01c3a"/><circle r="171" fill="none" stroke="#121111" stroke-width="3"/></g></g><g transform="translate(193.17 50.0) rotate(-142) scale(.82)"><g fill="none" stroke="#121111" stroke-linejoin="round" stroke-linecap="round"><path d="M0 4V26" stroke-width="11"/><path d="M0 28V64" stroke-width="19"/><path d="M0 64V92" stroke-width="12"/><path d="M0 78L-24 97V130L0 117L24 130V97Z" stroke-width="7" fill="#121111"/></g>
 <path d="M0 0V28" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M0 28V64" stroke="#cfcac0" stroke-width="12" stroke-linecap="round"/><path d="M-6 36H6M-6 43H6M-6 50H6M-6 57H6" stroke="#6d675e" stroke-width="2.6"/><path d="M0 66V92" stroke="#fff" stroke-width="5"/>
 <path d="M0 78L-24 97V130L0 117L24 130V97Z" fill="#d01c3a"/><path d="M0 78L24 97V130L0 117Z" fill="#000" opacity=".22"/></g></svg>`;
@@ -536,6 +566,22 @@ function route(n, hand = 3, out = 'D') {
   const leave = [32, 16, 8, 4, 2].find(k => k < n);
   return ['S' + (n - leave), 'D' + leave / 2];
 }
+/** How likely you are to hit each double, going by your darts so far. Pulled towards your overall rate until there are enough. */
+let mineAt = -1, mineDbl = null;
+function myDoubles() {
+  const size = Math.floor(sum(Object.values(log).map(t => t.length)) / 240); if (size === mineAt && mineDbl) return mineDbl; mineAt = size;
+  const box = strengths(0).dbl, all = Object.values(box), base = (sum(all.map(e => e.h)) + 6) / (sum(all.map(e => e.t)) + 30);
+  return mineDbl = { p: n => ((box[n]?.h || 0) + base * 15) / ((box[n]?.t || 0) + 15), known: n => (box[n]?.t || 0) >= 18 };
+}
+/** The usual checkout, unless another with the same number of darts leaves a double you hit a lot more often. */
+function myRoute(n, hand, out, mine) {
+  const std = route(n, hand, out); if (!mine || out === 'S' || db.suit === false || std.length < 2 || std.length > hand || n > 170 || BOGEY.includes(n)) return std;
+  const me = myDoubles(), odds = v => v[0] === 'D' ? me.p(+v.slice(1)) : v === 'S25' ? .3 : v[0] === 'T' ? .2 : .7, rate = r => r.reduce((a, v) => a * odds(v), 1), isOut = k => (k <= 40 && k > 1 && k % 2 === 0) || k === 50;
+  const firsts = [...Array(20).keys()].map(i => 'S' + (i + 1)).concat(['S25', 'T20', 'T19', 'T18', 'T17', 'T16', 'T15', ...std.slice(0, -1)]), two = k => firsts.filter(f => isOut(k - value(f))).map(f => [f, 'D' + (k - value(f)) / 2]);
+  const all = std.length === 2 ? two(n) : [...new Set([std[0], 'T20', 'T19'])].filter(a => n > value(a)).flatMap(a => two(n - value(a)).map(q => [a, ...q]));
+  const best = all.filter(q => me.known(+q.at(-1).slice(1))).sort((a, b) => rate(b) - rate(a))[0];
+  if (!best || best.at(-1) === std.at(-1) || rate(best) < rate(std) * 1.25) return std; best.suits = true; return best;
+}
 /** Finishing on anything: the simplest way to nothing. */
 function easyRoute(n) {
   const one = k => k <= 20 && k > 0 ? 'S' + k : k === 25 ? 'S25' : k === 50 ? 'D25' : k % 3 === 0 && k <= 60 ? 'T' + k / 3 : k % 2 === 0 && k <= 40 && k > 0 ? 'D' + k / 2 : null;
@@ -550,7 +596,7 @@ const FINISHES = Array.from({ length: 169 }, (_, i) => i + 2).filter(n => !BOGEY
 /* =====================================================================
    GAMES: add a new one by adding an object here. The home screen,
    saving, undo, menu and keyboard shortcuts pick it up automatically.
-     id, name, blurb, how, lit, deep (stage colours), and an emblem in EMBLEMS (which beds to light)
+     id, name, blurb, how, tone (red, green or ink) for its colour, and an emblem in EMBLEMS (which beds to light)
      rec()      blank saved records        start(rec, prev)  new game state
      best(rec)  line for the home screen   act(g, rec, action, ...args)
      view(g, rec) -> {score, board, ctl}   recent(rec) -> {title, vals, low}
@@ -597,7 +643,7 @@ const warmAt = g => {
 /** One dart at a checkout. Returns 'win', 'bust' or 'ok' and updates the score and message. */
 function throwDart(g, v, game) {
   if (g.next) { g.visit = []; g.from = g.left; g.next = false; }
-  const wanted = route(g.left, 3 - g.visit.length)[0], left = g.left - (v === 'M' ? 0 : value(v));
+  const wanted = myRoute(g.left, 3 - g.visit.length, 'D', !guest)[0], left = g.left - (v === 'M' ? 0 : value(v));
   g.visit.push(v); g.darts++; countDarts(1); logDart(game, wanted, v);
   if (left === 0 && v[0] === 'D') { g.left = 0; g.tn = (g.tn || 0) + 1; return 'win'; }
   if (left < 2 && v !== 'M') { sound('miss'); g.left = g.from; g.next = true; g.tn = (g.tn || 0) + 1; g.msg = `Bust. Back to ${g.from}, no harm done.`; if (game === 'check') announce(`Bust. You require ${g.from}`); return 'bust'; }
@@ -611,7 +657,7 @@ function throwDart(g, v, game) {
 }
 /** The parts of the screen that Checkout and the ladder share. */
 function dartScreen(g) {
-  const hand = g.next ? 3 : 3 - g.visit.length, rt = g.P && needIn(g) ? [inDouble(g.left)] : g.left > (g.out === 'S' ? 180 : 170) ? ['T20'] : route(g.left, hand, g.out), aim = rt[0];
+  const hand = g.next ? 3 : 3 - g.visit.length, rt = g.P && needIn(g) ? [inDouble(g.left)] : g.left > (g.out === 'S' ? 180 : 170) ? ['T20'] : myRoute(g.left, hand, g.out, g.ids ? g.ids[g.turn] === 'me' : !(db.match?.mode === db.view && db.match.turn)), aim = rt[0];
   const ringOf = { S: ['s1', 's2'], D: ['d'], T: ['t'] };
   const isAim = (n, ring) => +aim.slice(1) === n && ringOf[aim[0]].includes(ring), code = (n, ring) => ring[0].toUpperCase() + n;
   const mult = db.mult || 'S';
@@ -619,7 +665,7 @@ function dartScreen(g) {
     <div class="nums">${[...Array(20).keys()].map(i => `<button class="key" data-act="dart:${mult}${i + 1}">${i + 1}</button>`).join('')}<button class="key w" data-act="dart:S25">25</button><button class="key w" data-act="dart:D25">Bull</button></div></div>`;
   return {
     slots: `<div class="slots">${[0, 1, 2].map(i => `<span class="slot ${g.visit[i] ? 'f' : ''}">${g.visit[i] ? say(g.visit[i]) : ''}</span>`).join('')}</div>`,
-    route: `<div class="route">Go for ${rt.map((d, i) => `<span class="${i >= hand ? 'later' : ''}">${say(d)}</span>`).join('')}</div>`,
+    route: `<div class="route">Go for ${rt.map((d, i) => `<span class="${i >= hand ? 'later' : ''}">${say(d)}</span>`).join('')}${rt.suits ? `<small>suits your ${say(rt.at(-1))}</small>` : ''}</div>`,
     board: db.keypad ? pad : board({
       seg: (n, ring) => ({ act: `dart:${code(n, ring)}`, cls: isAim(n, ring) ? 'aim pulse' : '', label: say(code(n, ring)) }),
       num: n => +aim.slice(1) === n ? 'aim' : ''
@@ -631,7 +677,7 @@ function dartScreen(g) {
 /* ----- people: you, your mates, and how each of them has done at match play ----- */
 const people = () => { if (!Array.isArray(db.people)) db.people = []; if (!db.people.some(p => p && p.id === 'me')) db.people.unshift({ id: 'me', name: '' }); return db.people; };
 const person = id => people().find(p => p.id === id);
-const nameOf = id => id === 'bot' ? 'Computer' : id === 'me' ? (db.name || '').trim() || 'You' : person(id)?.name || 'Guest';
+const nameOf = id => id === 'bot' ? (db.view === 'x01' && db.play.x01?.botName) || 'Computer' : /^bot\d$/.test(id) ? `Bot ${id[3]}` : id === 'past' ? `Past ${(db.name || '').trim() || 'you'}` : id === 'me' ? (db.name || '').trim() || 'You' : person(id)?.name || 'Guest';
 const statsOf = id => { const p = person(id); return p.x ||= { by: {}, hiCo: 0, top: 0, n180: 0, co: [0, 0], won: 0, lost: 0, vs: {}, hist: [] }; };
 const avg = (pts, darts) => darts ? pts / darts * 3 : 0;
 const one = n => (Math.round(n * 10) / 10).toFixed(1);
@@ -668,8 +714,8 @@ function endVisit(g, pts, darts, how, detail = '') {
   p.darts += darts; p.ld += darts; p.pts += pts; p.left = from - pts;
   if (pts === 180) p.n180++; else if (pts >= 140) p.n140++; else if (pts >= 100) p.n100++;
   const shut = needIn(g); p.last = how === 'bust' ? 'Bust' : shut ? 'not in' : String(pts); g.visit = []; g.next = false; g.tn = (g.tn || 0) + 1;
-  g.msg = `${who} ${who === 'You' ? 'scored' : 'scores'} ${pts}${detail}.`; if (how === 'bust') g.msg = `Bust${human ? '' : ' for the computer'}. Back to ${from}.`; else if (shut) g.msg = `${who} still ${who === 'You' ? 'need' : 'needs'} a double to start${detail}.`;
-  if (human) { sound(pts ? 'hit' : 'miss'); announce(how === 'bust' ? 'Bust' : pts === 180 ? '180' : pts ? String(pts) : shut ? 'Not in' : 'No score'); } else announce(how === 'bust' ? 'Computer busts' : shut ? 'Computer, not in' : `Computer, ${pts}`);
+  g.msg = `${who} ${who === 'You' ? 'scored' : 'scores'} ${pts}${detail}.`; if (how === 'bust') g.msg = `Bust${human ? '' : ` for ${g.botName || 'the computer'}`}. Back to ${from}.`; else if (shut) g.msg = `${who} still ${who === 'You' ? 'need' : 'needs'} a double to start${detail}.`;
+  if (human) { sound(pts ? 'hit' : 'miss'); announce(how === 'bust' ? 'Bust' : pts === 180 ? '180' : pts ? String(pts) : shut ? 'Not in' : 'No score'); } else announce(g.botName ? `${who}, ${how === 'bust' ? 'bust' : shut ? 'not in' : pts || 'no score'}` : how === 'bust' ? 'Computer busts' : shut ? 'Computer, not in' : `Computer, ${pts}`);
   if (human) {
     const x = statsOf(id); x.top = Math.max(x.top || 0, pts); if (pts === 180) { x.n180++; shout(180, 'Maximum'); }
     if (how === 'win' && from > p.hi) p.hi = from;
@@ -683,15 +729,24 @@ function toThrow(g) {
   if (g.ids[g.turn] !== 'bot' && g.wasOut) announce(`${nameOf(g.ids[g.turn])}, you require ${p.left}`);
 }
 /* The computer waits for you to collect your darts, then throws one at a time. botWatch() is called after every redraw. */
+/** The average the computer plays at. "Keeps pace" follows your last five matches. */
+const pace = () => { const h = statsOf('me').hist.slice(-5); return h.length ? Math.round(Math.max(20, Math.min(87, sum(h.map(q => q.a)) / h.length + 1))) : 40; };
+const levelOf = v => v === 'auto' ? pace() : +v || 45;
+/** Playing your past self: the next visit from that match, or null once it runs out and the computer has to improvise. */
+function ghostVisit(g) {
+  const leg = g.ghost?.length && g.ghost[(g.legNo || 0) % g.ghost.length], t = leg && leg.split(' ')[g.vis.filter(q => q.i === g.turn).length], q = t && /^(\d+)([bw]?)(\d?)$/.exec(t); if (!q) return null;
+  const pts = +q[1], win = q[2] === 'w'; if (win ? pts !== g.from : g.from - pts < 2 && q[2] !== 'b') return null; return { pts, n: win ? +q[3] || 3 : 3, how: win ? 'win' : q[2] === 'b' ? 'bust' : '' };
+}
 const BOT = { wait: 1600, dart: 550, look: 800, timer: 0, fast: !!window.__fast };
-const botUp = () => { const g = db.view === 'x01' && db.play.x01; return g && !g.done && g.ids[g.turn] === 'bot' ? g : null; };
+const isBot = id => /^bot/.test(id), botUp = () => { const g = db.play[db.view]; return g && !g.done && Array.isArray(g.ids) && isBot(g.ids[g.turn]) ? g : null; };
 function botWatch() {
   if (!botUp()) { clearTimeout(BOT.timer); BOT.timer = 0; return; }
   if (BOT.timer) return; const g = botUp();
   BOT.timer = setTimeout(() => { BOT.timer = 0; if (!botUp()) return; if ($('#dlg').open || document.hidden || camHold()) return botWatch(); run('bot'); }, g.shots?.over ? BOT.look : g.visit.length ? BOT.dart : BOT.wait);
 }
 function botStep(g) { // one dart, or once they're all in, the score
-  const p = g.P[g.turn], t = g.shots ||= { at: [], over: '' };
+  const p = g.P[g.turn], old = !g.shots && ghostVisit(g); if (old) { if (old.pts) p.in = true; return endVisit(g, old.pts, old.n, old.how); }
+  const t = g.shots ||= { at: [], over: '' };
   if (t.over) { const how = t.over === 'done' ? '' : t.over, seen = g.visit.map(say).join(', '), n = g.visit.length; g.shots = null; return endVisit(g, how === 'bust' ? 0 : g.from - g.left, how === 'win' ? n : 3, how, ` (${seen})`); }
   const shut = needIn(g), left = g.left, aim = shut ? inDouble(left) : left > 170 ? 'T20' : route(left, 3 - g.visit.length, g.out)[0], d = botDart(aim, wobble(g.bot)), v = d.seg;
   g.visit.push(v); t.at.push([Math.round(d.x), Math.round(d.y)]); sound(v === 'M' ? 'miss' : 'hit');
@@ -700,9 +755,16 @@ function botStep(g) { // one dart, or once they're all in, the score
     if (l === 0 && (g.out === 'S' || v[0] === 'D')) { t.over = 'win'; g.left = 0; } else if (l < 0 || (g.out !== 'S' && l < 2)) t.over = 'bust'; else g.left = l;
   }
   if (!t.over && g.visit.length === 3) t.over = 'done';
-  g.msg = 'Computer’s throw.';
+  g.msg = `${nameOf('bot')}’s throw.`;
+}
+/** Keep your visits, leg by leg, so you can play them back one day. */
+function keepLeg(g) { const me = g.ids.indexOf('me'); if (me < 0) return; g.legNo = (g.legNo || 0) + 1; (g.mine ||= []).push((g.vis || []).filter(q => q.i === me).map(q => q.h === 'win' ? `${q.s}w${q.n}` : q.h === 'bust' ? '0b' : String(q.s)).join(' ')); }
+function keepMatch(g, a) {
+  const all = db.past ||= []; all.push({ d: today(), s: recKey(g), o: g.out, a, l: (g.mine || []).slice(0, 40) });
+  if (all.length > 40) { const top = {}; all.forEach(q => { if (!top[q.s] || q.a > top[q.s].a) top[q.s] = q; }); all.splice(all.findIndex(q => top[q.s] !== q), 1); }
 }
 function legWon(g, i) {
+  keepLeg(g);
   const p = g.P[i], solo = g.ids.length === 1, who = nameOf(g.ids[i]), need = solo ? g.legs : Math.ceil(g.legs / 2);
   p.legs++; p.leg = p.leg ? Math.min(p.leg, p.ld) : p.ld; let what = 'leg';
   if (p.legs >= need) { p.sets++; what = 'set'; if (solo || p.sets >= Math.ceil(g.sets / 2)) return matchWon(g, i); g.P.forEach(q => { q.legs = 0; }); g.setStart = (g.setStart + 1) % g.ids.length; g.starter = g.setStart; }
@@ -714,7 +776,7 @@ function legWon(g, i) {
 function matchWon(g, i) {
   g.done = true; g.win = i; g.left = 0; g.best = {}; announce(`Game shot, and the match, ${nameOf(g.ids[i])}`);
   g.ids.forEach((id, k) => {
-    if (id === 'bot') return; const p = g.P[k], x = statsOf(id), a = avg(p.pts, p.darts), b = x.by[recKey(g)] ||= { n: 0, avg: 0, leg: 0 }, foe = g.ids[1 - k], new1 = [];
+    if (id === 'bot') return; const p = g.P[k], x = statsOf(id), a = avg(p.pts, p.darts), b = x.by[recKey(g)] ||= { n: 0, avg: 0, leg: 0 }, foe = g.ids[1 - k] === 'bot' ? g.kind || 'bot' : g.ids[1 - k], new1 = []; if (id === 'me') keepMatch(g, Math.round(a * 10) / 10);
     if (b.avg && a > b.avg) new1.push('average'); b.avg = Math.max(b.avg, Math.round(a * 100) / 100); b.n++;
     if (p.leg) { if (b.leg && p.leg < b.leg) new1.push('leg'); b.leg = b.leg ? Math.min(b.leg, p.leg) : p.leg; }
     x.co = [x.co[0] + p.coH, x.co[1] + p.coV];
@@ -722,19 +784,49 @@ function matchWon(g, i) {
     x.hist.push({ d: today(), s: recKey(g), a: Math.round(a * 10) / 10, h: p.coH, c: p.coV, o: foe || '', w: foe ? (k === i ? 1 : -1) : 0 }); if (x.hist.length > 300) x.hist.shift();
     g.best[id] = new1;
   });
+  if (g.cup) cupResult(g.ids[i] === 'me');
   sound('win'); if (g.ids[i] !== 'bot' || Object.values(g.best).some(b => b.length)) party();
+}
+
+/* ----- Cricket and Killer: several people on one board, with the computer making up the numbers if you like ----- */
+const CRICKET = [20, 19, 18, 17, 16, 15, 25];
+const dartSlots = g => g.done ? '' : `<div class="slots left">${[0, 1, 2].map(i => `<span class="slot ${g.visit[i] ? 'f' : ''}">${g.visit[i] ? say(g.visit[i]) : ''}</span>`).join('')}</div>`;
+const shotMarks = g => (g.shots?.at || []).map(([x, y]) => `<g transform="translate(${(x * 167 / 170).toFixed(1)} ${(y * 167 / 170).toFixed(1)})"><circle r="8" fill="#fff" stroke="#161514" stroke-width="3.4"/><circle r="2.6" fill="#161514"/></g>`).join('') || ' ';
+const botKey = g => `<div class="row"><button class="key dark" disabled>${esc(nameOf(g.ids[g.turn]))}’s throw</button></div>`;
+function crewBot(m, g, r) { // one dart at a time, then a moment to look
+  const t = g.shots ||= { at: [], over: '' }; if (t.over) { g.shots = null; return crewNext(m, g, r, true); }
+  const d = botDart(m.aim(g), wobble(g.bot)); t.at.push([Math.round(d.x), Math.round(d.y)]); sound(m.hit(g, d.seg) ? 'hit' : 'miss'); if (g.done || g.visit.length === 3) t.over = 'done';
+}
+function crewNext(m, g, r, force) {
+  const who = nameOf(g.ids[g.turn]); if (!g.done && !force && g.visit.length < 3) return; g.tn++;
+  if (g.done) { g.shots = null; m.over(g, r); announce(g.ids.length > 1 ? `Game shot, and the match${/^bot\d/.test(g.ids[g.win]) ? '' : `, ${who}`}` : 'Well done'); sound('win'); if (!isBot(g.ids[g.win])) party(); return; }
+  const seen = g.visit.map(say).join(', '), last = g.msg; g.visit = []; do g.turn = (g.turn + 1) % g.ids.length; while (g.P[g.turn].l === 0);
+  const next = nameOf(g.ids[g.turn]); if (g.ids.length > 1) { g.msg = m.id === 'killer' && !/Miss|Not one/.test(last) ? last : `${who}: ${seen}.`; if (!isBot(g.ids[g.turn])) announce(`${next} to throw`); }
+}
+function crewSetup(id, note = '') {
+  const m = MODES.find(q => q.id === id), c = db.crew = { ids: [], bots: 1, bot: 45, name: '', ...db.crew, game: id }; c.ids = c.ids.filter(q => person(q)); const mates = people().filter(p => p.id !== 'me');
+  while (c.ids.length + c.bots + 1 > m.crew) if (c.bots) c.bots--; else c.ids.pop(); const total = c.ids.length + c.bots + 1;
+  sheet(`<h2>${m.name}</h2><h3>Who’s playing with you?</h3>${mates.length ? `<div class="picks">${mates.map(p => `<button class="key alt sm" data-act="crewtog:${p.id}" aria-pressed="${c.ids.includes(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
+    <div class="row add"><input id="crewname" maxlength="12" autocomplete="off" aria-label="Add a player" placeholder="Add someone">${key('crewadd', 'Add', '', 'alt sm')}</div>
+    <h3>Computer players</h3><div class="chips">${[0, 1, 2, 3].map(n => `<button class="key alt sm" data-act="crewbots:${n}" aria-pressed="${c.bots === n}">${n || 'None'}</button>`).join('')}</div>${c.bots ? `<h3>How good are they?</h3>${levelKeys('crewlvl', c.bot)}` : ''}
+    <p role="status">${note ? `<b>${note}</b>` : total < (m.most || 1) ? 'You need at least one other player.' : total === 1 ? 'On your own, it counts how many darts you take.' : `${total} playing: ${[nameOf('me'), ...c.ids.map(nameOf), ...(c.bots ? [c.bots > 1 ? `${c.bots} computers` : 'the computer'] : [])].map(esc).join(', ')}.`}</p>
+    <div class="row">${key('close', 'Cancel', '', 'alt')}${key('crewgo', 'Game on')}</div>`);
+}
+function crewStart() {
+  const c = db.crew, m = MODES.find(q => q.id === c.game), ids = ['me', ...c.ids, ...(c.bots === 1 ? ['bot'] : Array.from({ length: c.bots }, (_, i) => 'bot' + (i + 1)))]; if (ids.length < (m.most || 1)) return crewSetup(c.game, 'You need at least one other player.');
+  if (mode()) SYSTEM.home(); clearFx(); db.play[m.id] = m.start(rec(m), { ids, bot: levelOf(c.bot), auto: c.bot === 'auto' }); db.view = m.id; undoStack = []; popped = null; closeSheet(); awake(); scrollTo(0, 0); if (cam.on) camNext();
 }
 
 const MODES = [
 {
-  id: 'x01', name: 'Match play', lit: '#746e65', deep: '#2e2b28', wide: true,
+  id: 'x01', name: 'Match play', tone: 'ink', wide: true,
   blurb: '501, 301 and more, against a mate, the computer or the clock',
   how: 'Score down from your starting number to exactly 0. With double out, the last dart has to be a double or the bull. With double in, nothing counts until you hit a double, so type only what you scored from that dart on, or 0 if you didn’t get in. Type your visit total, or switch to Darts and tap each one. The throw swaps every leg. Averages are for three darts. Checkout percentage is how often you finish when you start a visit on a score you could take out.',
   cam: (g, s) => 'dart:' + s,
   rec: () => ({ log: [] }),
   start(r, p) { // a rematch swaps who throws first
     const c = p || { start: 501, inn: 'S', out: 'D', legs: 1, sets: 1, ids: ['me'], bot: 0, first: 0 }, first = p && p.P ? (p.first + 1) % p.ids.length : c.first || 0;
-    const g = { start: c.start, inn: c.inn || 'S', out: c.out, legs: c.legs, sets: c.sets, ids: [...c.ids], bot: c.bot, first, starter: first, setStart: first, turn: first, P: c.ids.map(() => seat(c.start)), visit: [], next: false, tn: 0, done: false, msg: '' };
+    const g = { start: c.start, inn: c.inn || 'S', out: c.out, legs: c.legs, sets: c.sets, ids: [...c.ids], bot: c.auto ? pace() : c.bot, auto: !!c.auto, kind: c.kind || '', botName: c.botName || '', ghost: c.ghost || null, cup: c.cup || 0, first, starter: first, setStart: first, turn: first, P: c.ids.map(() => seat(c.start)), visit: [], next: false, tn: 0, done: false, msg: '' };
     toThrow(g); callNext = ''; g.msg = g.tn ? g.msg : `${nameOf(g.ids[first])} to throw first.`; return g;
   },
   best() { const x = statsOf('me'), k = Object.keys(x.by).sort((a, b) => x.by[b].n - x.by[a].n)[0], g = db.play.x01; return g && !g.done ? 'Match in progress' : k ? `Best ${recName(k)} average ${one(x.by[k].avg)}${x.hiCo ? `, highest checkout ${x.hiCo}` : ''}` : 'Set up your first match'; },
@@ -743,7 +835,7 @@ const MODES = [
     if (g.done) return; if (a === 'bot') return botStep(g); if (g.ids[g.turn] === 'bot') return; const id = g.ids[g.turn]; guest = id !== 'me'; guestName = guest ? nameOf(id) : null; db.typed = '';
     if (a === 'visit') { countDarts(+k); if (+v || how === 'bust') g.P[g.turn].in = true; endVisit(g, +v, +k, how || (g.from - v === 0 ? 'win' : '')); }
     if (a === 'dart') {
-      const shut = needIn(g), lit = +v.slice(1), aim = shut ? inDouble(g.left) : g.left <= 170 ? route(g.left, 3 - g.visit.length, g.out)[0] : [19, 3, 7, 17].includes(lit) ? 'T19' : 'T20'; // early on, go by where it landed
+      const shut = needIn(g), lit = +v.slice(1), aim = shut ? inDouble(g.left) : g.left <= 170 ? myRoute(g.left, 3 - g.visit.length, g.out, id === 'me')[0] : [19, 3, 7, 17].includes(lit) ? 'T19' : 'T20'; // early on, go by where it landed
       countDarts(1); logDart('x01', aim, v); g.visit.push(v); if (shut && v[0] === 'D') g.P[g.turn].in = true;
       const left = g.left - (v === 'M' || (shut && v[0] !== 'D') ? 0 : value(v)), any = g.out === 'S';
       if (left === 0 && (any || v[0] === 'D')) endVisit(g, g.from, g.visit.length, 'win');
@@ -755,14 +847,14 @@ const MODES = [
   view(g) {
     const solo = g.ids.length === 1, d = g.done ? null : dartScreen(g), bot = !g.done && g.ids[g.turn] === 'bot', byDart = !bot && (cam.on || db.entry === 'dart' || g.visit.length > 0);
     const card = (id, i) => { const who = esc(nameOf(id)); const p = g.P[i], on = i === g.turn && !g.done; return `<div class="${on || solo ? 'on' : ''}"><div class="who"><span>${who}</span><span>${solo ? `Leg ${Math.min(g.legs, p.legs + 1)} of ${g.legs}` : `${g.sets > 1 ? `${p.sets} set${p.sets === 1 ? '' : 's'}, ` : ''}${plural(p.legs, 'leg')}`}</span></div>
-      <div class="num" data-pop="${on ? g.left : p.left}">${on ? g.left : p.left}</div><p>Average ${one(avg(p.pts, p.darts))}${p.last ? `, last ${p.last}` : ''}${needIn(g, i) && !g.done ? '<br>Double to start' : ''}${id === 'bot' ? `<span class="lvl"><br>Plays at ${g.bot}</span>` : ''}</p></div>`; };
+      <div class="num" data-pop="${on ? g.left : p.left}">${on ? g.left : p.left}</div><p>Average ${one(avg(p.pts, p.darts))}${p.last ? `, last ${p.last}` : ''}${needIn(g, i) && !g.done ? '<br>Double to start' : ''}${id === 'bot' ? `<span class="lvl"><br>${g.kind === 'past' ? `Averaged ${g.bot} then` : `Plays at ${g.bot}`}</span>` : ''}</p></div>`; };
     const t = db.typed || '', total = `<div class="tot"><div class="typed"><output aria-label="Visit total" aria-live="polite">${t || '<span style="opacity:.45">Total</span>'}</output></div>
       <div class="quick">${[26, 41, 45, 60, 81, 85, 100, 140].map(n => `<button class="key" data-act="xgo:${n}">${n}</button>`).join('')}</div>
       <div class="digits">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key lite" data-act="xkey:${n}" data-key="${n}">${n}</button>`).join('')}<button class="key" data-act="xdel" data-key="Delete" aria-label="Delete last digit">Del</button><button class="key lite" data-act="xkey:0" data-key="0">0</button><button class="key" data-act="xgo:180">180</button></div></div>`;
     return {
       score: `<div class="x01"><div class="xp">${g.ids.map(card).join('')}</div>${g.done ? '' : bot ? d.slots : byDart ? `${d.slots}${needIn(g) || canOut(g.left, g.out) ? d.route : ''}` : !needIn(g) && canOut(g.left, g.out) ? d.route : ''}</div>`,
       board: g.done ? board() : bot ? board({ extra: (g.shots?.at || []).map(([x, y]) => `<g transform="translate(${(x * 167 / 170).toFixed(1)} ${(y * 167 / 170).toFixed(1)})"><circle r="8" fill="#fff" stroke="#131211" stroke-width="3.4"/><circle r="2.6" fill="#131211"/></g>`).join('') || ' ' }) : byDart ? d.board : total,
-      ctl: g.done ? key('new', 'Rematch', '', 'hot') : bot ? '<div class="row"><button class="key dark" disabled>Computer’s throw</button></div>' : byDart ? `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('keypad', db.keypad ? 'Board' : 'Keypad')}${cam.on ? '' : key('entry', 'Totals')}</div>` : `<div class="row">${key('xbust', 'Bust', '', 'dark')}${key('xenter', 'Enter', '', 'hot', 'Enter')}${key('entry', 'Darts')}</div>`
+      ctl: g.done ? (g.cup ? key('cup', 'Tournament', '', 'hot') : key('new', 'Rematch', '', 'hot')) : bot ? `<div class="row"><button class="key dark" disabled>${esc(nameOf('bot'))}’s throw</button></div>` : byDart ? `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('keypad', db.keypad ? 'Board' : 'Keypad')}${cam.on ? '' : key('entry', 'Totals')}</div>` : `<div class="row">${key('xbust', 'Bust', '', 'dark')}${key('xenter', 'Enter', '', 'hot', 'Enter')}${key('entry', 'Darts')}</div>`
     };
   },
   result(g) {
@@ -771,11 +863,93 @@ const MODES = [
     return `${tags}<h2>${solo ? 'All done' : who === 'You' ? 'You win' : `${esc(who)} wins`}</h2>
       <table class="res"><thead><tr><th>${g.start}, ${g.inn === 'D' ? (g.out === 'S' ? 'double in' : 'double in and out') : g.out === 'S' ? 'any finish' : 'double out'}</th>${g.ids.map(id => `<th>${esc(nameOf(id))}</th>`).join('')}</tr></thead><tbody>
       ${solo ? row('Darts thrown', p => p.darts) : row(g.sets > 1 ? 'Sets' : 'Legs', p => g.sets > 1 ? p.sets : p.legs)}${row('Average', p => one(avg(p.pts, p.darts)))}${row('Highest checkout', p => p.hi || '0')}${row('Checkouts', p => `${p.coH}/${p.coV}`)}${row('Best leg, darts', p => p.leg || 'None')}${row('180s', p => p.n180)}${row('100 or more', p => p.n100 + p.n140 + p.n180)}</tbody></table>
-      <div class="row">${key('new', solo ? 'Go again' : 'Rematch')}${key('xsetup', 'Change', '', 'alt')}${key('home', 'Home', '', 'alt')}</div>`;
+      <div class="row">${g.cup ? key('cup', g.ids[g.win] === 'me' && db.cup?.state === 'on' ? 'Next round' : 'Tournament') : key('new', solo ? 'Go again' : 'Rematch') + key('xsetup', 'Change', '', 'alt')}${key('home', 'Home', '', 'alt')}</div>`;
   }
 },
 {
-  id: 'warm', name: 'Warm up', lit: '#746e65', deep: '#2e2b28', timer: true,
+  id: 'cricket', name: 'Cricket', tone: 'green', crew: 4, against: true,
+  blurb: 'Close 15 to 20 and the bull before they do',
+  how: 'Only 15 to 20 and the bull count. Hit a number three times to close it: a double is two hits, a treble is three. Once you’ve closed a number, every extra hit scores its value until everyone else has closed it too. To win, close everything and have at least as many points as anyone else. Tap where each dart lands, or Next if the rest missed.',
+  cam: (g, s) => 'dart:' + s,
+  rec: () => ({ won: 0, lost: 0, best: 0, log: [] }),
+  start(r, p) {
+    const c = p || { ids: ['me'], bot: 45 }, first = p?.P ? (p.first + 1) % p.ids.length : 0, g = { ids: [...c.ids], bot: c.auto ? pace() : c.bot, auto: !!c.auto, first, turn: first, P: c.ids.map(() => ({ m: {}, pts: 0, darts: 0, marks: 0 })), visit: [], tn: 0, done: false, msg: '' };
+    g.msg = c.ids.length > 1 ? `${nameOf(g.ids[first])} to throw first.` : 'Close them all in as few darts as you can.'; return g;
+  },
+  best: r => db.play.cricket && !db.play.cricket.done ? 'Game in progress' : r.won + r.lost ? `Won ${r.won} of ${r.won + r.lost}` : r.best ? `Closed out in ${r.best} darts` : 'No games yet',
+  recent: () => ({ title: '', vals: [] }),
+  hit(g, v) {
+    const p = g.P[g.turn], n = +v.slice(1), k = v === 'M' ? 0 : { S: 1, D: 2, T: 3 }[v[0]]; p.darts++; g.visit.push(v); if (!k || !CRICKET.includes(n)) return 0;
+    const had = p.m[n] || 0, add = Math.min(k, 3 - had), extra = k - add, open = g.P.some((q, i) => i !== g.turn && (q.m[n] || 0) < 3); p.m[n] = had + add; if (extra && open) p.pts += extra * n; const got = add + (open ? extra : 0); p.marks += got;
+    if (CRICKET.every(c => p.m[c] === 3) && g.P.every(q => q.pts <= p.pts)) { g.done = true; g.win = g.turn; }
+    return got;
+  },
+  aim(g) { // the computer closes from the top, and scores first if it's behind
+    const p = g.P[g.turn], behind = g.P.some((q, i) => i !== g.turn && q.pts > p.pts), score = CRICKET.find(n => p.m[n] === 3 && g.P.some((q, i) => i !== g.turn && (q.m[n] || 0) < 3)), next = CRICKET.find(n => (p.m[n] || 0) < 3), n = (behind && score && (g.visit.length < 2 || !next)) ? score : next || score || 20; return n === 25 ? 'D25' : 'T' + n;
+  },
+  act(g, r, a, v) {
+    if (g.done || (a !== 'bot' && isBot(g.ids[g.turn]))) return; if (a === 'bot') return crewBot(this, g, r); if (a !== 'dart' && a !== 'pass') return;
+    guest = g.ids[g.turn] !== 'me'; const list = a === 'pass' ? Array(3 - g.visit.length).fill('M') : [v]; countDarts(list.length);
+    for (const q of list) { const got = this.hit(g, q); sound(got ? 'hit' : 'miss'); g.msg = got ? `${got === 1 ? 'One mark' : got + ' marks'} on ${numName(+q.slice(1))}.` : 'Nothing there. Next one.'; }
+    guest = false; crewNext(this, g, r);
+  },
+  over(g, r) { const me = g.ids.indexOf('me'); if (g.ids.length === 1) { const d = g.P[0].darts; g.beat = !!r.best && d < r.best; g.old = r.best; if (!r.best || d < r.best) r.best = d; r.log.push(d); } else r[g.win === me ? 'won' : 'lost']++; },
+  view(g) {
+    const solo = g.ids.length === 1, bot = botUp(), p = g.P[g.turn], live = n => (p.m[n] || 0) < 3 || (!solo && g.P.some((q, i) => i !== g.turn && (q.m[n] || 0) < 3)), mark = k => k ? `<svg viewBox="0 0 24 24" aria-label="${plural(k, 'mark')}"><path d="M5 19L19 5${k > 1 ? 'M5 5l14 14' : ''}"/>${k > 2 ? '<circle cx="12" cy="12" r="10"/>' : ''}</svg>` : '';
+    return {
+      score: `<table class="crk num" data-pop="${p.pts}"><thead><tr><th></th>${CRICKET.map(n => `<th>${n === 25 ? 'B' : n}</th>`).join('')}</tr></thead><tbody>${g.ids.map((id, i) => `<tr class="${i === g.turn && !g.done ? 'on' : ''}"><th><span>${esc(nameOf(id))}</span><b>${solo ? g.P[i].darts : g.P[i].pts}</b></th>${CRICKET.map(n => `<td>${mark(g.P[i].m[n] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>${dartSlots(g)}`,
+      board: bot ? board({ extra: shotMarks(g) }) : board({ seg: (n, ring) => ({ cls: CRICKET.includes(n) && live(n) ? '' : 'dim', act: g.done ? '' : `dart:${ring[0].toUpperCase()}${n}`, label: say(ring[0].toUpperCase() + n) }), num: n => CRICKET.includes(n) && live(n) ? '' : 'dim' }),
+      ctl: g.done ? key('new', 'Rematch', '', 'hot') : bot ? botKey(g) : `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('pass', 'Next', g.visit.length ? 'the rest missed' : 'all three missed', '', 'Enter')}</div>`
+    };
+  },
+  result(g) {
+    const solo = g.ids.length === 1, who = nameOf(g.ids[g.win]); return `${g.beat ? `<div class="tag">New best. ${wellDone()}</div>` : ''}<h2>${solo ? 'All closed' : who === 'You' ? 'You win' : `${esc(who)} wins`}</h2>${solo ? `<div class="huge">${g.P[0].darts}</div><p><b>darts.</b> ${g.beat ? `Down from ${g.old}.` : g.old ? `Your best is ${Math.min(g.old, g.P[0].darts)}.` : 'That’s your first mark.'}</p>` : `<table class="res"><thead><tr><th></th><th>Points</th><th>Marks a visit</th></tr></thead><tbody>${g.ids.map((id, i) => `<tr><td>${esc(nameOf(id))}</td><td>${g.P[i].pts}</td><td>${one(g.P[i].darts ? g.P[i].marks / g.P[i].darts * 3 : 0)}</td></tr>`).join('')}</tbody></table>`}
+      <div class="row">${key('new', solo ? 'Go again' : 'Rematch')}${key('crewset:cricket', 'Change', '', 'alt')}${key('home', 'Home', '', 'alt')}</div>`;
+  }
+},
+{
+  id: 'killer', name: 'Killer', tone: 'red', crew: 8, against: true, most: 2,
+  blurb: 'Guard your double, take everyone else’s. Up to eight players',
+  how: 'Everyone gets a number and three lives. First hit your own double, which makes you a killer. From then on, hit someone else’s double to take one of their lives. Lose all three and you’re out. The last one standing wins. The lit doubles are the ones worth aiming at.',
+  cam: (g, s) => 'dart:' + s,
+  rec: () => ({ won: 0, lost: 0, log: [] }),
+  start(r, p) {
+    const c = p || { ids: ['me', 'bot'], bot: 45 }, first = p?.P ? (p.first + 1) % p.ids.length : 0, nums = [...Array(20).keys()].map(i => i + 1).sort(() => Math.random() - .5);
+    return { ids: [...c.ids], bot: c.auto ? pace() : c.bot, auto: !!c.auto, first, turn: first, P: c.ids.map((_, i) => ({ n: nums[i], k: false, l: 3 })), visit: [], tn: 0, done: false, msg: `${nameOf(c.ids[first])} to throw first, at double ${nums[first]}.` };
+  },
+  best: r => db.play.killer && !db.play.killer.done ? 'Game in progress' : r.won + r.lost ? `Won ${r.won} of ${r.won + r.lost}` : 'No games yet',
+  recent: () => ({ title: '', vals: [] }),
+  options: g => g.tn || g.visit.length ? '' : key('shuffle', 'Deal new numbers', '', 'alt sm'),
+  hit(g, v) {
+    const p = g.P[g.turn], who = nameOf(g.ids[g.turn]), n = +v.slice(1); g.visit.push(v); g.msg = v === 'M' ? 'Missed.' : `${say(v)}. Not one of the doubles.`; if (v[0] !== 'D') return 0;
+    const i = g.P.findIndex(q => q.n === n && q.l > 0); if (i < 0) return 0;
+    if (i === g.turn) { if (p.k) { g.msg = 'Your own double. No harm done.'; return 0; } p.k = true; g.msg = `${who} ${who === 'You' ? 'are' : 'is'} a killer.`; return 1; }
+    const them = nameOf(g.ids[i]); if (!p.k) { g.msg = `That’s ${them}’s, but it only counts once you’ve hit D${p.n}.`; return 0; }
+    g.P[i].l--; g.msg = g.P[i].l ? `${them} ${them === 'You' ? 'lose' : 'loses'} a life. ${g.P[i].l} left.` : `${them} ${them === 'You' ? 'are' : 'is'} out.`; if (g.P.filter(q => q.l > 0).length === 1) { g.done = true; g.win = g.turn; } return 1;
+  },
+  aim(g) { const p = g.P[g.turn]; if (!p.k) return 'D' + p.n; return 'D' + g.P.filter((q, i) => i !== g.turn && q.l > 0).sort((a, b) => (b.k - a.k) || a.l - b.l)[0].n; }, // other killers first
+  act(g, r, a, v) {
+    if (a === 'shuffle') { if (!g.tn && !g.visit.length) Object.assign(g, this.start(r, { ids: g.ids, bot: g.bot, auto: g.auto })); closeSheet(); return; }
+    if (g.done || (a !== 'bot' && isBot(g.ids[g.turn]))) return; if (a === 'bot') return crewBot(this, g, r); if (a !== 'dart' && a !== 'pass') return;
+    guest = g.ids[g.turn] !== 'me'; const p = g.P[g.turn], list = a === 'pass' ? Array(3 - g.visit.length).fill('M') : [v]; countDarts(list.length);
+    for (const q of list) { if (!p.k) logDart('killer', 'D' + p.n, q); sound(this.hit(g, q) ? 'hit' : 'miss'); }
+    guest = false; crewNext(this, g, r);
+  },
+  over(g, r) { r[g.ids[g.win] === 'me' ? 'won' : 'lost']++; },
+  view(g) {
+    const bot = botUp(), p = g.P[g.turn], hot = g.done ? [] : p.k ? g.P.filter((q, i) => i !== g.turn && q.l > 0).map(q => q.n) : [p.n], own = Object.fromEntries(g.P.filter(q => q.l > 0).map(q => [q.n, 1])), seg = (n, ring) => ({ cls: ring === 'd' && hot.includes(n) ? 'aim' : ring === 'd' && own[n] ? '' : 'dim', act: g.done || bot ? '' : `dart:${ring[0].toUpperCase()}${n}`, label: say(ring[0].toUpperCase() + n) });
+    return {
+      score: `<div class="kill n${g.ids.length > 4 ? 4 : g.ids.length} num" data-pop="${g.turn}">${g.ids.map((id, i) => { const q = g.P[i]; return `<div class="${i === g.turn && !g.done ? 'on' : ''}${q.l ? '' : ' gone'}"><span>${esc(nameOf(id))}</span><b>D${q.n}</b><i aria-label="${q.l ? plural(q.l, 'life').replace('lifes', 'lives') : 'Out'}">${[0, 1, 2].map(k => `<u class="${k < q.l ? 'f' : ''}"></u>`).join('')}</i><em>${!q.l ? 'Out' : q.k ? 'Killer' : 'Not yet'}</em></div>`; }).join('')}</div>${dartSlots(g)}`,
+      board: board({ seg, num: n => hot.includes(n) ? 'aim' : own[n] ? '' : 'dim', extra: bot ? shotMarks(g) : '' }),
+      ctl: g.done ? key('new', 'Rematch', '', 'hot') : bot ? botKey(g) : `<div class="row">${key('dart:M', 'Miss', '', 'dark', 0)}${key('pass', 'Next', g.visit.length ? 'the rest missed' : 'all three missed', '', 'Enter')}</div>`
+    };
+  },
+  result(g) {
+    const who = nameOf(g.ids[g.win]); return `<h2>${who === 'You' ? 'You win' : `${esc(who)} wins`}</h2><p>Last one standing, with ${plural(g.P[g.win].l, 'life').replace('lifes', 'lives')} left.</p><div class="row">${key('new', 'Rematch')}${key('crewset:killer', 'Change', '', 'alt')}${key('home', 'Home', '', 'alt')}</div>`;
+  }
+},
+{
+  id: 'warm', name: 'Warm up', tone: 'ink', timer: true,
   blurb: 'A timer that keeps changing your target',
   how: 'Pick 10, 20 or 30 minutes and press Start. Every five minutes you get something different to work on, and the lit target moves every minute. It starts gently and always ends on doubles, with a different mix in between each time. Bored of a drill? Swap gives you a different one without losing any time. Skip jumps ahead, which makes the warm-up shorter. A bell tells you when to change, so leave the sound on. The timer pauses if you go back to the home screen.',
   rec: () => ({ done: 0, mins: 0, log: [] }),
@@ -814,7 +988,7 @@ const MODES = [
     ${`<div class="grid2">${MODES.filter(m => !m.timer).map(m => key('open:' + m.id, m.name)).join('')}</div>`}${key('new', 'Warm up again', '', 'alt sm')}`
 },
 {
-  id: 'lock', name: 'Lock On', lit: '#cf2340', deep: '#5e0d1d',
+  id: 'lock', name: 'Lock On', tone: 'red',
   blurb: 'Hit the same number again and again',
   how: 'Tap a number on the board to pick your target. Any part of it counts, doubles and trebles included. Tap +1 for each dart that hits, or +3 when all three do. The moment a dart misses, tap Missed and you’re back to 0. The small figures on the board are your best run on each number.',
   rec: () => ({ best: {}, log: [] }),
@@ -862,7 +1036,7 @@ const MODES = [
   }
 },
 {
-  id: 'check', name: 'Checkout', lit: '#0a8a65', deep: '#06402f',
+  id: 'check', name: 'Checkout', tone: 'green',
   blurb: 'Take out a random score, 170 or less',
   how: 'Get the score to exactly 0, finishing on a double or the bull. The yellow segment is your suggested next dart. Tap where each dart lands. If you bust, you go back to the score you had at the start of that visit, and the darts still count. Scores that can be done in one, two or three darts each keep their own best, so a 32 never competes with a 170.',
   cam: (g, s) => 'dart:' + s,
@@ -913,7 +1087,7 @@ const MODES = [
   }
 },
 {
-  id: 'ladder', name: 'Ladder', lit: '#746e65', deep: '#2e2b28',
+  id: 'ladder', name: 'Ladder', tone: 'ink',
   blurb: 'Climb from 41, nine darts a rung',
   how: 'Start on 41. You have three visits, so nine darts, to check out on a double or the bull. Do it and the score goes up by one. Run out of darts and it drops by one, but never below 41. A bust uses up the rest of that visit. Your place is kept between sessions, and your best is the highest score you’ve taken out.',
   cam: (g, s) => 'dart:' + s,
@@ -956,7 +1130,7 @@ const MODES = [
   }
 },
 {
-  id: 'barney', name: 'Barney', lit: '#cf2340', deep: '#5e0d1d',
+  id: 'barney', name: 'Barney', tone: 'red',
   blurb: '1 to 20, three darts at each',
   how: 'Work round the board from 1 to 20 with three darts at each number. A single scores 1, a double 2 and a treble 3. Only the number you’re on counts. The most you can score is 180. Tap the button for each dart, or tap the lit number on the board.',
   cam: (g, s) => 'pts:' + (s !== 'M' && +s.slice(1) === g.hits.length ? { S: 1, D: 2, T: 3 }[s[0]] : 0),
@@ -1007,7 +1181,34 @@ const MODES = [
   }
 },
 {
-  id: 'bob', name: 'Bob’s 27', lit: '#0a8a65', deep: '#06402f',
+  id: 'press', name: 'Pressure', tone: 'ink',
+  blurb: 'One visit at each finish, and they get harder',
+  how: 'You get a score and one visit to take it out, finishing on a double or the bull. Do it and the next one is harder. Miss and you lose a life. Three lives gone and it’s over. Levels 1 to 4 need just the double, 5 to 8 need two darts, and from there it climbs all the way to 170.',
+  cam: (g, s) => 'dart:' + s,
+  match: { rule: () => 'Take turns, one visit at a time, with three lives each. Whoever takes out the most wins.', score: g => g.lvl - 1, show: g => g.lvl - 1 },
+  rec: () => ({ best: 0, log: [] }),
+  target(l, last) { const q = l < 5 ? FINISHES.filter(n => par(n) === 1 && n <= 40) : l < 9 ? FINISHES.filter(n => n < 61 && par(n) === 2) : FINISHES.filter(n => { const [a, b] = l < 13 ? [61, 80] : l < 17 ? [81, 100] : l < 21 ? [101, 130] : [131, 170]; return n >= a && n <= b; }); return pick(q.filter(n => n !== last)); },
+  start() { const n = this.target(1); return { lvl: 1, lives: 3, left: n, from: n, visit: [], next: false, darts: 0, tn: 0, done: false, msg: `Three darts at ${n}. No second chances.` }; },
+  best: r => r.best ? `Most taken out ${r.best}` : 'No best yet. Set the first one.',
+  recent: r => ({ title: 'Finishes taken out, last few games', vals: r.log }),
+  act(g, r, a, v) {
+    if (a !== 'dart' || g.done) return; const was = g.from, res = throwDart(g, v, 'press'); if (res === 'ok' && !g.next) return;
+    if (res === 'win') { g.lvl++; g.hot = r.best && g.lvl - 1 > r.best && !g.party; if (g.hot) { g.party = true; shout(g.lvl - 1, 'Most you’ve ever taken out'); } else sound('win'); } else g.lives--;
+    if (!g.lives) {
+      const n = g.lvl - 1; g.done = true; g.total = n; g.old = r.best; g.beat = r.best > 0 && n > r.best; r.best = Math.max(r.best, n); r.log.push(n); announce(`Final score, ${n}`);
+      g.msg = g.beat ? `Up from ${g.old}. Ice in your veins.` : !g.old ? 'That’s your first mark.' : n === g.old ? 'Level with your best.' : `Your best is ${g.old}. Go again.`; sound(n ? 'win' : 'miss'); if (g.beat) party(); return;
+    }
+    const n = this.target(g.lvl, was); Object.assign(g, { left: n, from: n, visit: [], next: false });
+    g.msg = res === 'win' ? `${was} gone. ${g.lvl === 5 || g.lvl === 9 || g.lvl === 13 || g.lvl === 17 || g.lvl === 21 ? 'They get harder from here.' : 'Now this one.'}` : `${was} got away. ${plural(g.lives, 'life').replace('lifes', 'lives')} left.`; announce(res === 'win' ? `Checked out. You require ${n}` : `You require ${n}`);
+  },
+  view(g, r) {
+    if (g.done) return { score: `<div class="line"><div class="num">${g.total}</div><div class="side">Taken out<b>${g.total}</b></div></div>`, board: board(), ctl: key('new', 'Play again', '', 'hot') };
+    const d = dartScreen(g); return { score: `<div class="line"><div class="num" data-pop="${g.left}">${g.left}</div><div class="side">Level ${g.lvl}<b>${plural(g.lives, 'life').replace('lifes', 'lives')}</b>${r.best ? `Best ${r.best}` : 'One visit each'}${d.slots}</div></div>${d.route}`, board: d.board, ctl: d.ctl };
+  },
+  result(g) { return `${g.beat ? `<div class="tag">New best. ${wellDone()}</div>` : ''}<h2>Out of lives</h2><div class="huge">${g.total}</div><p><b>taken out.</b> ${g.msg}</p><div class="row">${key('new', 'Play again')}${key('home', 'Home', '', 'alt')}</div>`; }
+},
+{
+  id: 'bob', name: 'Bob’s 27', tone: 'green',
   blurb: 'Doubles under pressure',
   how: 'You start with 27 points. Throw three darts at double 1, then double 2, all the way to double 20 and the bull. Each hit adds what the double is worth, so double 5 is 10 points. If all three miss, you lose that amount once. Drop below 1 and you’re out. The most you can score is 1,437.',
   cam: (g, s) => s === 'D' + (g.d > 20 ? 25 : g.d), // Bob's 27 is scored a visit at a time, so this only says hit or not
@@ -1098,7 +1299,7 @@ function callerLoad() {
 /** Turn a sentence into recordings, or null if some of it isn't covered. */
 function toClips(text, at = caller.at) {
   const w = text.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean), out = [];
-  const names = new Set(['you', ...people().flatMap(p => nameOf(p.id).toLowerCase().replace(/[’']/g, '').split(/\s+/))]);
+  const names = new Set(['you', 'past', nameOf('bot').toLowerCase(), ...nameOf('bot').toLowerCase().split(' '), ...people().flatMap(p => nameOf(p.id).toLowerCase().replace(/[’']/g, '').split(/\s+/))]);
   const num = n => at[n] ? [String(n)] : at[Math.floor(n / 100) * 100] ? (n % 100 ? [`${Math.floor(n / 100) * 100}&`, String(n % 100)] : [String(n)]) : null;
   for (let i = 0; i < w.length;) {
     let hit = 0; for (let k = Math.min(6, w.length - i); k > 0 && !hit; k--) { const q = w.slice(i, i + k).join(' '); if (at[q] && !(k === 1 && /^\d+$/.test(q))) { out.push(q); hit = k; } }
@@ -1160,10 +1361,10 @@ function camDart(seg, x, y, others = [], sure = false) {
   if (bob) {
     cam.n++; line += a ? ', hit' : ', no'; voice = a ? 'hit' : 'no';
     if (cam.n >= 3) camBob(); else { sound(a ? 'hit' : 'miss'); render(); }
-  } else { camRun(a); d.snap = undoStack.at(-1); render(); }
+  } else { lastAim = ''; camRun(a); d.snap = undoStack.at(-1); spotAdd(d); render(); }
   if (match && !tight.length) voice = '';     // a match caller only gives the total, unless a dart was too close to call
   if (tight.length) voice += bob ? ', I think' : maybe;
-  if (callNext) voice += `${voice && '. '}${callNext}`; else if (g.visit && !g.done && !match) voice += `. ${g.left} left`;
+  if (callNext) voice += `${voice && '. '}${callNext}`; else if (g.visit && !g.done && !match && g.left) voice += `. ${g.left} left`;
   callNext = '';
   camSay(close.length ? `${line}? It’s close` : `Saw ${line}`); if (voice) speak(voice.replace('?.', '?'));
 }
@@ -1174,7 +1375,7 @@ function camOptions(m, g, seg, x, y, first = [], reach = 4) {
   return out.slice(0, 4);
 }
 /** Bob's 27 goes in as one visit. */
-function camBob() { const all = cam.seen; camRun('bob:' + all.filter(d => d.hit).length); all.forEach(d => { d.snap = undoStack.at(-1); }); }
+function camBob() { const all = cam.seen; lastAim = ''; camRun('bob:' + all.filter(d => d.hit).length); all.forEach(d => { d.snap = undoStack.at(-1); spotAdd(d); }); }
 /** Questions still worth asking: ones whose dart can still be taken back. */
 const camAsks = () => cam.on ? cam.asks = cam.asks.filter(d => d.snap ? undoStack.includes(d.snap) : cam.seen.includes(d)) : [];
 /** The computer holds its throw while you check a dart, until you answer or have been back at the oche a while. */
@@ -1191,10 +1392,10 @@ function camChange(d, to) {
   if (now().m.id === 'bob') { d.hit = !d.hit; if (d.snap) { SYSTEM.undo(); cam.seen = d.all; cam.n = 3; cam.wait = false; camBob(); } }
   else {
     const acts = []; for (let u; undoStack.length && u !== d.snap;) { u = undoStack.at(-1); acts.unshift(u); SYSTEM.undo(); }
-    camLearn(d, to); d.seg = to; cam.n = d.n; cam.wait = false; cam.seen = was.slice(0, d.n); callNext = '';
+    camLearn(d, to); d.off = to !== d.seg && !DartEye.nearby(d.x, d.y, 9).includes(to); d.seg = to; cam.n = d.n; cam.wait = false; cam.seen = was.slice(0, d.n); callNext = '';
     acts.forEach((u, i) => {
       if (i && cam.wait) return; const c = now(), q = was.find(z => z.snap === u);
-      if (q) cam.seen.push(q); camRun(i ? u.act : c.m.cam(c.g, to)); if (q) { q.snap = undoStack.at(-1); q.all = cam.seen; }
+      if (q) cam.seen.push(q); lastAim = ''; camRun(i ? u.act : c.m.cam(c.g, to)); if (q) { q.snap = undoStack.at(-1); q.all = cam.seen; spotAdd(q); }
     });
   }
   cam.asks = rest; cam.until = Math.max(cam.until, Date.now() + 8000); camSay('Changed. Thanks.');
@@ -1397,16 +1598,27 @@ function camLook() {
 setInterval(camLook, 140);
 
 /* ----- match play setup and typing ----- */
-const levelKeys = (act, on) => `<div class="levels">${LEVELS.map(([n, t]) => `<button class="key alt sm" data-act="${act}:${n}" aria-pressed="${+on === n}"><b>${n}</b>${t}</button>`).join('')}</div>`;
+const levelKeys = (act, on) => `<div class="levels">${LEVELS.map(([n, t]) => `<button class="key alt sm" data-act="${act}:${n}" aria-pressed="${String(on) === String(n)}"><b>${n}</b>${t}</button>`).join('')}</div><button class="key alt sm" data-act="${act}:auto" aria-pressed="${on === 'auto'}">Keeps pace with you, now ${pace()}</button>`;
+/** The match to play back: your best, your last, or your average over the last ten. Older matches only kept the average, so those are thrown fresh at that level. */
+function pastPick(x) {
+  const start = x.start === 'custom' ? Math.floor(+x.custom) : +x.start, k = recKey({ start, inn: x.inn }), h = statsOf('me').hist.filter(q => String(q.s) === k); if (!h.length) return null;
+  if (x.past === 'usual') { const t = h.slice(-10); return { a: sum(t.map(q => q.a)) / t.length, n: t.length, l: null }; }
+  const q = x.past === 'last' ? h.at(-1) : h.reduce((a, b) => b.a >= a.a ? b : a), got = (db.past || []).findLast(z => z.d === q.d && z.s === k && z.a === q.a && z.o === x.out); return { a: q.a, d: q.d, l: got?.l || null };
+}
+function pastText(x) {
+  const q = pastPick(x), s = x.start === 'custom' ? x.custom : x.start; if (!q) return `You haven’t finished a match from ${s} yet. Play one, then come back and beat it.`;
+  return q.d ? `${shortDate(q.d)}, averaging ${one(q.a)}. ${q.l ? 'It throws the same scores you did.' : 'It throws at that average.'}` : `Your average over ${plural(q.n, 'match').replace('matchs', 'matches')}, ${one(q.a)}.`;
+}
 function xSetup(note = '') {
-  const x = db.xs = { start: 501, custom: '701', inn: 'S', out: 'D', legs: 3, sets: 1, opp: 'bot', bot: 45, first: 'me', name: '', ...db.xs }, mates = people().filter(p => p.id !== 'me');
-  if (!['none', 'bot', 'new'].includes(x.opp) && !person(x.opp)) x.opp = 'bot';
+  const x = db.xs = { start: 501, custom: '701', inn: 'S', out: 'D', legs: 3, sets: 1, opp: 'bot', bot: 45, past: 'best', first: 'me', name: '', ...db.xs }, mates = people().filter(p => p.id !== 'me');
+  if (!['none', 'bot', 'new', 'past'].includes(x.opp) && !person(x.opp)) x.opp = 'bot';
   const chips = (k, list) => `<div class="chips">${list.map(([v, t]) => `<button class="key alt sm" data-act="xset:${k}:${v}" aria-pressed="${String(x[k]) === String(v)}">${t}</button>`).join('')}</div>`, solo = x.opp === 'none';
   sheet(`<h2>Match play</h2><h3>Start from</h3>${chips('start', [[501, '501'], [301, '301'], [201, '201'], [101, '101'], ['custom', 'Custom']])}
     ${x.start === 'custom' ? `<input id="xcustom" data-xs="custom" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Custom starting score" placeholder="Any score from 2 to 9999" value="${esc(x.custom)}">` : ''}
-    <h3>Who are you playing?</h3>${chips('opp', [['none', 'Just me'], ['bot', 'Computer'], ...mates.map(p => [p.id, esc(p.name)]), ['new', mates.length ? 'Someone new' : 'A mate']])}
+    <h3>Who are you playing?</h3>${chips('opp', [['none', 'Just me'], ['bot', 'Computer'], ['past', 'Past me'], ...mates.map(p => [p.id, esc(p.name)]), ['new', mates.length ? 'Someone new' : 'A mate']])}
     ${x.opp === 'new' ? `<input id="xname" data-xs="name" maxlength="12" autocomplete="off" aria-label="Their name" placeholder="Their name" value="${esc(x.name)}">` : ''}
     ${x.opp === 'bot' ? `<h3>How good is the computer? (three-dart average)</h3>${levelKeys('xset:bot', x.bot)}` : ''}
+    ${x.opp === 'past' ? `<h3>Which you?</h3>${chips('past', [['best', 'My best'], ['last', 'Last time'], ['usual', 'My usual']])}<p>${pastText(x)}</p>` : ''}
     <h3>${solo ? 'Legs to play' : 'Legs, best of'}</h3>${chips('legs', [1, 3, 5, 7, 9].map(n => [n, n]))}
     ${solo ? '' : `<h3>Sets, best of</h3>${chips('sets', [1, 3, 5, 7].map(n => [n, n]))}`}
     <h3>Start on</h3>${chips('inn', [['S', 'Anything'], ['D', 'A double']])}
@@ -1453,9 +1665,9 @@ function coinSheet(call = '') {
 }
 function bullSheet() {
   const me = nameOf('me'), opp = db.xs.opp, them = nameOf(opp); let art = '', text = 'One dart each at the bull. Who was nearest?';
-  if (opp === 'bot') { // the computer really throws one
-    const sd = wobble(+db.xs.bot), g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), x = g() * sd, y = g() * sd, d = Math.hypot(x, y), at = DartEye.segment(x, y).seg;
-    text = `The computer’s dart is ${at === 'D25' ? 'in the bull' : at === 'S25' ? 'in the 25' : at === 'M' ? 'off the board' : `in the ${say(at).replace('T', 'treble ').replace('D', 'double ')}`}, ${Math.max(1, Math.round(d))} mm from the middle. Now throw yours. Who was nearest?`;
+  if (opp === 'bot' || opp === 'past') { // the computer really throws one
+    const sd = wobble(opp === 'past' ? pastPick(db.xs)?.a || 45 : levelOf(db.xs.bot)), g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), x = g() * sd, y = g() * sd, d = Math.hypot(x, y), at = DartEye.segment(x, y).seg;
+    text = `${opp === 'past' ? 'Your past self’s' : 'The computer’s'} dart is ${at === 'D25' ? 'in the bull' : at === 'S25' ? 'in the 25' : at === 'M' ? 'off the board' : `in the ${say(at).replace('T', 'treble ').replace('D', 'double ')}`}, ${Math.max(1, Math.round(d))} mm from the middle. Now throw yours. Who was nearest?`;
     art = `<div class="bullart">${board({ extra: `<circle cx="${(x * 167 / 170).toFixed(1)}" cy="${(y * 167 / 170).toFixed(1)}" r="6" fill="#ffd21f" stroke="#131211" stroke-width="3"/>` })}</div>`;
   }
   sheet(`<h2>Bull up</h2>${art}<p>${text}</p><div class="row">${key('xfirst:0', esc(me))}${key('xfirst:1', esc(them))}</div>${key('xbull', 'Too close to call, throw again', '', 'alt sm')}${key('xsetup', 'Back', '', 'alt sm')}`);
@@ -1468,12 +1680,39 @@ function xStart(first) {
     const had = people().find(p => p.id !== 'me' && p.name.toLowerCase() === n.toLowerCase()); opp = had ? had.id : 'p' + Date.now().toString(36); if (!had) people().push({ id: opp, name: n }); x.opp = opp; x.name = '';
   }
   if (start === 3 && x.inn === 'D' && x.out === 'D') return xSetup('3 can’t be done with double in and double out. Pick another score.');
-  const m = MODES.find(q => q.id === 'x01'), solo = opp === 'none';
+  const solo = opp === 'none', old = opp === 'past' ? pastPick(x) : null; if (opp === 'past' && !old) return xSetup('There’s no match from that score to play back yet.');
   if (first === undefined && !solo && x.first === 'coin') return coinSheet();
   if (first === undefined && !solo && x.first === 'bull') return bullSheet();
-  if (mode()) SYSTEM.home(); clearFx();
-  db.play.x01 = m.start(rec(m), { start, inn: x.inn, out: x.out, legs: +x.legs, sets: solo ? 1 : +x.sets, ids: solo ? ['me'] : ['me', opp], bot: +x.bot, first: solo ? 0 : first !== undefined ? +first : x.first === 'opp' ? 1 : 0 });
-  db.typed = ''; db.view = 'x01'; undoStack = []; popped = null; closeSheet(); awake(); scrollTo(0, 0); announce(`Game on. ${nameOf(db.play.x01.ids[db.play.x01.turn])} to throw`); if (cam.on) camNext();
+  xBegin({ start, inn: x.inn, out: x.out, legs: +x.legs, sets: solo ? 1 : +x.sets, ids: solo ? ['me'] : ['me', old ? 'bot' : opp], bot: old ? Math.round(old.a) : levelOf(x.bot), auto: opp === 'bot' && x.bot === 'auto', first: solo ? 0 : first !== undefined ? +first : x.first === 'opp' ? 1 : 0,
+    ...(old ? { kind: 'past', botName: nameOf('past'), ghost: old.l } : {}) });
+}
+function xBegin(cfg) {
+  const m = MODES.find(q => q.id === 'x01'); if (mode()) SYSTEM.home(); clearFx(); db.view = 'x01'; db.play.x01 = { botName: cfg.botName }; db.play.x01 = m.start(rec(m), cfg);
+  db.typed = ''; undoStack = []; popped = null; closeSheet(); awake(); scrollTo(0, 0); announce(`Game on. ${nameOf(db.play.x01.ids[db.play.x01.turn])} to throw`); if (cam.on) camNext();
+}
+/* ----- the tournament: three rounds against computer players who get better ----- */
+const ROUNDS = ['Quarter-final', 'Semi-final', 'Final'], CUPLEGS = [3, 3, 5], CROWD = ['Colin', 'Karen', 'Terry', 'Sue', 'Graham', 'Helen', 'Mick', 'Rachel', 'Tony', 'Sally', 'Neil', 'Louise', 'Stuart', 'Claire', 'Phil', 'Lisa', 'Keith', 'Rebecca', 'Ray', 'Kelly'];
+function cupNew(start) {
+  const mine = people().map(p => nameOf(p.id).toLowerCase()), pool = CROWD.filter(n => !mine.includes(n.toLowerCase())).sort(() => Math.random() - .5).slice(0, 7), base = pace();
+  // seats 0 and 1 meet first, then the winner of 2 and 3, then the winner of 4 to 7. The ones you'd meet are the strongest of their group.
+  const at = d => Math.round(Math.max(18, Math.min(92, base + d + Math.random() * 4 - 2))), avgs = [0, at(-9), at(-2), at(-12), at(6), at(-6), at(-1), at(-10)];
+  db.cup = { start, round: 0, state: 'on', who: ['me', ...pool], avg: avgs }; (db.cups ||= { played: 0, won: 0, final: 0 }).played++;
+}
+const cupFoe = c => c.round === 0 ? 1 : c.round === 1 ? 2 : 4;
+function cupResult(won) {
+  const c = db.cup, k = db.cups ||= { played: 1, won: 0, final: 0 }; if (!c || c.state !== 'on') return; if (won && c.round === 1) k.final++;
+  if (!won) { c.state = 'out'; return; } c.round++; if (c.round > 2) { c.state = 'won'; k.won++; }
+}
+function cupSheet() {
+  const c = db.cup, k = db.cups, nm = i => i ? esc(c.who[i]) : esc(nameOf('me')), live = c?.state === 'on' && db.play.x01?.cup && !db.play.x01.done && db.play.x01.tn > 0;
+  if (!c) return sheet(`<h2>Tournament</h2><p>Eight players, three rounds, and one of them is you. Each opponent is better than the last, set around your own average.</p>${k?.won ? `<p><b>${plural(k.won, 'title')} so far.</b></p>` : ''}<div class="row">${key('cupnew:301', '301', 'quicker')}${key('cupnew:501', '501', 'full length')}</div>${key('close', 'Not now', '', 'alt sm')}`);
+  const done = c.state === 'on' ? c.round : 3, q1 = c.round > 0 ? 0 : 1, s1 = c.round > 1 ? 0 : 2, f1 = c.round > 2 ? 0 : 4, when = (r, w) => done > r ? w : null;
+  const line = (a, b, w) => `<li><span class="${w !== null && w !== a ? 'lost' : ''}">${a === null ? 'To be decided' : nm(a)}</span><span class="${w !== null && w !== b ? 'lost' : ''}">${b === null ? 'To be decided' : `${nm(b)} <small>${c.avg[b]}</small>`}</span></li>`;
+  const rounds = [[[0, 1, when(0, q1)], [2, 3, when(0, 2)], [4, 5, when(0, 4)], [6, 7, when(0, 6)]], [[when(0, q1), when(0, 2), when(1, s1)], [when(0, 4), when(0, 6), when(1, 4)]], [[when(1, s1), when(1, 4), when(2, f1)]]];
+  const title = c.state === 'won' ? 'Champion' : c.state === 'out' ? `Out in the ${ROUNDS[c.round].toLowerCase()}` : ROUNDS[c.round];
+  sheet(`${c.state === 'won' ? `<div class="tag">${wellDone()}</div>` : ''}<h2>${title}</h2>${c.state === 'on' ? `<p>${esc(nameOf('me'))} v ${nm(cupFoe(c))}, who plays at ${c.avg[cupFoe(c)]}. ${c.start}, best of ${CUPLEGS[c.round]}.</p>` : `<p>${c.state === 'won' ? `That’s ${plural(k.won, 'title')} now.` : 'It happens to the best. Go again.'}</p>`}
+    <div class="cup">${rounds.map((q, r) => `<div><h3>${ROUNDS[r]}${r === 0 ? 's' : ''}</h3><ol>${q.map(z => line(...z)).join('')}</ol></div>`).join('')}</div>
+    ${c.state === 'on' ? key(live ? 'open:x01' : 'cupplay', live ? 'Carry on' : `Play ${ROUNDS[c.round].toLowerCase()}`) : key('cupclear', 'New tournament')}<div class="row">${c.state === 'on' ? key('cupclear', 'Pull out', '', 'alt sm') : ''}${key('home', 'Home', '', 'alt sm')}</div>`);
 }
 /** A typed visit total. Checks it is possible, spots busts, and asks how many darts a finish took. */
 function xTotal(t) {
@@ -1496,15 +1735,15 @@ function lineChart(sets, { unit = '', label }) {
   const W = 380, H = 190, L = 34, R = sets.length > 1 ? 96 : 50, T = 14, B = 24, all = sets.flatMap(q => q.pts); if (!all.length) return '';
   const top = Math.max(...all.map(p => p.y)), low = Math.min(...all.map(p => p.y)), pad = Math.max(2, (top - low) * .15), step = [1, 2, 5, 10, 20, 25, 50].find(q => (top - low + 2 * pad) / q <= 4) || 100;
   const y0 = Math.max(0, Math.floor((low - pad) / step) * step), y1 = Math.ceil((top + pad) / step) * step, X = x => L + x * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
-  let o = ''; for (let v = y0; v <= y1 + .01; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#5a534b"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${v}${unit}</text>`;
+  let o = ''; for (let v = y0; v <= y1 + .01; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="var(--line)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${v}${unit}</text>`;
   const ends = sets.filter(q => q.pts.length).map(q => ({ q, y: Y(q.pts.at(-1).y) })).sort((a, b) => a.y - b.y); if (ends.length > 1 && ends[1].y - ends[0].y < 17) { const m = (ends[0].y + ends[1].y) / 2; ends[0].y = m - 8.5; ends[1].y = m + 8.5; }
   for (const { q, y } of ends) {
     const p = q.pts; if (p.length > 1) o += `<path d="${p.map((a, i) => `${i ? 'L' : 'M'}${X(a.x).toFixed(1)} ${Y(a.y).toFixed(1)}`).join('')}" fill="none" stroke="${q.colour}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    o += `<circle cx="${X(p.at(-1).x)}" cy="${Y(p.at(-1).y)}" r="5" fill="${q.colour}" stroke="#2b2824" stroke-width="2"/><text class="end" x="${X(p.at(-1).x) + 10}" y="${y + 5}">${unit ? Math.round(p.at(-1).y) : one(p.at(-1).y)}${unit}${sets.length > 1 ? ` ${q.name}` : ''}</text>`;
+    o += `<circle cx="${X(p.at(-1).x)}" cy="${Y(p.at(-1).y)}" r="5" fill="${q.colour}" stroke="var(--ground)" stroke-width="2"/><text class="end" x="${X(p.at(-1).x) + 10}" y="${y + 5}">${unit ? Math.round(p.at(-1).y) : one(p.at(-1).y)}${unit}${sets.length > 1 ? ` ${q.name}` : ''}</text>`;
   }
   const f = all.reduce((a, b) => a.x <= b.x ? a : b), z = all.reduce((a, b) => a.x >= b.x ? a : b); o += `<text x="${L}" y="${H - 5}">${f.when}</text>${f.when !== z.when ? `<text x="${W - R}" y="${H - 5}" text-anchor="end">${z.when}</text>` : ''}`;
   const dots = all.map(p => [+X(p.x).toFixed(1), +Y(p.y).toFixed(1), p.tip]);
-  return `${sets.length > 1 ? `<div class="legend">${sets.map(q => `<span><i style="background:${q.colour}"></i>${q.name}</span>`).join('')}</div>` : ''}<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" data-dots="${esc(JSON.stringify(dots))}">${o}<circle class="spot" r="6" fill="none" stroke="#fff" stroke-width="2.5" cx="-20" cy="-20"/></svg><p class="read" aria-live="polite">&nbsp;</p>`;
+  return `${sets.length > 1 ? `<div class="legend">${sets.map(q => `<span><i style="background:${q.colour}"></i>${q.name}</span>`).join('')}</div>` : ''}<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" data-dots="${esc(JSON.stringify(dots))}">${o}<circle class="spot" r="6" fill="none" stroke="var(--fg)" stroke-width="2.5" cx="-20" cy="-20"/></svg><p class="read" aria-live="polite">&nbsp;</p>`;
 }
 /** Hit rates week by week, from the dart log. */
 function weekly() {
@@ -1518,22 +1757,22 @@ function weekly() {
 function statsScreen() {
   const v = db.stats = { id: 'me', s: 0, ...db.stats }; if (!person(v.id)) v.id = 'me';
   const x = statsOf(v.id), me = v.id === 'me', starts = Object.keys(x.by).sort((a, b) => x.by[b].n - x.by[a].n), s = starts.includes(String(v.s)) ? String(v.s) : starts[0], h = x.hist.filter(q => String(q.s) === s), all = x.hist;
-  const chip = (act, on, t) => `<button class="key" data-act="${act}" aria-pressed="${on}">${t}</button>`, foe = id => id === 'bot' ? 'the computer' : id ? nameOf(id) : '';
+  const chip = (act, on, t) => `<button class="key" data-act="${act}" aria-pressed="${on}">${t}</button>`, foe = id => id === 'bot' ? 'the computer' : id === 'past' ? 'your past self' : id === 'cup' ? 'a tournament player' : id ? nameOf(id) : '';
   const spread = (list, f) => list.map((q, i) => ({ x: list.length > 1 ? i / (list.length - 1) : .5, when: shortDate(q.d), ...f(q, i) }));
   const avgPts = spread(h.slice(-40), q => ({ y: q.a, tip: `${shortDate(q.d)}: ${one(q.a)}${q.o ? `, ${q.w > 0 ? 'beat' : 'lost to'} ${foe(q.o)}` : ''}` }));
   const coAll = all.map((q, i) => { const w = all.slice(Math.max(0, i - 9), i + 1), c = sum(w.map(z => z.c)); return { ...q, r: c ? sum(w.map(z => z.h)) / c * 100 : null, n: w.length }; }).filter(q => q.r !== null).slice(-40);
   const coPts = spread(coAll, q => ({ y: q.r, tip: `${shortDate(q.d)}: ${Math.round(q.r)}% over ${plural(q.n, 'match').replace('matchs', 'matches')}` }));
   const wk = me ? weekly() : [], line = (k, name, colour) => ({ name, colour, pts: wk.map(([d, q], i) => ({ d, q: q[k], x: wk.length > 1 ? i / (wk.length - 1) : .5 })).filter(p => p.q[1] >= ENOUGH).map(p => ({ x: p.x, y: p.q[0] / p.q[1] * 100, when: shortDate(p.d), tip: `Week of ${shortDate(p.d)}: ${name.toLowerCase()} ${Math.round(p.q[0] / p.q[1] * 100)}% of ${plural(p.q[1], 'dart')}` })) });
-  const hits = [line('num', 'Numbers', '#f1e6cd'), line('dbl', 'Doubles', '#ff6b80')].filter(q => q.pts.length), few = '<p>Play a couple more and the line starts here.</p>';
+  const hits = [line('num', 'Numbers', 'var(--fg)'), line('dbl', 'Doubles', 'var(--redline)')].filter(q => q.pts.length), few = '<p>Play a couple more and the line starts here.</p>';
   return `<div class="page"><header class="top"><h2>Progress</h2></header>
     ${people().length > 1 ? `<div class="chips">${people().map(p => chip('stwho:' + p.id, p.id === v.id, esc(nameOf(p.id)))).join('')}</div>` : ''}
     ${!all.length && !hits.length ? `<div class="cols"><section><h3>Nothing here yet</h3><p>Finish a match, or log a few darts in any game, and your progress shows up here.</p>${me ? `<div style="margin-top:16px">${key('open:x01', 'Set up a match', '', 'hot')}</div>` : ''}</section></div>` : `
     ${all.length ? `<div class="facts"><div><b>${s ? one(x.by[s].avg) : '0'}</b>Best ${recName(s)} average</div><div><b>${x.hiCo || 0}</b>Highest checkout</div><div><b>${x.by[s].leg || 'None'}</b>Best ${recName(s)} leg, darts</div><div><b>${x.co[1] ? Math.round(x.co[0] / x.co[1] * 100) : 0}%</b>Checkouts taken</div><div><b>${x.n180}</b>${x.n180 === 1 ? '180' : '180s'}</div><div><b>${x.won}/${x.won + x.lost}</b>Matches won</div></div>` : ''}
     <div class="cols">
-      ${all.length ? `<section><h3>Three-dart average</h3>${starts.length > 1 ? `<div class="chips" style="margin:6px 0 10px">${starts.map(k => chip('ststart:' + k, k === s, recName(k))).join('')}</div>` : `<p>From ${recName(s)}, match by match</p>`}${avgPts.length > 1 ? lineChart([{ name: 'Average', colour: '#f1e6cd', pts: avgPts }], { label: `Three-dart average over the last ${avgPts.length} matches from ${s}` }) : few}</section>
-      <section><h3>Checkout percentage</h3><p>How often you finish when you could, over ten matches</p>${coPts.length > 1 ? lineChart([{ name: 'Checkouts', colour: '#f1e6cd', pts: coPts }], { unit: '%', label: 'Checkout percentage over time' }) : few}</section>` : ''}
+      ${all.length ? `<section><h3>Three-dart average</h3>${starts.length > 1 ? `<div class="chips" style="margin:6px 0 10px">${starts.map(k => chip('ststart:' + k, k === s, recName(k))).join('')}</div>` : `<p>From ${recName(s)}, match by match</p>`}${avgPts.length > 1 ? lineChart([{ name: 'Average', colour: 'var(--fg)', pts: avgPts }], { label: `Three-dart average over the last ${avgPts.length} matches from ${s}` }) : few}</section>
+      <section><h3>Checkout percentage</h3><p>How often you finish when you could, over ten matches</p>${coPts.length > 1 ? lineChart([{ name: 'Checkouts', colour: 'var(--fg)', pts: coPts }], { unit: '%', label: 'Checkout percentage over time' }) : few}</section>` : ''}
       ${me ? `<section><h3>Hit rate</h3><p>How often you hit what you aimed at, week by week, in every game</p>${hits.some(q => q.pts.length > 1) ? lineChart(hits, { unit: '%', label: 'Weekly hit rate on numbers and doubles' }) : hits.length ? `<p><b>This week: ${hits.map(q => `${q.name.toLowerCase()} ${Math.round(q.pts[0].y)}%`).join(', ')}.</b> The line starts next week.</p>` : few}</section>` : ''}
-      ${Object.keys(x.vs).length ? `<section><h3>Head to head</h3><table><thead><tr><th>Against</th><th>Won</th><th>Lost</th></tr></thead><tbody>${Object.entries(x.vs).map(([id, q]) => `<tr><td>${esc(id === 'bot' ? 'Computer' : nameOf(id))}</td><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('')}</tbody></table></section>` : ''}
+      ${Object.keys(x.vs).length ? `<section><h3>Head to head</h3><table><thead><tr><th>Against</th><th>Won</th><th>Lost</th></tr></thead><tbody>${Object.entries(x.vs).map(([id, q]) => `<tr><td>${esc(id === 'bot' ? 'Computer' : id === 'cup' ? 'Tournament' : nameOf(id))}</td><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('')}</tbody></table></section>` : ''}
       ${all.length ? `<section><h3>Last matches</h3><table><thead><tr><th>When</th><th>From</th><th>Average</th><th>Checkouts</th><th>Result</th></tr></thead><tbody>${all.slice(-8).reverse().map(q => `<tr><td>${shortDate(q.d)}</td><td>${recName(q.s)}</td><td>${one(q.a)}</td><td>${q.h}/${q.c}</td><td>${q.w > 0 ? 'Won' : q.w < 0 ? 'Lost' : 'Solo'}</td></tr>`).join('')}</tbody></table></section>` : ''}
     </div>`}
     ${me ? '' : `<div style="margin-top:30px">${key('stgone:' + v.id, goneArmed === v.id ? `Tap again to remove ${esc(nameOf(v.id))} for good` : `Remove ${esc(nameOf(v.id))}`, '', 'sm bad')}</div>`}</div>${dock('stats')}`;
@@ -1607,16 +1846,44 @@ function sessionCount(id, r) { // called when a run, checkout or round is finish
   if (x.i === x.steps.length) { x.done = true; party(); }
 }
 
+/* ----- grouping: where your darts really land ----- */
+const targetOf = aim => { const n = +aim.slice(1), a = DartEye.NUMS.indexOf(n) * Math.PI / 10, q = n === 25 ? 0 : aim[0] === 'D' ? 166 : 103; return { x: n === 25 ? 0 : Math.sin(a) * q, y: n === 25 ? 0 : -Math.cos(a) * q, a }; };
+/** The middle of a group and how far it sits from the target. Any part of a number counts for singles, so only sideways drift matters there. */
+function groupOf(list, aim) {
+  const t = targetOf(aim), use = list.filter(q => Math.hypot(q[2] - t.x, q[3] - t.y) < 110), n = use.length; if (!n) return null;
+  const x = sum(use.map(q => q[2])) / n, y = sum(use.map(q => q[3])) / n; let dx = x - t.x, dy = y - t.y;
+  if (aim[0] === 'S' && aim !== 'S25') { const side = dx * Math.cos(t.a) + dy * Math.sin(t.a); dx = side * Math.cos(t.a); dy = side * Math.sin(t.a); }
+  const far = use.map(q => Math.hypot(q[2] - x, q[3] - y)).sort((a, b) => a - b); return { n, x, y, dx, dy, off: Math.hypot(dx, dy), half: far[n >> 1], use };
+}
+const driftText = q => { const out = []; if (Math.abs(q.dx) >= 3) out.push(`${Math.round(Math.abs(q.dx))} mm ${q.dx < 0 ? 'left' : 'right'}`); if (Math.abs(q.dy) >= 3) out.push(`${Math.round(Math.abs(q.dy))} mm ${q.dy < 0 ? 'high' : 'low'}`); return out.join(' and '); };
+function spotScreen(v, pills) {
+  const from = new Date(); from.setDate(from.getDate() - 29); const list = spots.filter(q => !v.days || q[0] >= +dayKey(from)), by = {}; list.forEach(q => (by[q[1]] ||= []).push(q));
+  const aims = Object.keys(by).sort((a, b) => by[b].length - by[a].length).slice(0, 5), aim = aims.includes(v.aim) ? v.aim : aims[0], q = aim && groupOf(by[aim], aim), ok = q && q.n >= ENOUGH; let head = 'No darts here yet', text = 'Play any game with camera scoring on. It notes exactly where each dart lands, and after nine at the same target you’ll see your grouping here.';
+  if (q && !ok) { head = `${say(aim)}: ${plural(q.n, 'dart')}`; text = `${ENOUGH - q.n} more at this target and I can tell you which way you drift.`; }
+  if (ok) {
+    const d = driftText(q); head = d ? `${say(aim)}: ${d}` : `${say(aim)}: dead centre`; text = `Half of your ${q.n} darts land within ${Math.round(q.half)} mm of the middle of the group.`;
+    const each = [0, 1, 2].map(k => groupOf(q.use.filter(z => z[4] === k), aim)), rest = each.filter(z => z && z.n >= 6), worst = rest.length > 1 && [...rest].sort((a, b) => b.off - a.off)[0];
+    if (worst && worst.off - Math.max(...rest.filter(z => z !== worst).map(z => z.off)) >= 5) text += ` Your ${['first', 'second', 'third'][each.indexOf(worst)]} dart strays most, ${driftText(worst)}.`;
+    else if (q.n >= 40) { const was = groupOf(q.use.slice(0, q.n >> 1), aim), is = groupOf(q.use.slice(q.n >> 1), aim), gain = Math.round(was.half - is.half); if (gain >= 2) text += ` It’s ${gain} mm tighter than it was.`; }
+  }
+  const k = 167 / 170, isAim = (n, ring) => q && +aim.slice(1) === n && (aim[0] === 'S' ? ring[0] === 's' || ring === 't' : ring === aim[0].toLowerCase()) && !(aim[0] === 'S' && ring === 'd'), marks = !q ? ' ' : `<g pointer-events="none">${q.use.slice(-250).map(z => `<circle cx="${(z[2] * k).toFixed(1)}" cy="${(z[3] * k).toFixed(1)}" r="3.6" fill="#fff" stroke="#161514" stroke-width="1"/>`).join('')}${ok ? `<circle cx="${(q.x * k).toFixed(1)}" cy="${(q.y * k).toFixed(1)}" r="${(q.half * k).toFixed(1)}" fill="none" stroke="#161514" stroke-width="6"/><circle cx="${(q.x * k).toFixed(1)}" cy="${(q.y * k).toFixed(1)}" r="${(q.half * k).toFixed(1)}" fill="none" stroke="#fff" stroke-width="3"/>` : ''}</g>`;
+  return `<div class="game map"><header class="top"><h2>Your board</h2>${icon('mapinfo', 'How this works', 'more')}</header><section class="score">${pills}<h3>${head}</h3><p class="say" role="status">${text}</p></section>
+    <section class="brd">${board({ extra: marks, seg: (n, ring) => ({ cls: isAim(n, ring) ? 'aim' : '' }), num: n => q && +aim.slice(1) === n ? 'aim' : '' })}</section>
+    <section class="ctl">${aims.length ? `<div class="pill">${aims.map(a => `<button class="key" data-act="mapaim:${a}" aria-pressed="${a === aim}">${say(a)}</button>`).join('')}</div>` : key('open:barney', 'Play Barney', 'with the camera on', 'hot')}</section></div>${dock('map')}`;
+}
+
 /* ----- your board ----- */
 function mapScreen() {
-  const v = db.map = { kind: 'num', days: 0, sel: 0, ...db.map }, all = strengths(v.days), box = all[v.kind], rank = ranked(box);
+  const v = db.map = { kind: 'num', days: 0, sel: 0, ...db.map }, all = strengths(v.days), box = all[v.kind] || {}, rank = ranked(box);
   const lo = rank[0], hi = rank.at(-1), sel = v.sel || lo?.n || 0, e = box[sel], dbl = v.kind === 'dbl';
   const heat = p => hi && hi.p > lo.p ? Math.max(0, Math.min(1, (p - lo.p) / (hi.p - lo.p))) : .5; // dark to bright: the brighter, the stronger
   const mix = p => { const t = heat(p), a = [44, 41, 38], b = [16, 176, 128]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join()})`; };
   const good = n => box[n] && box[n].t >= ENOUGH ? box[n].h / box[n].t : null, what = n => dbl ? (n === 25 ? 'The bull' : 'Double ' + n) : n === 25 ? 'The 25' : n + 's';
   const pill = (act, on, t) => `<button class="key" data-act="${act}" aria-pressed="${on}">${t}</button>`;
+  const pills = `<div class="pills"><div class="pill">${pill('mapkind:num', v.kind === 'num', 'Numbers')}${pill('mapkind:dbl', dbl, 'Doubles')}${pill('mapkind:spot', v.kind === 'spot', 'Grouping')}</div><div class="pill">${pill('mapdays:0', !v.days, 'All')}${pill('mapdays:30', v.days === 30, '30 days')}</div></div>`;
+  if (v.kind === 'spot') return spotScreen(v, pills);
   return `<div class="game map"><header class="top"><h2>Your board</h2>${icon('mapinfo', 'How this works', 'more')}</header>
-    <section class="score"><div class="pills"><div class="pill">${pill('mapkind:num', !dbl, 'Numbers')}${pill('mapkind:dbl', dbl, 'Doubles')}</div><div class="pill">${pill('mapdays:0', !v.days, 'All time')}${pill('mapdays:30', v.days === 30, '30 days')}</div></div>
+    <section class="score">${pills}
     ${sel ? `<h3>${what(sel)}${e ? `, ${Math.round(e.h / e.t * 100)}%` : ''}</h3><p class="say" role="status">${e ? `${e.h} of ${plural(e.t, 'dart')} hit.` : 'No darts here yet.'} ${rank.length > 1 && sel === lo.n ? 'Your weakest. Give it some attention.' : rank.length > 1 && sel === hi.n ? 'Your strongest. Lovely.' : e && e.t < ENOUGH ? `${ENOUGH - e.t} more to colour it in.` : ''}</p>` :
       `<h3>Nothing to show yet</h3><p class="say">Throw ${ENOUGH} darts at a number and it lights up here. ${dbl ? 'Bob’s 27 covers every double.' : 'A round of Barney gets you nearly there.'}</p>`}</section>
     <section class="brd">${board({
@@ -1627,6 +1894,33 @@ function mapScreen() {
     <section class="ctl">${!sel ? key(dbl ? 'open:bob' : 'open:barney', dbl ? 'Play Bob’s 27' : 'Play Barney', '', 'hot') : dbl ? key('open:bob', 'Practise doubles', 'with Bob’s 27', 'hot') : key('practise:' + sel, `Practise ${sel === 25 ? 'the bull' : sel + 's'}`, 'with Lock On', 'hot')}</section></div>${dock('map')}`;
 }
 
+/* ----- weekly goal ----- */
+const GOALS = { darts: ['Darts thrown', [250, 500, 1000, 1500], 'darts'], doubles: ['Doubles hit', [20, 40, 75, 150], 'doubles'], days: ['Days played', [2, 3, 4, 5], 'days'] };
+const weekKey = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - back * 7); return dayKey(d); };
+function goalNow() {
+  const q = db.goal; if (!q || !GOALS[q.k]) return null; const len = (new Date().getDay() + 6) % 7 + 1, from = +weekKey();
+  const days = Object.entries(db.per || {}).filter(([d, n]) => +d >= from && n), have = q.k === 'darts' ? sum(days.map(d => d[1])) : q.k === 'days' ? days.length : sum(Object.values(strengths(len).dbl).map(e => e.h));
+  const won = q.won || [], done = have >= q.n; let run = won.includes(weekKey()) ? 1 : 0; for (let i = 1; won.includes(weekKey(i)); i++) run++; return { ...q, have, done, run };
+}
+function goalCheck() { const q = goalNow(), w = weekKey(); if (!q?.done || q.won?.includes(w)) return; (db.goal.won ||= []).push(w); if (!guest) shout(q.n.toLocaleString('en-GB'), 'Weekly goal done'); }
+function goalBar() {
+  const q = goalNow(); if (!q) return `<button class="goal none" data-act="goal"><span><b>Set a weekly goal</b></span><span>Something to chase</span></button>`;
+  return `<button class="goal" data-act="goal" aria-label="Weekly goal, ${q.have} of ${q.n} ${GOALS[q.k][2]}. Change it"><span><b>${q.done ? 'Goal done' : 'This week’s goal'}</b>${q.run > 1 ? `, ${q.run} weeks running` : ''}</span><span>${q.have.toLocaleString('en-GB')} of ${q.n.toLocaleString('en-GB')} ${GOALS[q.k][2]}</span><i><u style="width:${Math.min(100, q.have / q.n * 100)}%"></u></i></button>`;
+}
+function goalSheet() {
+  const q = db.goal; sheet(`<h2>Weekly goal</h2><p>Runs Monday to Sunday. Hit it every week to build a streak.</p>${Object.entries(GOALS).map(([k, [t, list]]) => `<h3>${t}</h3><div class="row">${list.map(n => `<button class="key alt sm" data-act="goalset:${k}:${n}" aria-pressed="${q?.k === k && q.n === n}">${n.toLocaleString('en-GB')}</button>`).join('')}</div>`).join('')}<div class="row">${q ? key('goalset:off', 'No goal', '', 'alt') : ''}${key('close', 'Done')}</div>`);
+}
+/* ----- keeping a copy ----- */
+const isoIn = n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+const backupText = () => JSON.stringify({ ...db, view: 'home', play: {}, match: undefined, sess: undefined, log, spots });
+const backupDue = () => db.darts >= 300 && (db.saved || db.days[0] || today()) <= isoIn(-30) && !(db.later > today());
+async function backupFile() {
+  const name = `good-arrows-${today()}.json`, file = new File([backupText()], name, { type: 'application/json' }), done = () => { db.saved = today(); save(); if (db.view === 'settings') settings('Backup saved. Keep it somewhere safe.'); else render(); };
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); return done(); } catch (e) { if (e.name === 'AbortError') return; }
+  const u = URL.createObjectURL(file), l = document.createElement('a'); l.href = u; l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); done();
+}
+document.addEventListener('change', async e => { if (e.target.id !== 'bfile' || !e.target.files[0]) return; const t = await e.target.files[0].text(); $('#backup').value = t; run('restore'); });
+
 /** The numbers card on the home screen. */
 function nowCard() {
   const span = db.span || 'week', s = nowStats(span), top = Math.max(...s.list.map(d => d.n), 1), pc = v => v === null ? '–' : v + '%', big = n => n.toLocaleString('en-GB');
@@ -1634,9 +1928,10 @@ function nowCard() {
   return `<section class="now" aria-label="Your numbers"><div class="pill">${[['day', 'Today'], ['week', 'This week'], ['month', 'This month']].map(([k, t]) => `<button class="key" data-act="span:${k}" aria-pressed="${k === span}">${t}</button>`).join('')}</div>
     <dl>${cells.map(([v, t]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <div class="graph"><div class="days" role="img" aria-label="Darts thrown each day. ${plural(s.played, 'day')} played.">${s.list.map(d => `<i class="${d.today ? 'on' : d.n ? '' : 'none'}" style="height:${d.n ? Math.max(8, d.n / top * 100) : 0}%"></i>`).join('')}</div>
-    ${span === 'month' ? `<div class="dayl"><span>1st</span><span>${plural(s.played, 'day')} played</span><span>${s.list.length}${s.list.length === 31 ? 'st' : 'th'}</span></div>` : `<div class="dayl each">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => `<span${s.list[i].today ? ' class="t"' : ''}>${d}</span>`).join('')}</div>`}</div></section>`;
+    ${span === 'month' ? `<div class="dayl"><span>1st</span><span>${plural(s.played, 'day')} played</span><span>${s.list.length}${s.list.length === 31 ? 'st' : 'th'}</span></div>` : `<div class="dayl each">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => `<span${s.list[i].today ? ' class="t"' : ''}>${d}</span>`).join('')}</div>`}</div>${goalBar()}</section>`;
 }
 function render() {
+  document.documentElement.dataset.look = db.look === 'dark' ? 'dark' : 'light';
   const m = mode(), focus = document.activeElement?.dataset?.act;
   if (db.view === 'map') $('#app').innerHTML = mapScreen();
   else if (db.view === 'stats') $('#app').innerHTML = statsScreen();
@@ -1644,18 +1939,20 @@ function render() {
   else if (!m) {
     const s = dayStreak(), x = session(), did = db.sess?.done && db.sess.day === today(), hour = new Date().getHours(), name = esc((db.name || '').trim());
     const wide = innerWidth >= 900 && innerWidth > innerHeight, steps = x ? x.steps : ['lock', 'check', new Date().getDate() % 2 ? 'bob' : 'barney'], last = steps[2] === 'bob' ? 'Bob’s\u00a027' : 'Barney';
-    const tile = x => `<button class="band${x.wide ? ' wide' : ''}" style="--lit:${x.lit};--deep:${x.deep}" data-act="open:${x.id}">${emblem(x.id)}<span class="txt"><h2>${x.name}</h2><span class="blurb">${x.blurb}</span><span class="best">${db.match?.mode === x.id && !db.match.done ? 'Match in progress' : x.best(rec(x))}</span></span></button>`;
+    const tile = x => `<button class="band t-${x.tone}${x.wide ? ' wide' : ''}" data-act="open:${x.id}">${emblem(x.id)}<span class="txt"><h2>${x.name}</h2><span class="blurb">${x.blurb}</span><span class="best">${db.match?.mode === x.id && !db.match.done ? 'Match in progress' : x.best(rec(x))}</span></span></button>`;
+    const extra = (act, name, blurb, best, cls, art) => `<button class="band ${cls}" data-act="${act}">${art}<span class="txt"><h2>${name}</h2><span class="blurb">${blurb}</span><span class="best">${best}</span></span></button>`;
+    const nudge = backupDue() ? `<section class="nudge"><p><b>Keep your scores safe.</b> They’re only on this device, and it’s been a while since you saved a copy.</p><div class="row">${key('backup', 'Save a copy', '', 'sm hot')}${key('later', 'Not now', '', 'sm')}</div></section>` : '';
     $('#app').innerHTML = `<div class="home"><section class="hero"><div class="art">${board({ extra: DARTS })}</div><h1 class="logo" aria-label="Good Arrows">${LOGO}</h1>
       <div class="foot"><div class="hello"><h2>${did ? 'Session done' : `${hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'}${name ? `, ${name}` : ''}`}</h2></div><p>${did ? 'That’s today sorted. Fancy another?' : x ? `You’re on part ${Math.min(3, x.i + 1)} of 3 in today’s session.` : s > 1 ? `<b>${s} days running.</b> Keep it going with a 15-minute session.` : `Lock On, checkouts and ${last}, all in 15 minutes.`}</p>
       ${key('sess', x ? 'Carry on session' : did ? 'Go again' : 'Start today’s session', '', 'hot')}</div></section>
-      ${wide ? '' : nowCard()}      <nav class="bands" aria-label="Games">${wide ? nowCard() : ''}${MODES.filter(m => m.wide).map(tile).join('')}<div class="group"><h2>Practice</h2><button data-act="match">Play with mates</button></div>${MODES.filter(m => !m.wide).map(tile).join('')}</nav></div>${dock('home')}`;
+      ${wide ? '' : nudge + nowCard()}<nav class="bands" aria-label="Games">${wide ? nudge + nowCard() : ''}<div class="group"><h2>Matches</h2></div>${MODES.filter(m => m.wide || m.against).map(tile).join('')}${extra('cup', 'Tournament', 'Three rounds, and each player is better than the last', db.cup?.state === 'on' ? `${ROUNDS[db.cup.round]} next` : db.cups?.won ? `Won ${db.cups.won} of ${db.cups.played}` : 'Win three to lift it', 'wide plain', CUPART)}<div class="group"><h2>Practice</h2></div>${MODES.filter(m => !m.wide && !m.against).map(tile).join('')}${extra('match', 'Mates', 'Take turns at any practice game', 'Take turns at any of these', 'plain', MATEART)}</nav></div>${dock('home')}`;
   } else {
     const { g, r, mt } = now(), v = m.view(g, r), x = !mt && session(), step = x && x.steps[x.i] === m.id && !x.show;
     const mates = mt ? `<div class="mates">${mt.players.map((p, i) => `<div class="${i === mt.turn && !mt.done ? 'on' : ''}"><span>${esc(p.name)}</span><b>${m.match.show(p.g)}</b></div>`).join('')}</div>` : '';
     const strip = step ? `<div class="strip"><span>Today’s session</span><span>${STEP[m.id].n > 1 ? `${STEP[m.id].unit[0].toUpperCase() + STEP[m.id].unit.slice(1)} ${x.n + 1} of ${STEP[m.id].n}` : `Part ${x.i + 1} of ${x.steps.length}`}</span></div>` : '';
     const ctl = mt?.done ? `<div class="row">${key('mstart', 'Rematch', '', 'hot')}${key('home', 'Home')}</div>` : x?.show || (db.sess?.show && db.sess.done && !mt) ? key('sessshow', 'Carry on', '', 'hot') : v.ctl;
     const eyeOn = cam.on && m.cam;
-    $('#app').innerHTML = `<div class="game" style="--lit:${m.lit};--deep:${m.deep}">
+    $('#app').innerHTML = `<div class="game${m.tone === 'ink' ? '' : ` t-${m.tone}`}">
       <header class="top">${icon('leave', 'Back', 'back')}<h2>${m.name}</h2>${m.cam ? `<button class="icon" data-act="camsetup" aria-label="Camera scoring, beta"><svg viewBox="0 0 24 24">${ICON.cam}</svg><span class="beta">beta</span></button>` : ''}${icon('menu', 'Menu and how to play', 'more')}</header>
       <section class="score">${mates}${strip}${eyeOn ? `<div class="strip cam"><span id="camstat">${esc(cam.status)}</span><button data-act="camfix"${cam.seen.length ? '' : ' disabled'}>Fix</button><button data-act="camnext"${cam.n ? '' : ' disabled'}>Next</button></div>` : ''}${v.score}<div class="sayline"><p class="say" role="status">${esc(g.msg)}</p>${m.id === 'x01' && g.vis?.length && !g.done ? '<button data-act="xscores">Scores</button>' : ''}${!m.timer && undoStack.length ? '<button data-act="undo">Undo</button>' : ''}</div></section>
       <section class="brd">${v.board}${eyeOn ? '<button class="inset" data-act="camsetup" aria-label="Camera picture. Tap to line up again"></button>' : ''}</section><section class="ctl">${ctl}</section>${eyeOn ? askPanel() : ''}</div>`;
@@ -1664,7 +1961,7 @@ function render() {
     if (popped !== null && p !== popped) num.classList.add('pop');
     popped = p;
   }
-  if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m ? m.deep : '#2b2824'; }
+  if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m?.tone === 'red' ? '#cf1f3c' : m?.tone === 'green' ? '#067a57' : db.look === 'dark' ? '#1f1d1b' : '#f1e5cb'; }
   botWatch();
   if (focus) document.querySelector(`#app [data-act="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
@@ -1685,9 +1982,13 @@ function settingsScreen() {
     <section><label>Your name<input id="name" maxlength="16" autocomplete="given-name" placeholder="So we can cheer you on" value="${esc(db.name)}"></label>
       ${flip('sound', db.sound, 'Sounds', 'Hits, misses and celebrations')}${flip('voice', db.voice !== false, 'Caller', 'Calls your score, and what you require on a checkout')}
       ${db.voice === false ? '' : `<div class="chips" aria-label="Caller’s voice">${VOICES.map(([v, t]) => `<button class="key" data-act="caller:${v}" aria-pressed="${(db.caller || 'george') === v}">${t}</button>`).join('')}</div><p class="fine">Tap a voice to hear it.</p>`}</section>
-    <section><h3>Your scores</h3><p>They’re saved in this browser on this device only${saveFailed ? ', but this browser is blocking saving right now' : ''}. Copy a backup now and then, or to move to another device.</p>
+    <section><h3>How it looks</h3><div class="chips">${[['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button class="key" data-act="look:${k}" aria-pressed="${(db.look || 'light') === k}">${t}</button>`).join('')}</div>
+      ${flip('suit', db.suit !== false, 'Checkouts that suit you', 'Suggests finishes that leave the doubles you hit most')}</section>
+    <section><h3>Your scores</h3><p>They’re saved in this browser on this device only${saveFailed ? ', but this browser is blocking saving right now' : ''}. Save a backup now and then, or to move to another device.${db.saved ? ` Last one: ${shortDate(db.saved)}.` : ''}</p>
+      <div class="row">${key('backup', 'Save backup', '', 'sm')}<label class="key sm file">Open backup<input type="file" id="bfile" accept=".json,application/json,text/plain"></label></div>
+      <p class="fine">Or do it as text, to paste into a note or an email.</p>
       <textarea id="backup" aria-label="Backup text" placeholder="Paste a backup here to restore it" autocomplete="off" spellcheck="false"></textarea>
-      <div class="row">${key('copy', 'Copy backup', '', 'sm')}${key('restore', 'Restore', '', 'sm')}</div><p role="status"><b>${setNote}</b></p></section>
+      <div class="row">${key('copy', 'Copy as text', '', 'sm')}${key('restore', 'Restore text', '', 'sm')}</div><p role="status"><b>${setNote}</b></p></section>
     <section><h3>The app</h3>${key('reload', 'Reload the app', '', 'sm')}<p class="fine">Fetches the latest version. Your scores and settings stay as they are.</p>${key('wipe', wipeArmed ? 'Tap again to delete everything' : 'Delete all scores', '', 'sm bad')}</section>
     <p class="credit">Created by Mike Englefield</p></div>${dock('settings')}`;
 }
@@ -1757,7 +2058,10 @@ document.addEventListener('visibilitychange', awake);
 let wipeArmed = false;
 function newGame(again) { const m = mode(); db.play[m.id] = m.start(rec(m), db.play[m.id], again); undoStack = []; popped = null; clearFx(); closeSheet(); }
 const SYSTEM = {
-  open(id) { if (id === 'x01' && !db.play.x01) return xSetup(); if (mode() && mode().id !== id) SYSTEM.home(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0); showResult(); },
+  crewset(id) { crewSetup(id); }, crewtog(id) { const c = db.crew; c.ids = c.ids.includes(id) ? c.ids.filter(q => q !== id) : [...c.ids, id]; const m = MODES.find(q => q.id === c.game); if (c.ids.length + 1 > m.crew) { c.ids.pop(); return crewSetup(c.game, `${m.name} is for up to ${m.crew} players.`); } crewSetup(c.game); },
+  crewadd() { const c = db.crew, n = $('#crewname').value.replace(/\s+/g, ' ').trim(); if (!n) return crewSetup(c.game, 'Type a name first.'); let p = people().find(q => q.id !== 'me' && q.name.toLowerCase() === n.toLowerCase()); if (!p) people().push(p = { id: 'p' + Date.now().toString(36), name: n }); if (!c.ids.includes(p.id)) c.ids.push(p.id); c.bots = 0; crewSetup(c.game); },
+  crewbots(n) { db.crew.bots = +n; const was = +n, g = db.crew.game; crewSetup(g); if (db.crew.bots < was) crewSetup(g, `${MODES.find(q => q.id === g).name} is for up to ${MODES.find(q => q.id === g).crew} players.`); }, crewlvl(n) { db.crew.bot = n === 'auto' ? n : +n; crewSetup(db.crew.game); }, crewgo() { crewStart(); },
+  open(id) { if (id === 'x01' && !db.play.x01) return xSetup(); if (MODES.find(q => q.id === id)?.crew && !db.play[id]) return crewSetup(id); if (mode() && mode().id !== id) SYSTEM.home(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0); showResult(); },
   camsetup() { camSetup(); }, camstart() { camStart(); }, camoff() { camStop(); closeSheet(); },
   camsave() {
     const v = eyeVideo(); camSnap(); const M = DartEye.homography(cam.pts); if (!M || !v.videoWidth) return camSetup('Those dots don’t make a board shape. Try again.');
@@ -1782,6 +2086,8 @@ const SYSTEM = {
   winnone() { boardSheet('Where did it land?', 'Tap the board.', 'winpick', key('winpick:M', 'It missed')); },
   lostat(seg) { camFound(seg); },
   camclip() { camSave(); },
+  goal() { goalSheet(); }, goalset(k, n) { if (k === 'off') delete db.goal; else db.goal = { k, n: +n, won: db.goal?.won || [] }; goalSheet(); }, backup() { backupFile(); }, later() { db.later = isoIn(7); },
+  look(k) { db.look = k; }, suit() { db.suit = db.suit === false; },
   sess() { if (!session()) newSession(); const x = db.sess; if (x.show) sessionSheet(x); else SYSTEM.open(x.steps[x.i]); },
   sessshow() { sessionSheet(db.sess); },
   sessgo() {
@@ -1791,15 +2097,17 @@ const SYSTEM = {
     closeSheet(); clearFx(); db.view = id; undoStack = []; popped = null; awake(); scrollTo(0, 0);
   },
   span(k) { db.span = k; }, xscores() { scoreSheet(); }, xfix(k) { fixSheet(+k); }, xfixed(k) { const t = $('#fixto').value.trim(); if (t && fixVisit(+k, Number(t))) scoreSheet('Changed.'); else if (!t) fixSheet(+k, 'Type the right score first.'); },
-  xlevel(n) { const g = db.play.x01; if (g) g.bot = +n; if (db.xs) db.xs.bot = +n; SYSTEM.menu(); },
+  xlevel(n) { const g = db.play.x01; if (g) { g.auto = n === 'auto'; g.bot = levelOf(n); } if (db.xs) db.xs.bot = n === 'auto' ? n : +n; SYSTEM.menu(); },
   leave() { // the back arrow: straight out of practice, but ask first in the middle of a match
-    const { m, g, mt } = now() || {}; if (!m || !(mt ? !mt.done : m.id === 'x01' && !g.done && g.vis?.length + g.tn > 0)) return SYSTEM.home();
+    const { m, g, mt } = now() || {}; if (!m || !(mt ? !mt.done : (m.id === 'x01' || (m.crew && g.ids.length > 1)) && !g.done && (g.vis?.length || 0) + g.tn > 0)) return SYSTEM.home();
     sheet(`<h2>Leaving the match?</h2><p>Keep it and it’ll be here when you come back. End it and it won’t count as a win or a loss, though your darts still count.</p>${key('home', 'Keep it for later')}${key('endgame', 'End match', '', 'alt')}${key('close', 'Carry on playing', '', 'alt')}`);
   },
   endgame() { // stop now, whatever the game
     const m = mode(); if (!m) return; const mt = db.match?.mode === m.id; if (mt) delete db.match; else if (m.id !== 'ladder') delete db.play[m.id];
     if (!mt && session()?.steps[session().i] === m.id) delete db.sess; SYSTEM.home();
   },
+  cup() { if (db.view === 'x01' && db.play.x01?.done) SYSTEM.home(); cupSheet(); }, cupnew(n) { cupNew(+n); cupSheet(); }, cupclear() { if (db.play.x01?.cup) { if (db.view === 'x01') SYSTEM.home(); delete db.play.x01; } delete db.cup; cupSheet(); },
+  cupplay() { const c = db.cup; if (!c || c.state !== 'on') return; const f = cupFoe(c); xBegin({ start: c.start, inn: 'S', out: 'D', legs: CUPLEGS[c.round], sets: 1, ids: ['me', 'bot'], bot: c.avg[f], kind: 'cup', botName: c.who[f], cup: c.round + 1, first: Math.random() < .5 ? 0 : 1 }); },
   xsetup() { xSetup(); }, xstart() { xStart(); }, xfirst(i) { xStart(i); }, xcoin(c) { coinSheet(c); }, xbull() { bullSheet(); },
   xset(k, v) { db.xs[k] = k === 'start' && v !== 'custom' ? +v : v; xSetup(); if (v === 'new') $('#xname')?.focus(); },
   entry() { const g = db.play.x01; if (g?.visit.length) { g.msg = 'Finish this visit first, or undo it.'; return; } db.entry = db.entry === 'dart' ? 'total' : 'dart'; db.typed = ''; },
@@ -1809,21 +2117,21 @@ const SYSTEM = {
   stats() { SYSTEM.home(); db.view = 'stats'; goneArmed = ''; }, stwho(id) { db.stats = { ...db.stats, id, s: 0 }; goneArmed = ''; }, ststart(n) { db.stats.s = n; },
   stgone(id) { if (goneArmed !== id) { goneArmed = id; return; } db.people = people().filter(p => p.id !== id); goneArmed = ''; db.stats.id = 'me'; if (db.play.x01?.ids.includes(id)) delete db.play.x01; },
   map() { SYSTEM.home(); db.view = 'map'; db.map = { ...db.map, sel: 0 }; },
-  mapkind(k) { db.map = { ...db.map, kind: k, sel: 0 }; }, mapdays(d) { db.map = { ...db.map, days: +d, sel: 0 }; }, mapsel(n) { db.map = { ...db.map, sel: +n }; },
+  mapkind(k) { db.map = { ...db.map, kind: k, sel: 0 }; }, mapdays(d) { db.map = { ...db.map, days: +d, sel: 0 }; }, mapaim(a) { db.map = { ...db.map, aim: a }; }, mapsel(n) { db.map = { ...db.map, sel: +n }; },
   mapinfo() { sheet(`<h2>Your board</h2><p>The brighter a number glows, the stronger you are on it compared with your others. The figures are how often you hit what you were aiming for.</p>
-    <p><b>Numbers</b> counts a dart as a hit if it lands anywhere in that number. <b>Doubles</b> counts only the double itself.</p><p>In Checkout, Ladder and Match play, each dart is judged against the one the app suggested. A number needs ${ENOUGH} darts before it’s coloured in.</p>${key('close', 'Got it')}`); },
+    <p><b>Numbers</b> counts a dart as a hit if it lands anywhere in that number. <b>Doubles</b> counts only the double itself.</p><p>In Checkout, Ladder and Match play, each dart is judged against the one the app suggested. A number needs ${ENOUGH} darts before it’s coloured in.</p><p><b>Grouping</b> uses the exact spots the camera measures. The ring holds half of your darts, and the heading says how far its middle is from what you were aiming at.</p>${key('close', 'Got it')}`); },
   practise(n) { const m = MODES.find(x => x.id === 'lock'); if (db.match?.mode === 'lock') delete db.match; db.play.lock = m.start(rec(m), { n: +n }); SYSTEM.open('lock'); },
   match() { matchSetup(); }, mgame(id) { db.setup.game = id; matchSetup(); }, mnum(n) { db.setup.n = +n; matchSetup(); },
   mstart() { startMatch(); }, mend() { delete db.match; undoStack = []; popped = null; closeSheet(); clearFx(); },
-  home() { if (db.match?.done) delete db.match; if (db.sess?.done) db.sess.show = ''; const m = mode(); if (m?.pause && db.play[m.id]) m.pause(db.play[m.id]); if (m && db.play[m.id]?.done) { if (m.id === 'x01') delete db.play.x01; else db.play[m.id] = m.start(rec(m), db.play[m.id]); } db.view = 'home'; undoStack = []; closeSheet(); if (cam.stream) camStop(); clearFx(); awake(); scrollTo(0, 0); },
-  undo() { const u = undoStack.pop(), s = u && u.s; if (s) { log[u.k] = (log[u.k] || '').slice(0, u.len); dirty = u.k; const { sound: snd, keypad } = db; db = { ...JSON.parse(s), sound: snd, keypad }; } camUndo(); closeSheet(); clearFx(); },
+  home() { if (db.match?.done) delete db.match; if (db.sess?.done) db.sess.show = ''; const m = mode(); if (m?.pause && db.play[m.id]) m.pause(db.play[m.id]); if (m && db.play[m.id]?.done) { if (m.id === 'x01' || m.crew) delete db.play[m.id]; else db.play[m.id] = m.start(rec(m), db.play[m.id]); } db.view = 'home'; undoStack = []; closeSheet(); if (cam.stream) camStop(); clearFx(); awake(); scrollTo(0, 0); },
+  undo() { const u = undoStack.pop(), s = u && u.s; if (s) { log[u.k] = (log[u.k] || '').slice(0, u.len); dirty = u.k; if (u.sp < spots.length) { spots.length = u.sp; spotsDirty = true; } const { sound: snd, keypad } = db; db = { ...JSON.parse(s), sound: snd, keypad }; } camUndo(); closeSheet(); clearFx(); },
   new() { newGame(false); }, again() { newGame(true); }, close() { closeSheet(); },
   keypad() { db.keypad = !db.keypad; }, mult(m) { db.mult = m; },
   menu() {
     const { m, g, mt } = now();
     if (mt) return sheet(`<h2>${m.name}</h2><p>${m.match.rule()}</p><p>${m.how}</p><div class="row">${key('mend', 'End match', '', 'alt')}${key('close', 'Back to game')}</div>`);
-    sheet(`<h2>${m.name}</h2><p>${m.how}</p>${m.cam ? key('camsetup', 'Camera scoring (beta)', '', 'alt sm') : ''}${m.id === 'x01' && g.ids.includes('bot') ? `<p>How good is the computer? Change it any time.</p>${levelKeys('xlevel', g.bot)}` : ''}${m.options ? m.options(g) : ''}${recentBars(m)}
-      <div class="row">${m.id === 'lock' || m.id === 'x01' ? '' : key('new', m.id === 'check' ? 'New score' : m.id === 'ladder' ? 'Back to 41' : 'Start again', '', 'alt')}${m.id === 'x01' ? '' : key('endgame', m.timer ? 'End now' : 'End game', '', 'alt')}</div>${m.id === 'x01' ? `<div class="row">${key('xsetup', 'New match', '', 'alt')}${key('endgame', 'End match', '', 'alt')}</div>` : ''}${key('close', 'Back to game')}`);
+    sheet(`<h2>${m.name}</h2><p>${m.how}</p>${m.cam ? key('camsetup', 'Camera scoring (beta)', '', 'alt sm') : ''}${m.id === 'x01' && g.ids.includes('bot') && !g.kind ? `<p>How good is the computer? Change it any time.</p>${levelKeys('xlevel', g.auto ? 'auto' : g.bot)}` : ''}${m.options ? m.options(g) : ''}${recentBars(m)}
+      <div class="row">${m.id === 'lock' || m.id === 'x01' ? '' : key('new', m.id === 'check' ? 'New score' : m.id === 'ladder' ? 'Back to 41' : 'Start again', '', 'alt')}${m.id === 'x01' ? '' : key('endgame', m.timer ? 'End now' : 'End game', '', 'alt')}</div>${m.id === 'x01' ? `<div class="row">${key('xsetup', 'New match', '', 'alt')}${key('endgame', 'End match', '', 'alt')}</div>` : ''}${m.crew ? key('crewset:' + m.id, 'Change players', '', 'alt sm') : ''}${key('close', 'Back to game')}`);
   },
   settings() { SYSTEM.home(); wipeArmed = false; settings(); },
   // Clears the saved copy of the app, never the scores (those are in localStorage).
@@ -1840,7 +2148,7 @@ const SYSTEM = {
   voice() { db.voice = db.voice === false; settings(); if (db.voice) speak('180. Game shot, and the match'); else hush(); },
   caller(v) { db.caller = v; db.voice = true; settings(); speak('180. You require 81'); },
   async copy() {
-    const t = JSON.stringify({ ...db, view: 'home', play: {}, match: undefined, sess: undefined, log });
+    const t = backupText(); db.saved = today();
     let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; }
     settings(ok ? 'Backup copied. Paste it somewhere safe.' : 'Copying is blocked here. Select the text above and copy it.');
     if (!ok) { $('#backup').value = t; $('#backup').select(); }
@@ -1848,12 +2156,12 @@ const SYSTEM = {
   restore() {
     const t = $('#backup').value.trim(), old = db, oldLog = log;
     if (!t) return settings('Paste your backup in the box first.');
-    try { load(t); delete db.log; delete db.match; delete db.sess; setLog(JSON.parse(t).log); backfill(); db.view = 'home'; MODES.forEach(m => m.best(rec(m))); undoStack = []; saveLog(); settings('Backup restored.'); }
+    try { load(t); delete db.log; delete db.match; delete db.sess; delete db.spots; setLog(JSON.parse(t).log); setSpots(JSON.parse(t).spots); spotsDirty = true; backfill(); db.view = 'home'; MODES.forEach(m => m.best(rec(m))); undoStack = []; saveLog(); settings('Backup restored.'); }
     catch (e) { db = old; log = oldLog; settings('That text isn’t a Good Arrows backup. Copy the whole thing and try again.'); }
   },
   wipe() {
     if (!wipeArmed) { wipeArmed = true; settings('This deletes every score and best. Tap the button again to go ahead.'); return; }
-    wipeArmed = false; db = { ...fresh(), sound: db.sound, voice: db.voice, caller: db.caller, name: db.name }; log = {}; dirty = false; saveLog(); undoStack = []; settings('All scores deleted.');
+    wipeArmed = false; db = { ...fresh(), sound: db.sound, voice: db.voice, caller: db.caller, look: db.look, name: db.name }; log = {}; dirty = false; spots = []; spotsDirty = true; saveLog(); undoStack = []; settings('All scores deleted.');
   }
 };
 function showResult() {
@@ -1869,13 +2177,14 @@ function run(act) {
   if (SYSTEM[a]) SYSTEM[a](...args);
   else {
     const m = mode(); if (!m) return;
-    if (!m.timer && a !== 'bot') { const k = today().slice(0, 7); undoStack.push({ act, s: JSON.stringify(db), k, len: (log[k] || '').length }); if (undoStack.length > 80) undoStack.shift(); }
+    if (!m.timer && a !== 'bot') { const k = today().slice(0, 7); undoStack.push({ act, s: JSON.stringify(db), k, len: (log[k] || '').length, sp: spots.length }); if (undoStack.length > 80) undoStack.shift(); }
     const { g, r, mt } = now();
     if (mt && (mt.done || a === 'pick')) { undoStack.pop(); return; }
     const turn = g.tn || 0, size = r.log.length;
     guest = !!(mt && mt.turn);
     m.act(g, r, a, ...args);
     guest = false;
+    if (a === 'pass' || CAM_ACTS.includes(a)) goalCheck();
     if (CAM_ACTS.includes(a)) camCount(a, args[0], m, g, mt, (g.tn || 0) !== turn);
     if (mt) { if ((g.tn || 0) !== turn) nextTurn(mt, m); }
     else if (r.log.length > size && a !== 'pick') sessionCount(m.id, r);
@@ -1885,7 +2194,7 @@ function run(act) {
     showResult();
   }
   save(); render();
-  if (BOT.fast) for (let k = 0; k < 4 && botUp() && !camHold() && a !== 'bot'; k++) run('bot');
+  if (BOT.fast) for (let k = 0; k < 16 && botUp() && !camHold() && a !== 'bot'; k++) run('bot');
   if (!cam.auto || a === 'bot') callOut();
 }
 document.addEventListener('click', e => {
@@ -1928,7 +2237,7 @@ try { render(); } catch (e) { db.play = {}; delete db.match; delete db.sess; del
 showResult(); awake();
 // Lets the installed app open without a connection. Skipped where service workers aren't allowed.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; }, get log() { return log; }, set log(x) { log = x; }, strengths, cam, fill: backfill, BOT, toClips, caller, speak, callerLoad, run, endVisit };
+window.__test = { route, par, FINISHES, BOGEY, value, get db() { return db; }, get log() { return log; }, set log(x) { log = x; }, strengths, cam, fill: backfill, BOT, toClips, caller, speak, callerLoad, run, endVisit, myRoute, groupOf, pace, get spots() { return spots; }, setSpots };
 }
 </script>
 <!-- Fonts (Sofia Sans, SIL Open Font License), built in so the page works offline -->

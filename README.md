@@ -14,11 +14,19 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 **Today's session.** One tap for a routine of about 15 minutes: five Lock On runs, five checkouts, then Barney or Bob's 27 on alternate days. Once it knows enough about your throwing, it starts you on your weakest number.
 
+**A weekly goal.** Pick a number of darts, doubles hit or days played, and keep the streak going week after week.
+
+**A tournament.** Eight players and three rounds, against computer players who get better each time. They're set around your own average.
+
 **Your board.** Every dart you log builds a map of where you're strong and weak, for numbers and for doubles. Tap a number to see your hit rate and practise it.
+
+**Grouping.** With camera scoring on, it remembers exactly where each dart lands, then shows how tight your group is, which way you drift, and which of your three darts strays most.
+
+**Checkouts that suit you.** Once it knows your doubles, it suggests finishes that leave the ones you hit most. You can turn that off in Settings.
 
 **Progress.** Your three-dart average, checkout percentage and hit rates over time, with your records and head-to-head results. Every mate you play gets their own page too.
 
-**Play with mates.** Two to four players take turns on one device, in any of the five practice games. You throw first, and your darts still count towards your own bests.
+**Play with mates.** Two to four players take turns on one device, in any of the practice games. You throw first, and your darts still count towards your own bests.
 
 **Warm up.** A 10, 20 or 30 minute timer. The drill changes every five minutes and the target every minute, ending on doubles. Bored of a drill? Swap it without losing any time.
 
@@ -30,7 +38,11 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 ## The games
 
-**Match play.** Start from 501, 301, 201, 101 or any score you like, over as many legs and sets as you want, with double in, double out, both or neither. Decide who throws first with a coin toss or by bulling up. Play a mate, the computer or on your own. The computer plays at an average of 25 (beginner) to 85 (pro), which you choose when you set up the match and can change from the menu as you play. Type your visit total, tap each dart, or use the camera. It keeps your best average for each starting score, your highest checkout, your quickest leg and your 180s.
+**Match play.** Start from 501, 301, 201, 101 or any score you like, over as many legs and sets as you want, with double in, double out, both or neither. Decide who throws first with a coin toss or by bulling up. Play a mate, the computer, your past self or on your own. **Past me** plays back your best match, your last one or your usual average, throwing the same scores you did. The computer plays at an average of 25 (beginner) to 85 (pro), which you choose when you set up the match and can change from the menu as you play, or it can keep pace with you. Type your visit total, tap each dart, or use the camera. It keeps your best average for each starting score, your highest checkout, your quickest leg and your 180s.
+
+**Cricket.** Close 15 to 20 and the bull before anyone else, and score on the numbers they haven't closed. Up to four players, including the computer, or on your own against your best.
+
+**Killer.** Everyone guards a double and has three lives. Hit your own to become a killer, then go after everyone else's. Up to eight players, including up to three computer ones.
 
 **Lock On.** Pick a number and hit it as many times in a row as you can. Doubles and trebles count the same as singles. Tap +1 for each hit, or +3 when all three darts land. One miss and you're back to 0. The board shows your best run on every number.
 
@@ -39,6 +51,8 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 **Barney.** Inspired by Raymond van Barneveld's practice game. Go from 1 to 20 with three darts at each number. A single is 1 point, a double 2 and a treble 3, so a perfect round is 180. As you play, it shows whether you're ahead of your best round.
 
 **Ladder.** Start on 41 with nine darts to check out. Do it and the score goes up by one, miss out and it drops by one. How high can you climb?
+
+**Pressure.** One visit at each finish, and they get harder every time you take one out. Three misses and it's over.
 
 **Bob's 27.** The classic doubles game. Start with 27 points and throw three darts at every double from 1 to 20, then the bull. Hits add the double's value, and missing with all three takes it off. Drop below 1 and you're out.
 
@@ -74,7 +88,7 @@ Scores are saved in your browser, on your device. There's no account and nothing
 - Each device, and sometimes each browser or home screen app, keeps its own scores.
 - Safari can clear a website's data if you don't visit for a while. Adding the app to your home screen helps avoid that.
 
-To move scores or keep them safe, open **Settings** from the menu bar and use **Copy backup** and **Restore**. You can also add your name there, so the app knows who to cheer for.
+To move scores or keep them safe, open **Settings** from the menu bar and use **Save backup** and **Open backup**. The home screen reminds you once a month. You can also copy and paste a backup as text. You can also add your name there, so the app knows who to cheer for.
 
 **Reload the app**, also in Settings, fetches the latest version without touching your scores.
 
@@ -106,7 +120,7 @@ Every game is one object in the `MODES` list in `index.html`. Add another and th
 
 | Part | What it does |
 | --- | --- |
-| `id`, `name`, `blurb`, `how`, `lit`, `deep` | Name, wording, and the stage colours (lit by the board, dark at the edges). Add an emblem to `EMBLEMS` too |
+| `id`, `name`, `blurb`, `how`, `tone` | Name, wording, and its colour: `red`, `green` or `ink`. Add an emblem to `EMBLEMS` too |
 | `rec()` | Blank saved records |
 | `start(rec, previous)` | State for a new game |
 | `act(game, rec, action, ...args)` | Handles a tap and updates the game and records |
