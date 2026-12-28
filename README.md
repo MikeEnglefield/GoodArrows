@@ -62,7 +62,7 @@ Tap the camera button in any game.
 
 It works with the phone upright or sideways. If you turn the phone part way through, it finds the board again and carries on.
 
-If a dart is close to a wire, it tells you and shows a button for the other bed. If it gets one wrong, tap **Fix** and tap what it really was. It learns from small corrections. If it says it didn't catch one, tap where it landed. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got about five darts in six exactly right, so expect mistakes. **Save a test clip**, on the camera screen after a few visits, saves pictures of what it saw and what it scored, which is the best way to help improve it.
+If a dart is close to a wire, a panel shows every bed it could be, with its best guess already scored. Tap another to correct it, or **None of these** to tap the exact spot on a board. If a close dart would win the leg, it asks before calling it. If it didn't see all three darts, it asks where the others landed when you collect them, and counts them as misses if you don't answer within 12 seconds. The computer waits while you check. Tap **Fix** to change any other dart in the visit. It learns from small corrections. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got about five darts in six exactly right, so expect mistakes. **Save a test clip**, on the camera screen after a few visits, saves pictures of what it saw and what it scored, which is the best way to help improve it.
 
 Everything happens on your phone. No pictures leave it unless you save a test clip and send it yourself.
 

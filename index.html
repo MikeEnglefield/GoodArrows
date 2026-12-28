@@ -213,7 +213,6 @@ button.vis{background:rgb(255 255 255/.13);width:100%}
 .strip.cam{align-items:center;gap:6px;padding:4px 5px 4px 13px;pointer-events:auto;min-height:46px}
 .strip.cam span{flex:1}
 .strip.cam button{background:rgb(255 255 255/.16);border-radius:8px;font-weight:700;min-height:38px;padding:0 14px;flex:none}
-.strip.cam button.alt{background:var(--bone);color:var(--ink)}
 .strip.cam button:disabled{opacity:.35}
 
 /* ---------- game at other sizes ---------- */
@@ -283,6 +282,14 @@ label{font-weight:700;display:grid;gap:7px}
 .inset{position:absolute;left:0;bottom:0;width:74px;height:74px;border-radius:14px;background:var(--ink);padding:0;overflow:hidden;box-shadow:0 0 0 2px rgb(255 255 255/.25),0 8px 20px rgb(0 0 0/.4)}
 .inset canvas{display:block;width:100%;height:100%}
 @media(min-width:600px) and (min-height:600px){.inset{width:150px;height:150px}}
+.asks{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:auto;max-width:620px;max-height:calc(100dvh - 20px);overflow:auto;padding:14px;border-radius:22px;background:linear-gradient(#4b453e,#35312c);box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 0 0 1px rgb(0 0 0/.4),0 14px 50px rgb(0 0 0/.65);display:grid;gap:12px}
+.askhead{display:flex;justify-content:space-between;align-items:center}.askhead h3{font:900 30px/1 var(--big);margin:0}
+.askhead button{min-height:42px;padding:0 16px;border-radius:99px;font-weight:700;background:rgb(8 7 6/.36);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.22)}
+.ask{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.ask>span{flex:0 0 100%;font-weight:700;font-size:15px;color:var(--soft)}
+.ask button{flex:1 1 0;min-width:0;min-height:60px;border-radius:13px;font:900 30px/1 var(--big);background:rgb(255 255 255/.16);padding:0 4px}
+.ask button.on{background:var(--bone);color:var(--ink)}.ask button.none{font:700 15px/1.15 var(--text);flex:1.1 1 0;background:rgb(8 7 6/.4);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.22)}
+@media(orientation:landscape) and (max-height:560px){.asks{left:auto;right:max(10px,env(safe-area-inset-right));width:min(52vw,460px);padding:11px;gap:8px}.ask button{min-height:48px;font-size:26px}.ask>span{flex:0 0 100%}}
+.lookbox.pick{background:none;overflow:visible}.lookbox.pick .board{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 #camview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
 dialog.lining{width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;overflow:hidden;overscroll-behavior:none}
 .lining .sheet{height:100%;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:12px;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
@@ -681,7 +688,7 @@ const botUp = () => { const g = db.view === 'x01' && db.play.x01; return g && !g
 function botWatch() {
   if (!botUp()) { clearTimeout(BOT.timer); BOT.timer = 0; return; }
   if (BOT.timer) return; const g = botUp();
-  BOT.timer = setTimeout(() => { BOT.timer = 0; if (!botUp()) return; if ($('#dlg').open || document.hidden) return botWatch(); run('bot'); }, g.shots?.over ? BOT.look : g.visit.length ? BOT.dart : BOT.wait);
+  BOT.timer = setTimeout(() => { BOT.timer = 0; if (!botUp()) return; if ($('#dlg').open || document.hidden || camHold()) return botWatch(); run('bot'); }, g.shots?.over ? BOT.look : g.visit.length ? BOT.dart : BOT.wait);
 }
 function botStep(g) { // one dart, or once they're all in, the score
   const p = g.P[g.turn], t = g.shots ||= { at: [], over: '' };
@@ -1072,7 +1079,7 @@ function now() {
 
 /* ----- camera scoring (beta): the detective work is in camera.js, this part connects it to the games ----- */
 const CAM_ACTS = ['hit', 'miss', 'dart', 'pts', 'bob', 'visit'];
-const cam = { on: false, eye: null, stream: null, pts: null, n: 0, seen: [], wait: false, auto: false, alts: [], shots: [], fixing: null, status: '', view: document.createElement('canvas'), work: document.createElement('canvas') };
+const cam = { on: false, eye: null, stream: null, pts: null, n: 0, seen: [], wait: false, auto: false, asks: [], win: null, lost: null, due: false, out: false, until: 0, shots: [], status: '', view: document.createElement('canvas'), work: document.createElement('canvas') };
 cam.view.width = cam.view.height = 240;
 const eyeVideo = () => $('#eye');
 const camMarks = () => cam.on ? cam.seen.filter(d => d.seg !== 'M' || Math.hypot(d.x, d.y) < 195).map(d => `<circle cx="${(d.x * 167 / 170).toFixed(1)}" cy="${(d.y * 167 / 170).toFixed(1)}" r="5.5" fill="#fff" stroke="#131211" stroke-width="2.6"/>`).join('') : '';
@@ -1135,22 +1142,83 @@ const callOut = () => { if (callNext && db.voice !== false) speak(callNext); cal
 const aloud = s => s === 'M' ? 'miss' : s === 'D25' ? 'bull' : s === 'S25' ? '25' : { S: '', D: 'double ', T: 'treble ' }[s[0]] + s.slice(1);
 const visitOver = (m, g, mt, turned) => cam.n >= 3 || g.done || (turned && !(m.id === 'lock' && !mt)) || (g.visit && (g.next || !g.visit.length));
 
-function camDart(seg, x, y, others = []) {
+function camDart(seg, x, y, others = [], sure = false) {
   const c = now(); if (!c || !c.m.cam || $('#dlg').open) return;
   if (cam.wait) return camSay('Pull your darts out for the next go.');
-  const { m, g } = c, a = m.cam(g, seg), alts = others.filter(s => m.cam(g, s) !== a).slice(0, 2); // only worth asking if it changes the score
-  camShot('dart', { seg, x: +x.toFixed(1), y: +y.toFixed(1), others: others.join(' '), game: m.id });
-  cam.seen.push({ seg, x, y, hit: a === true }); cam.alts = alts; cam.fixing = null; callNext = '';
-  let line = say(seg), voice = aloud(seg);
-  if (m.id === 'bob') {
+  if (botUp()) { cam.asks = []; for (let k = 0; k < 12 && botUp(); k++) run('bot'); if (c.g.done) return; }     // you've thrown already, so the computer hurries up
+  const { m, g } = c, bob = m.id === 'bob', match = m.id === 'x01', a = m.cam(g, seg), changes = s => m.cam(g, s) !== a, tight = others.filter(changes), // only worth asking if it changes the score
+    close = sure ? [] : [...new Set([...others, ...DartEye.nearby(x, y, 2.5)])].filter(changes);
+  if (!cam.n) { cam.asks = []; cam.out = false; }
+  const opts = close.length ? camOptions(m, g, seg, x, y, [...others, ...close]) : [seg];
+  if (!sure) camShot('dart', { seg, x: +x.toFixed(1), y: +y.toFixed(1), others: others.join(' '), game: m.id });
+  let line = say(seg), voice = aloud(seg); const maybe = `, or ${close.slice(0, 2).map(aloud).join(' or ')}?`;
+  if (opts.length > 1 && g.visit && value(seg) === g.left && (seg[0] === 'D' || g.out === 'S') && (!match || !needIn(g) || seg[0] === 'D')) { // this would win it, so check first
+    cam.win = { seg, x, y, opts }; camWinSheet(); camSay(`${line}? It’s close`); return speak(voice + maybe);
+  }
+  const d = { seg, x, y, hit: a === true, opts, n: cam.n, all: cam.seen, snap: null }; cam.seen.push(d); callNext = '';
+  if (close.length) { cam.asks.push(d); cam.until = Date.now() + 60000; }
+  if (bob) {
     cam.n++; line += a ? ', hit' : ', no'; voice = a ? 'hit' : 'no';
-    if (cam.n >= 3) camRun('bob:' + cam.seen.filter(d => d.hit).length); else { sound(a ? 'hit' : 'miss'); render(); }
-  } else camRun(a);
-  const match = m.id === 'x01'; if (match && !alts.length) voice = '';     // a match caller only gives the total, unless a dart was too close to call
-  if (alts.length) voice += m.id === 'bob' ? ', I think' : `, or ${alts.map(aloud).join(' or ')}?`;
+    if (cam.n >= 3) camBob(); else { sound(a ? 'hit' : 'miss'); render(); }
+  } else { camRun(a); d.snap = undoStack.at(-1); render(); }
+  if (match && !tight.length) voice = '';     // a match caller only gives the total, unless a dart was too close to call
+  if (tight.length) voice += bob ? ', I think' : maybe;
   if (callNext) voice += `${voice && '. '}${callNext}`; else if (g.visit && !g.done && !match) voice += `. ${g.left} left`;
   callNext = '';
-  camSay(alts.length ? `${line}? It’s close` : `Saw ${line}`); if (voice) speak(voice.replace('?.', '?'));
+  camSay(close.length ? `${line}? It’s close` : `Saw ${line}`); if (voice) speak(voice.replace('?.', '?'));
+}
+/** The beds a dart could be in, best guess first. In games where some of them score the same, one of each is enough. */
+function camOptions(m, g, seg, x, y, first = [], reach = 4) {
+  if (m.id === 'bob') return [seg, seg];
+  const acts = new Set(), out = []; for (const s of [seg, ...first, ...DartEye.nearby(x, y, reach)]) { const a = m.cam(g, s); if (!acts.has(a)) { acts.add(a); out.push(s); } }
+  return out.slice(0, 4);
+}
+/** Bob's 27 goes in as one visit. */
+function camBob() { const all = cam.seen; camRun('bob:' + all.filter(d => d.hit).length); all.forEach(d => { d.snap = undoStack.at(-1); }); }
+/** Questions still worth asking: ones whose dart can still be taken back. */
+const camAsks = () => cam.on ? cam.asks = cam.asks.filter(d => d.snap ? undoStack.includes(d.snap) : cam.seen.includes(d)) : [];
+/** The computer holds its throw while you check a dart, until you answer or have been back at the oche a while. */
+function camHold() { if (!camAsks().length) return false; if (Date.now() < cam.until) return true; cam.asks = []; $('.asks')?.remove(); return false; }
+function askPanel() {
+  const list = camAsks(), c = now(); if (!list.length || !c) return ''; const bob = c.m.id === 'bob';
+  return `<section class="asks" aria-label="Check these darts"><div class="askhead"><h3>${list.length > 1 ? 'Check these darts' : 'Which was it?'}</h3><button data-act="askkeep">${list.length > 1 ? 'All correct' : 'It’s correct'}</button></div>
+    ${list.map((d, k) => `<div class="ask"><span>Dart ${d.n + 1}, scored as ${bob ? (d.hit ? 'a hit' : 'a miss') : d.opts[0] === 'M' ? 'a miss' : say(d.opts[0])}</span>${bob ? `<button data-act="ask:${k}:same" class="on">${d.hit ? 'Hit' : 'Missed'}</button><button data-act="ask:${k}:flip">${d.hit ? 'Missed' : 'Hit'}</button>` :
+      `${d.opts.map((s, i) => `<button data-act="ask:${k}:${s}"${i ? '' : ' class="on"'} aria-label="${s === 'M' ? 'Missed' : say(s)}${i ? '' : ', as scored'}">${s === 'M' ? 'Miss' : say(s)}</button>`).join('')}<button class="none" data-act="asknone:${k}">None of these</button>`}</div>`).join('')}</section>`;
+}
+/** Change a dart: take the score back to just before it, put the right one in, then replay whatever came after. */
+function camChange(d, to) {
+  const out = cam.out, was = d.all.slice(), rest = cam.asks.filter(q => q !== d);
+  if (now().m.id === 'bob') { d.hit = !d.hit; if (d.snap) { SYSTEM.undo(); cam.seen = d.all; cam.n = 3; cam.wait = false; camBob(); } }
+  else {
+    const acts = []; for (let u; undoStack.length && u !== d.snap;) { u = undoStack.at(-1); acts.unshift(u); SYSTEM.undo(); }
+    camLearn(d, to); d.seg = to; cam.n = d.n; cam.wait = false; cam.seen = was.slice(0, d.n); callNext = '';
+    acts.forEach((u, i) => {
+      if (i && cam.wait) return; const c = now(), q = was.find(z => z.snap === u);
+      if (q) cam.seen.push(q); camRun(i ? u.act : c.m.cam(c.g, to)); if (q) { q.snap = undoStack.at(-1); q.all = cam.seen; }
+    });
+  }
+  cam.asks = rest; cam.until = Math.max(cam.until, Date.now() + 8000); camSay('Changed. Thanks.');
+  if (out) { cam.out = true; const left = 3 - cam.n, c = now(); if (!cam.wait && cam.n && left > 0 && c.m.id !== 'bob') camLost(left); else { cam.n = 0; cam.seen = []; cam.wait = false; camSay('Ready. Throw when you like.'); } }
+}
+/** A full-size board to tap, for when none of the guesses is right or a dart wasn't seen at all. */
+function boardSheet(title, text, act, foot) {
+  sheet(`<div class="lookbox pick">${board({ extra: ' ', seg: (n, ring) => { const s = ring[0].toUpperCase() + n; return { act: `${act}:${s}`, label: say(s) }; } })}</div>
+    <div class="lookside"><h2>${title}</h2><p id="camtip">${text}</p>${foot}</div>`); $('#dlg').className = 'lining';
+}
+function camWinSheet() {
+  const w = cam.win; sheet(`<h2>Right on the wire</h2><p>${say(w.seg)} would win it, so have a look before I call it.</p><div class="grid2">${w.opts.map((s, i) => key('winpick:' + s, s === 'M' ? 'Miss' : say(s), i ? '' : 'my best guess', i ? 'alt' : '')).join('')}</div>${key('winnone', 'None of these', '', 'alt sm')}`); $('#dlg').classList.add('hold');
+}
+/** Darts are out but some were never seen. Ask where they went, and count them as misses if nobody answers. */
+function camLost(n) {
+  const bob = now().m.id === 'bob'; cam.lost = { n, total: n, until: Date.now() + 12000 };
+  const which = n > 1 ? `${n} darts I didn’t see` : 'One dart I didn’t see', wait = '<span id="lostin">Counts as a miss in 12 seconds.</span>';
+  if (bob) { sheet(`<h2>${which}</h2><p>${n > 1 ? 'Was the first one' : 'Was it'} a hit? ${wait}</p><div class="row">${key('lostat:hit', 'Hit')}${key('lostat:miss', 'Missed', '', 'alt')}</div>`); $('#dlg').classList.add('hold'); }
+  else boardSheet(which, `${n > 1 ? 'Tap where the first one landed.' : 'Tap where it landed.'} ${wait}`, 'lostat', key('lostat:M', 'It missed'));
+}
+function camFound(seg) {
+  const c = now(), L = cam.lost; if (!L || !c) return; const bob = c.m.id === 'bob'; $('#dlg').close();
+  if (bob) { cam.seen.push({ seg: 'M', x: 999, y: 999, hit: seg === 'hit', opts: [], n: cam.n, all: cam.seen, snap: null }); if (++cam.n >= 3) camBob(); } else camRun(c.m.cam(c.g, seg));
+  if (--L.n > 0 && !cam.wait) camLost(L.n); else { cam.lost = null; camNext(now(), true); }
 }
 /** You told it what a dart really was. If it was only just out, lean that way from now on. */
 function camLearn(d, seg) {
@@ -1177,21 +1245,21 @@ function camRun(a) { cam.auto = true; try { run(a); } finally { cam.auto = false
 /** Darts are out of the board: any we never saw must have missed it. */
 function camCleared() {
   const c = now(), open = $('#dlg').open, gone = 3 - cam.n;
-  if (c && c.m.cam && !open && cam.n && !cam.wait && gone > 0) {
-    if (c.m.id === 'bob') camRun('bob:' + cam.seen.filter(d => d.hit).length);
-    else for (let k = 0; k < gone && !cam.wait && !$('#dlg').open; k++) camRun(c.m.cam(c.g, 'M'));
-    speak(`${plural(gone, 'dart')} not seen. Counted as missed${c.m.id === 'x01' && callNext ? `. ${callNext}` : ''}`); callNext = '';
+  if (c && c.m.cam && cam.n && !cam.wait && gone > 0) {
+    cam.out = true; if (open) { cam.due = true; return; }                // finish what's on screen first
+    camLost(gone); speak('Didn’t catch that one'); camWatch(9); return;
   }
+  if (cam.win) { cam.due = true; return; }
   camNext(c);
 }
 /** Ready for a new visit: line up again quietly in case the board moved, and say so once you're clear. */
-function camNext(c = now()) {
-  cam.n = 0; cam.seen = []; cam.alts = []; cam.fixing = null; cam.wait = cam.tidy = false; cam.status = 'Step back. I’ll say when I’m ready.'; if (cam.on) camWatch(9);
-  if (c && c.g.done && c.m.id === 'check' && !c.mt && !db.sess?.show) run('new'); else render();
+function camNext(c = now(), stay = false) {
+  cam.out = true; cam.n = 0; cam.seen = []; cam.lost = null; cam.due = false; cam.wait = cam.tidy = false; cam.status = 'Step back. I’ll say when I’m ready.'; if (cam.on) camWatch(9);
+  if (!stay && c && c.g.done && c.m.id === 'check' && !c.mt && !db.sess?.show) run('new'); else render();
 }
 /** Keeps count of the visit, whether the dart came from the camera or a tap. */
 function camCount(a, v, m, g, mt, turned) {
-  if (!cam.on) return;
+  if (!cam.on) return; if (!cam.auto && !cam.n) { cam.asks = []; cam.out = false; }
   if (a === 'bob' || a === 'visit') cam.n = 3; else cam.n += a === 'hit' ? +v : 1;
   cam.wait = visitOver(m, g, mt, turned); if (!cam.auto && cam.eye) cam.eye.carry = true;
 }
@@ -1209,7 +1277,7 @@ async function camStart() {
     camStop(); camSetup(e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it for this site in your browser settings and try again. It can’t run inside the Claude preview, only on the real site.' : e.name === 'NotFoundError' ? 'No camera found on this device.' : 'The camera didn’t start. Close anything else that’s using it and try again.');
   }
 }
-function camStop() { cam.stream?.getTracks().forEach(t => t.stop()); cam.stream = null; cam.on = false; cam.eye = null; cam.n = 0; cam.seen = []; cam.wait = false; const v = eyeVideo(); v.srcObject = null; }
+function camStop() { cam.stream?.getTracks().forEach(t => t.stop()); cam.stream = null; cam.on = false; cam.eye = null; cam.n = 0; cam.seen = []; cam.asks = []; cam.win = cam.lost = null; cam.due = cam.wait = false; const v = eyeVideo(); v.srcObject = null; }
 function camSetup(note = '') {
   if (cam.stream) {
     sheet(`<div class="lookbox"><canvas id="camview" width="960" height="540" aria-label="Camera picture with board lines to line up"></canvas></div>
@@ -1222,7 +1290,7 @@ function camSetup(note = '') {
   sheet(`<div class="tag">Beta</div><h2>Camera scoring</h2>${note ? `<p role="status"><b>${note}</b></p>` : ''}
     <p>Your phone watches the board and scores for you. In a match it calls your total after three darts. In the other games it reads out each dart.</p>
       <ol class="steps2"><li>Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side beats directly below, because darts hide each other less. Keep it out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Press start, then walk back. It says “Ready” out loud once you’re clear and it’s watching.</li></ol>
-      <p>It’s early days and it will get some wrong, especially close to a wire. Tap Fix when it does, or Next if it doesn’t notice you’ve pulled your darts out. Pictures stay on your phone unless you save and send a test clip.</p>
+      <p>It’s early days and it will get some wrong. If a dart is close to a wire, or it misses one, it asks you when you collect. Tap Fix to change any other dart, or Next if it doesn’t notice you’ve pulled them out. Pictures stay on your phone unless you save and send a test clip.</p>
       ${key('camstart', 'Start camera')}${key('close', 'Not now', '', 'alt sm')}`);
 }
 function camFrame() { const v = eyeVideo(), c = cam.work; c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; }
@@ -1246,8 +1314,8 @@ function camWatch(wait) {
   return cam.eye;
 }
 /** Something landed, but either off the board or with its point hidden. Better to ask than guess. */
-function camStray() { const c = now(); if (!c || cam.wait || $('#dlg').open) return; camShot('unclear'); camSay('Didn’t catch that one. Tap it, or it’s a miss.'); speak('Didn’t catch that one'); }
-function camReady(still) { if (still) return camSay(cam.wait ? 'Pull your darts out for the next go.' : 'Carry on.');
+function camStray() { const c = now(); if (!c || cam.wait || $('#dlg').open) return; camShot('unclear'); camSay('Didn’t catch that one. I’ll ask when you collect.'); speak('Didn’t catch that one'); }
+function camReady(still) { if (cam.lost || cam.win) return; if (cam.asks.length) cam.until = Math.min(cam.until, Date.now() + 8000); if (still) return camSay(cam.wait ? 'Pull your darts out for the next go.' : 'Carry on.');
   // you're clear: tidy up the line-up in case the tap nudged the phone, then go
   const was = cam.pts.map(p => [...p]); camSnap();
   if (cam.match < GOOD_MATCH) cam.pts = was;
@@ -1310,7 +1378,13 @@ function camLook() {
   const v = eyeVideo(), e = cam.eye;
   if (!cam.on || !e) return;
   if (cam.stream.getVideoTracks()[0]?.readyState !== 'live') { camStop(); render(); return; }
-  const lining = $('#dlg').open && $('#camview'); if (lining || !v.videoWidth) return;
+  const up = $('#dlg').open;
+  if (cam.lost) {
+    const left = Math.ceil((cam.lost.until - Date.now()) / 1000), tip = $('#lostin');
+    if (up && tip && left > 0) { const t = `Counts as a miss in ${left} second${left === 1 ? '' : 's'}.`; if (tip.textContent !== t) tip.textContent = t; }
+    else { const n = cam.lost.n, match = db.view === 'x01'; callNext = ''; while (cam.lost) camFound(db.view === 'bob' ? 'miss' : 'M'); speak(`${plural(n, 'dart')} not seen. Counted as missed${match && callNext ? `. ${callNext}` : ''}`); callNext = ''; }
+  } else if (!up && cam.win) camWinSheet(); else if (!up && cam.due) { cam.due = false; camCleared(); }
+  const lining = up && $('#camview'); if (lining || !v.videoWidth) return;
   if (cam.edit) { cam.edit = false; cam.hunt = 0; cam.pts = e.pts.map(p => [...p]); cam.w = e.w; cam.h = e.h; }      // lining up was cancelled, so nothing changes
   if (v.videoWidth !== e.w || v.videoHeight !== e.h) return camTurned(v.videoWidth, v.videoHeight);
   cam.turned = null;
@@ -1583,8 +1657,8 @@ function render() {
     const eyeOn = cam.on && m.cam;
     $('#app').innerHTML = `<div class="game" style="--lit:${m.lit};--deep:${m.deep}">
       <header class="top">${icon('leave', 'Back', 'back')}<h2>${m.name}</h2>${m.cam ? `<button class="icon" data-act="camsetup" aria-label="Camera scoring, beta"><svg viewBox="0 0 24 24">${ICON.cam}</svg><span class="beta">beta</span></button>` : ''}${icon('menu', 'Menu and how to play', 'more')}</header>
-      <section class="score">${mates}${strip}${eyeOn ? `<div class="strip cam"><span id="camstat">${esc(cam.status)}</span>${cam.alts.map(s => `<button class="alt" data-act="camalt:${s}">${m.id === 'bob' ? 'Other way' : say(s)}</button>`).slice(0, m.id === 'bob' ? 1 : 2).join('')}<button data-act="camfix"${cam.seen.length ? '' : ' disabled'}>Fix</button><button data-act="camnext"${cam.n ? '' : ' disabled'}>Next</button></div>` : ''}${v.score}<div class="sayline"><p class="say" role="status">${esc(g.msg)}</p>${m.id === 'x01' && g.vis?.length && !g.done ? '<button data-act="xscores">Scores</button>' : ''}${!m.timer && undoStack.length ? '<button data-act="undo">Undo</button>' : ''}</div></section>
-      <section class="brd">${v.board}${eyeOn ? '<button class="inset" data-act="camsetup" aria-label="Camera picture. Tap to line up again"></button>' : ''}</section><section class="ctl">${ctl}</section></div>`;
+      <section class="score">${mates}${strip}${eyeOn ? `<div class="strip cam"><span id="camstat">${esc(cam.status)}</span><button data-act="camfix"${cam.seen.length ? '' : ' disabled'}>Fix</button><button data-act="camnext"${cam.n ? '' : ' disabled'}>Next</button></div>` : ''}${v.score}<div class="sayline"><p class="say" role="status">${esc(g.msg)}</p>${m.id === 'x01' && g.vis?.length && !g.done ? '<button data-act="xscores">Scores</button>' : ''}${!m.timer && undoStack.length ? '<button data-act="undo">Undo</button>' : ''}</div></section>
+      <section class="brd">${v.board}${eyeOn ? '<button class="inset" data-act="camsetup" aria-label="Camera picture. Tap to line up again"></button>' : ''}</section><section class="ctl">${ctl}</section>${eyeOn ? askPanel() : ''}</div>`;
     if (eyeOn) $('.inset').append(cam.view);
     const num = $('.num'), p = num.dataset.pop;
     if (popped !== null && p !== popped) num.classList.add('pop');
@@ -1689,7 +1763,7 @@ const SYSTEM = {
     const v = eyeVideo(); camSnap(); const M = DartEye.homography(cam.pts); if (!M || !v.videoWidth) return camSetup('Those dots don’t make a board shape. Try again.');
     const spot = DartEye.cameraSpot(M, v.videoWidth, v.videoHeight), mem = db.cam?.mem;
     if (mem?.nudge && (!mem.spot || Math.hypot(mem.spot[0] - spot.x, mem.spot[1] - spot.y) > 150)) mem.nudge = [0, 0]; // what it learned only holds for the same spot
-    cam.on = true; cam.n = 0; cam.seen = []; cam.alts = []; cam.wait = cam.tidy = false; cam.hunt = 0; cam.status = 'Step back. I’ll say when I’m ready.'; camWatch(); db.cam.mem.spot = [spot.x, spot.y]; closeSheet();
+    cam.on = true; cam.n = 0; cam.seen = []; cam.asks = []; cam.win = cam.lost = null; cam.due = cam.out = false; cam.wait = cam.tidy = false; cam.hunt = 0; cam.status = 'Step back. I’ll say when I’m ready.'; camWatch(); db.cam.mem.spot = [spot.x, spot.y]; closeSheet();
   },
   camnext() { camCleared(); },
   camfind() { cam.hunt = 1; camHunt(); },
@@ -1697,20 +1771,16 @@ const SYSTEM = {
     cam.hunt = 0; const M = DartEye.homography(cam.pts), c = Math.cos(Math.PI / 5), s = Math.sin(Math.PI / 5); if (!M) return;
     cam.pts = DartEye.ANCHORS.map(([x, y]) => DartEye.project(M, x * c - y * s, x * s + y * c)); camSnap();
   },
-  camfix() {
-    const c = now(), last = cam.seen.at(-1); if (!c || !last) return;
-    if (c.m.id === 'bob') return SYSTEM.camalt();
-    if (undoStack.length) SYSTEM.undo(); cam.alts = []; cam.fixing = last; camSay('Taken off. Tap what it really was.');
+  camfix() { // every dart in this visit, to change any of them
+    const c = now(); if (!c) return; cam.asks = cam.seen.slice(); cam.until = Date.now() + 60000;
+    cam.asks.forEach(d => { if (c.m.id !== 'bob' && d.opts.length < 2) d.opts = [...new Set([d.seg, ...DartEye.nearby(d.x, d.y, 9)])].slice(0, 4); });
   },
-  camalt(seg) { // "no, it was the other one"
-    const c = now(), last = cam.seen.at(-1); if (!c || !last) return;
-    if (c.m.id === 'bob') {
-      const all = cam.seen.slice(), full = cam.n >= 3; last.hit = !last.hit; cam.alts = [];
-      if (full && undoStack.length) { SYSTEM.undo(); cam.seen = all; cam.n = 3; camRun('bob:' + all.filter(d => d.hit).length); }
-      return camSay(last.hit ? 'Changed to a hit' : 'Changed to a miss');
-    }
-    if (undoStack.length) SYSTEM.undo(); camLearn(last, seg); camDart(seg, last.x, last.y);
-  },
+  askkeep() { cam.asks = []; },
+  ask(k, to) { const d = camAsks()[+k]; if (!d) return; if (to === 'same' || to === d.seg) { cam.asks = cam.asks.filter(q => q !== d); return; } closeSheet(); camChange(d, to); },
+  asknone(k) { const d = camAsks()[+k]; if (d) boardSheet(`Dart ${d.n + 1}`, 'Tap where it landed.', `ask:${k}`, key(`ask:${k}:M`, 'It missed') + key('close', 'Back', '', 'alt sm')); },
+  winpick(seg) { const w = cam.win; if (!w) return; cam.win = null; closeSheet(); if (seg !== w.seg) camLearn(w, seg); camDart(seg, w.x, w.y, [], true); },
+  winnone() { boardSheet('Where did it land?', 'Tap the board.', 'winpick', key('winpick:M', 'It missed')); },
+  lostat(seg) { camFound(seg); },
   camclip() { camSave(); },
   sess() { if (!session()) newSession(); const x = db.sess; if (x.show) sessionSheet(x); else SYSTEM.open(x.steps[x.i]); },
   sessshow() { sessionSheet(db.sess); },
@@ -1799,14 +1869,13 @@ function run(act) {
   if (SYSTEM[a]) SYSTEM[a](...args);
   else {
     const m = mode(); if (!m) return;
-    if (!m.timer && a !== 'bot') { const k = today().slice(0, 7); undoStack.push({ s: JSON.stringify(db), k, len: (log[k] || '').length }); if (undoStack.length > 80) undoStack.shift(); }
+    if (!m.timer && a !== 'bot') { const k = today().slice(0, 7); undoStack.push({ act, s: JSON.stringify(db), k, len: (log[k] || '').length }); if (undoStack.length > 80) undoStack.shift(); }
     const { g, r, mt } = now();
     if (mt && (mt.done || a === 'pick')) { undoStack.pop(); return; }
     const turn = g.tn || 0, size = r.log.length;
     guest = !!(mt && mt.turn);
     m.act(g, r, a, ...args);
     guest = false;
-    if (cam.fixing && !cam.auto && a === 'dart') { camLearn(cam.fixing, args[0]); cam.fixing = null; }
     if (CAM_ACTS.includes(a)) camCount(a, args[0], m, g, mt, (g.tn || 0) !== turn);
     if (mt) { if ((g.tn || 0) !== turn) nextTurn(mt, m); }
     else if (r.log.length > size && a !== 'pick') sessionCount(m.id, r);
@@ -1816,11 +1885,11 @@ function run(act) {
     showResult();
   }
   save(); render();
-  if (BOT.fast) for (let k = 0; k < 4 && botUp() && a !== 'bot'; k++) run('bot');
+  if (BOT.fast) for (let k = 0; k < 4 && botUp() && !camHold() && a !== 'bot'; k++) run('bot');
   if (!cam.auto || a === 'bot') callOut();
 }
 document.addEventListener('click', e => {
-  if (e.target === $('#dlg')) { if (e.target.className === 'lining') return; const c = now(); if (!(c && (c.mt ? c.mt.done : c.g.done || db.sess?.show))) closeSheet(); return; }
+  if (e.target === $('#dlg')) { if (/lining|hold/.test(e.target.className)) return; const c = now(); if (!(c && (c.mt ? c.mt.done : c.g.done || db.sess?.show))) closeSheet(); return; }
   const b = e.target.closest('[data-act]'); if (b && !b.disabled) run(b.dataset.act);
 });
 document.addEventListener('input', e => { if (e.target.dataset.xs) { db.xs[e.target.dataset.xs] = e.target.value; save(); }
