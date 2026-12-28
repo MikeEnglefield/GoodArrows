@@ -8,6 +8,8 @@ Darts practice games for your phone, tablet or computer. Pick a game, tap in you
 
 ![The home screen, Match play, Checkout and Your board on a phone](docs/screens.png)
 
+Good Arrows is in early access: it's free, and still being finished. To say what's wrong or what's missing, use **Send feedback** in Settings.
+
 ## What's in it
 
 **Your numbers.** The home screen shows today, this week and this month: darts thrown, your average a day, your hit rate and your match average.

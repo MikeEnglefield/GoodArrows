@@ -78,6 +78,8 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
 .hero .foot h2{font-size:36px}
 .hero .foot p{color:var(--soft);max-width:min(46vw,24ch);line-height:1.3;min-height:4em}
 .hero .foot .key{margin-top:14px}
+.early{justify-self:start;font:700 14px/1 var(--text);padding:7px 11px;border-radius:99px;background:var(--green);color:#fff;position:relative;margin-bottom:3px}.early::after{content:'';position:absolute;inset:-9px}
+a.key{display:grid;place-items:center;text-decoration:none;text-align:center}
 .hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:48vw}
 .bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px}
 .group{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:14px 6px 4px}
@@ -100,7 +102,7 @@ h1,h2,.num{font-family:var(--big);font-weight:900;line-height:.85;letter-spacing
   .home{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);padding:0}
   .goal{grid-column:1/-1}.nudge{margin:0;grid-template-columns:1fr auto;align-items:center}
   .hero{height:100dvh;position:sticky;top:0;padding:40px 40px 110px;border-right:1px solid var(--line)}
-  .hero .art{width:min(44vw,74vh);left:26%;top:auto;bottom:-20vh}.hero .foot p{max-width:34ch}.hello{max-width:none}
+  .hero .art{width:min(44vw,74vh);left:26%;top:auto;bottom:-25vh}.hero .foot p{max-width:34ch}.hello{max-width:none}
   .hero .foot{order:2}
   .bands{align-content:center;padding:32px 36px 112px 20px;min-height:100dvh}
 }
@@ -1943,7 +1945,7 @@ function render() {
     const extra = (act, name, blurb, best, cls, art) => `<button class="band ${cls}" data-act="${act}">${art}<span class="txt"><h2>${name}</h2><span class="blurb">${blurb}</span><span class="best">${best}</span></span></button>`;
     const nudge = backupDue() ? `<section class="nudge"><p><b>Keep your scores safe.</b> They’re only on this device, and it’s been a while since you saved a copy.</p><div class="row">${key('backup', 'Save a copy', '', 'sm hot')}${key('later', 'Not now', '', 'sm')}</div></section>` : '';
     $('#app').innerHTML = `<div class="home"><section class="hero"><div class="art">${board({ extra: DARTS })}</div><h1 class="logo" aria-label="Good Arrows">${LOGO}</h1>
-      <div class="foot"><div class="hello"><h2>${did ? 'Session done' : `${hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'}${name ? `, ${name}` : ''}`}</h2></div><p>${did ? 'That’s today sorted. Fancy another?' : x ? `You’re on part ${Math.min(3, x.i + 1)} of 3 in today’s session.` : s > 1 ? `<b>${s} days running.</b> Keep it going with a 15-minute session.` : `Lock On, checkouts and ${last}, all in 15 minutes.`}</p>
+      <div class="foot"><button class="early" data-act="early">Early access</button><div class="hello"><h2>${did ? 'Session done' : `${hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'}${name ? `, ${name}` : ''}`}</h2></div><p>${did ? 'That’s today sorted. Fancy another?' : x ? `You’re on part ${Math.min(3, x.i + 1)} of 3 in today’s session.` : s > 1 ? `<b>${s} days running.</b> Keep it going with a 15-minute session.` : `Lock On, checkouts and ${last}, all in 15 minutes.`}</p>
       ${key('sess', x ? 'Carry on session' : did ? 'Go again' : 'Start today’s session', '', 'hot')}</div></section>
       ${wide ? '' : nudge + nowCard()}<nav class="bands" aria-label="Games">${wide ? nudge + nowCard() : ''}<div class="group"><h2>Matches</h2></div>${MODES.filter(m => m.wide || m.against).map(tile).join('')}${extra('cup', 'Tournament', 'Three rounds, and each player is better than the last', db.cup?.state === 'on' ? `${ROUNDS[db.cup.round]} next` : db.cups?.won ? `Won ${db.cups.won} of ${db.cups.played}` : 'Win three to lift it', 'wide plain', CUPART)}<div class="group"><h2>Practice</h2></div>${MODES.filter(m => !m.wide && !m.against).map(tile).join('')}${extra('match', 'Mates', 'Take turns at any practice game', 'Take turns at any of these', 'plain', MATEART)}</nav></div>${dock('home')}`;
   } else {
@@ -1976,6 +1978,18 @@ function recentBars(m) {
 }
 let setNote = '';
 function settings(note = '') { setNote = note; db.view = 'settings'; render(); }
+/* ----- early access: feedback goes by email, so they see exactly what's sent ----- */
+const BUILD = '28 December 2026', FEEDBACK = 'mikeenglefield17@gmail.com'; let phone = '';
+try { navigator.userAgentData?.getHighEntropyValues(['model', 'platformVersion']).then(q => { phone = [q.model, navigator.userAgentData.platform, q.platformVersion].filter(Boolean).join(' '); }).catch(() => {}); } catch (e) {}
+function deviceText() {
+  const u = navigator.userAgent, ios = /(iPhone|iPad)[^)]*OS (\d+)[_.](\d+)/.exec(u); safari = /Version\/([\d.]+)/.exec(u); if (ios) return `${ios[1]}, iOS ${ios[2]}.${ios[3]}${safari ? `, Safari ${safari[1]}` : ''}`; if (phone) return phone;
+  const a = /Android ([\d.]+)(?:; ([^;)]+))?/.exec(u); return a ? `${a[2] || 'Android phone'}, Android ${a[1]}` : /Macintosh/.test(u) ? (navigator.maxTouchPoints > 1 ? 'iPad' : 'Mac') : /Windows/.test(u) ? 'Windows' : 'Other';
+}
+function feedbackLink(cls = '') {
+  const body = `What happened, or what would you change?\n\n\n\nWhich game were you playing?\n\n\n---\nThis helps me track it down:\nDevice: ${deviceText()}\nScreen: ${screen.width} x ${screen.height}, ${innerWidth > innerHeight ? 'sideways' : 'upright'}\nCamera scoring: ${db.cam ? 'used' : 'not used'}\nVersion: ${BUILD}`;
+  return `<a class="key ${cls}" href="mailto:${FEEDBACK}?subject=${encodeURIComponent('Good Arrows feedback')}&body=${encodeURIComponent(body)}">Send feedback</a>`;
+}
+
 function settingsScreen() {
   const flip = (act, on, t, d) => `<button class="switch" data-act="${act}" aria-pressed="${on}"><span>${t}<small>${d}</small></span><i></i></button>`;
   return `<div class="page set"><header class="top"><h2>Settings</h2></header>
@@ -1989,6 +2003,7 @@ function settingsScreen() {
       <p class="fine">Or do it as text, to paste into a note or an email.</p>
       <textarea id="backup" aria-label="Backup text" placeholder="Paste a backup here to restore it" autocomplete="off" spellcheck="false"></textarea>
       <div class="row">${key('copy', 'Copy as text', '', 'sm')}${key('restore', 'Restore text', '', 'sm')}</div><p role="status"><b>${setNote}</b></p></section>
+    <section><h3>Early access</h3><p>Good Arrows is still being finished, so tell me what’s wrong, what’s missing and what you like.</p>${feedbackLink('sm')}<p class="fine">Opens an email to ${FEEDBACK} with your type of phone filled in. Your scores aren’t included.</p></section>
     <section><h3>The app</h3>${key('reload', 'Reload the app', '', 'sm')}<p class="fine">Fetches the latest version. Your scores and settings stay as they are.</p>${key('wipe', wipeArmed ? 'Tap again to delete everything' : 'Delete all scores', '', 'sm bad')}</section>
     <p class="credit">Created by Mike Englefield</p></div>${dock('settings')}`;
 }
@@ -2086,6 +2101,7 @@ const SYSTEM = {
   winnone() { boardSheet('Where did it land?', 'Tap the board.', 'winpick', key('winpick:M', 'It missed')); },
   lostat(seg) { camFound(seg); },
   camclip() { camSave(); },
+  early() { sheet(`<h2>Early access</h2><p>You’re one of the first to play Good Arrows. It’s free while it’s being finished, and some things will change.</p><p>If something goes wrong or gets on your nerves, please say. It opens an email with your type of phone filled in, and you can read it before you send it.</p>${feedbackLink()}${key('close', 'Not now', '', 'alt sm')}`); },
   goal() { goalSheet(); }, goalset(k, n) { if (k === 'off') delete db.goal; else db.goal = { k, n: +n, won: db.goal?.won || [] }; goalSheet(); }, backup() { backupFile(); }, later() { db.later = isoIn(7); },
   look(k) { db.look = k; }, suit() { db.suit = db.suit === false; },
   sess() { if (!session()) newSession(); const x = db.sess; if (x.show) sessionSheet(x); else SYSTEM.open(x.steps[x.i]); },
