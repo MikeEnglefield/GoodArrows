@@ -18,7 +18,7 @@ let db = fresh(), undoStack = [], saveFailed = false;
    After ">", H is a hit (exact bed not known) and M is a miss. */
 const DKEY = 'good-arrows-darts-';
 let log = {}, guest = false, dirty = false;
-const LETTER = { lock: 'l', check: 'c', press: 'p', killer: 'k', ladder: 'a', barney: 'b', bob: 'o', x01: 'x' };
+const LETTER = { lock: 'l', check: 'c', press: 'p', killer: 'k', ladder: 'a', clock: 'r', barney: 'b', bob: 'o', x01: 'x' };
 function logDart(game, aim, got) {
   if (guest) return;
   const t = today(), k = t.slice(0, 7), d = '#' + +t.slice(8);

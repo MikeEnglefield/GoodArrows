@@ -245,6 +245,18 @@ button.vis{background:var(--btn);width:100%}
 .strip.cam span{flex:1}
 .strip.cam button{background:var(--btn);border-radius:8px;font-weight:700;min-height:38px;padding:0 14px;flex:none}
 .strip.cam button:disabled{opacity:.35}
+/* the camera's traffic lights: swap the tokens for the whole game screen */
+.game[data-light]{transition:background .2s}
+.game[data-light=wait]{--ground:#ffd21f;--card:#ffe47a;--fg:#161514;--soft:#4a4120;--line:rgb(22 21 20/.25);--btn:rgb(22 21 20/.14);--well:rgb(22 21 20/.1);--pick:#161514;--pickfg:#f4e9d2;--lite:#fffaf0;--dark:#161514;--mute:#6d5a10;--redline:#a3142c;color-scheme:light}
+.game:is([data-light=go],[data-light=stop],[data-light=help]){--fg:#fff;--soft:rgb(255 255 255/.88);--line:rgb(255 255 255/.32);--btn:rgb(0 0 0/.25);--well:rgb(0 0 0/.2);--pick:#f4e9d2;--pickfg:#161514;--lite:#f4e9d2;--dark:#161514;--mute:rgb(255 255 255/.75);--redline:#fff;color-scheme:dark}
+.game[data-light=wait] :is(.key.target,.route span:first-of-type){background:#fffaf0}
+.game[data-light=go]{--ground:var(--green);--card:#055f44}.game:is([data-light=stop],[data-light=help]){--ground:var(--red);--card:#ab1830}
+.game:is([data-light=stop],[data-light=help]) .key.hot{background:var(--bone);color:var(--ink)}
+.strip.cam{background:none;padding:0;display:grid;grid-template-columns:1fr auto auto;align-items:center}.strip.cam>div{display:contents}.strip.cam span{grid-area:2/1/3/4;font-size:16px;line-height:1.2}
+#camword{display:block;font:900 clamp(52px,19vw,84px)/.82 var(--big);padding-top:4px}.game[data-light=help] #camword{font-size:min(12vw,50px)}
+.sheet .lights{list-style:none;margin:0;padding:0;display:grid;gap:6px}.sheet .lights li{border:0;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;border-radius:13px;padding:10px 14px;font-size:15px;line-height:1.3}.sheet .lights b{text-align:left;font:900 30px/1 var(--big)}
+.l-wait{background:#ffd21f;color:#161514}.l-go{background:var(--green);color:#fff}.l-stop{background:var(--red);color:#fff}
+dialog summary{font-weight:700;padding:11px 0;cursor:pointer}dialog details>*:not(summary){margin-top:0}
 
 /* ---------- game at other sizes ---------- */
 @media(min-width:800px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
@@ -312,11 +324,11 @@ label{font-weight:700;display:grid;gap:7px}
 .inset{position:absolute;left:0;bottom:0;width:74px;height:74px;border-radius:14px;background:var(--ink);padding:0;overflow:hidden;box-shadow:0 0 0 3px var(--ground)}
 .inset canvas{display:block;width:100%;height:100%}
 @media(min-width:600px) and (min-height:600px){.inset{width:150px;height:150px}}
-.asks{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:auto;max-width:620px;max-height:calc(100dvh - 20px);overflow:auto;padding:14px;border-radius:18px;background:var(--ink);display:grid;gap:12px}
+.asks{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:auto;max-width:620px;max-height:calc(100dvh - 20px);overflow:auto;padding:14px;border-radius:18px;background:var(--ink);--fg:#fff;--soft:rgb(255 255 255/.88);color:#fff;color-scheme:dark;display:grid;gap:12px}
 .askhead{display:flex;justify-content:space-between;align-items:center}.askhead h3{font:900 30px/1 var(--big);margin:0}
 .askhead button{min-height:42px;padding:0 16px;border-radius:99px;font-weight:700;background:rgb(255 255 255/.18)}
 .ask{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.ask>span{flex:0 0 100%;font-weight:700;font-size:15px;color:var(--soft)}
-.ask button{flex:1 1 0;min-width:0;min-height:60px;border-radius:13px;font:900 30px/1 var(--big);background:rgb(255 255 255/.18);padding:0 4px}
+.askhead button,.ask button{color:#fff}.ask button{flex:1 1 0;min-width:0;min-height:60px;border-radius:13px;font:900 30px/1 var(--big);background:rgb(255 255 255/.18);padding:0 4px}
 .ask button.on{background:var(--bone);color:var(--ink)}.ask button.none{font:700 15px/1.15 var(--text);flex:1.1 1 0;background:none;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.35)}
 @media(orientation:landscape) and (max-height:560px){.asks{left:auto;right:max(10px,env(safe-area-inset-right));width:min(52vw,460px);padding:11px;gap:8px}.ask button{min-height:48px;font-size:26px}.ask>span{flex:0 0 100%}}
 .lookbox.pick{background:none;overflow:visible}.lookbox.pick .board{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0}
@@ -368,4 +380,4 @@ dialog[open]{animation:up .24s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 @media(max-height:700px){.crk tbody th{height:36px}.crk tbody th b{font-size:20px}.kill>div{padding:5px 8px;gap:2px}.kill b{font-size:25px}}
 @media(max-height:560px) and (orientation:landscape){.dock{padding:4px 10px}.dock button{grid-auto-flow:column;align-items:center;justify-content:center;gap:7px;padding:7px 2px}.dock svg{width:20px;height:20px}.game.map{padding-bottom:64px}.map .brd{height:calc(100dvh - 76px)}
   .crk tbody th{height:31px}.crk tbody th span{display:inline-block;max-width:58%;vertical-align:middle}.crk tbody th b{float:right;margin-right:8px;font-size:19px}.crk{border-spacing:0 3px}.crk td svg{width:20px;height:20px}.crk thead th{font-size:19px}.kill,.kill.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.kill em{display:none}.kill b{font-size:21px}.slots.left{margin-top:5px}.game{gap:5px}.score .sayline{margin-top:5px}}
-@media (max-height: 420px) and (orientation: landscape) { .lvl { display: none; } .strip.cam { margin-bottom: 6px; min-height: 42px; padding-block: 2px; } }
+@media (max-height: 420px) and (orientation: landscape) { .lvl { display: none; } .strip.cam { margin-bottom: 6px; min-height: 42px; padding-block: 2px; } #camword { font-size: 40px; } }

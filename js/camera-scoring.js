@@ -6,6 +6,21 @@ cam.view.width = cam.view.height = 240;
 const eyeVideo = () => $('#eye');
 const camMarks = () => cam.on ? cam.seen.filter(d => d.seg !== 'M' || Math.hypot(d.x, d.y) < 195).map(d => `<circle cx="${(d.x * 167 / 170).toFixed(1)}" cy="${(d.y * 167 / 170).toFixed(1)}" r="5.5" fill="#fff" stroke="#131211" stroke-width="2.6"/>`).join('') : '';
 function camSay(t) { cam.status = t; const e = $('#camstat'); if (e) e.textContent = t; }
+/* Traffic lights. The words are too small to read from the oche, so the whole screen changes colour:
+   yellow while it's waiting (you're in the way, or the phone's still wobbling), green to throw, red when something's needed at the board. */
+const LIGHTS = { wait: ['Wait', '#ffd21f'], go: ['Throw', '#067a57'], stop: ['Collect', '#cf1f3c'], help: ['Check phone', '#cf1f3c'] };
+function camLight() {
+  const e = cam.eye, c = now(); if (!cam.on || !e || !c?.m.cam || c.g.done) return '';
+  if (cam.lostBoard) return 'help';
+  if (cam.wait || cam.lost || cam.win || (!e.empty && e.left)) return 'stop';
+  return e.empty && !cam.touched && !cam.turned && !cam.beat?.stuck && !cam.waking && e.sway < 5 ? 'go' : 'wait';
+}
+/** Called many times a second, so it only touches the page when the colour changes. */
+function camPaint() {
+  const el = $('.game'), k = camLight(); if (!el || (el.dataset.light || '') === k) return;
+  if (k) el.dataset.light = k; else delete el.dataset.light;
+  const w = $('#camword'); if (w) w.textContent = k ? LIGHTS[k][0] : ''; if (k) document.querySelector('meta[name=theme-color]').content = LIGHTS[k][1];
+}
 /* The caller's voice. audio/<name>.mp3 is hundreds of short recordings end to end, and audio/<name>.json says where each one is.
    A sentence is built from the longest recordings that fit. Anything not recorded is left to the phone's own voice. */
 const VOICES = [['george', 'George'], ['emma', 'Emma'], ['phone', 'Phone’s voice']];
@@ -207,10 +222,12 @@ function camSetup(note = '') {
       <div class="row">${key('camoff', 'Turn off', '', 'alt sm')}${canClip() ? key('camclip', 'Save test clip', '', 'alt sm') : ''}${key('close', 'Cancel', '', 'alt sm')}</div></div>`);
     $('#dlg').className = 'lining'; cam.edit = true; cam.rest = null; cam.note = note ? Date.now() + 5000 : 0; return camLineUp();
   }
+  const used = !!db.cam?.pts;                                                                      // they know how to set it up, so keep that folded away
   sheet(`<div class="tag">Beta</div><h2>Camera scoring</h2>${note ? `<p role="status"><b>${note}</b></p>` : ''}
-    <p>Your phone watches the board and scores for you. In a match it calls your total after three darts. In the other games it reads out each dart.</p>
-      <ol class="steps2"><li>Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side beats directly below, because darts hide each other less. Keep it out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Press start. It waits for the phone to stop moving, finds the board and starts by itself. Walk back, and it says “Ready” out loud once you’re clear and it’s watching.</li></ol>
-      <p>It’s early days and it will get some wrong. If a dart is close to a wire, or it misses one, it asks you when you collect. Tap Fix to change any other dart, or Next if it doesn’t notice you’ve pulled them out. When you put a score right it keeps those pictures, so a test clip can show what went wrong. They stay on your phone unless you save and send one.</p>
+    <p>Your phone watches the board and scores for you. The whole screen changes colour, so you can tell from the oche what it’s doing.</p>
+      <ul class="lights"><li class="l-wait"><b>Wait</b><span>You’re still in the way, or the phone’s wobbling after a tap. Give it a few seconds.</span></li><li class="l-go"><b>Throw</b><span>It’s ready and watching. It says “Ready” out loud too.</span></li><li class="l-stop"><b>Collect</b><span>Three darts in, so pull them out. It also goes red if it needs you to check something.</span></li></ul>
+      <details${used ? '' : ' open'}><summary>Setting it up</summary><ol class="steps2"><li>Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side beats directly below, because darts hide each other less. Keep it out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Pull your darts out and press start. It waits for the phone to stop moving, finds the board and starts by itself.</li></ol></details>
+      <details><summary>If it gets one wrong</summary><p>It’s early days, so it will sometimes. If a dart is close to a wire, or it misses one, it asks you when you collect. Tap Fix to change any other dart, or Next if it doesn’t notice you’ve pulled them out. When you put a score right it keeps those pictures, so a test clip can show what went wrong. They stay on your phone unless you save and send one.</p></details>
       ${key('camstart', 'Start camera')}${key('close', 'Not now', '', 'alt sm')}`);
 }
 function camFrame() { const v = eyeVideo(), c = cam.work; c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; }
@@ -250,11 +267,11 @@ function camHunt() {
 }
 /** Start (or restart) watching with the current line-up. */
 function camWatch(wait, old = null) {
-  const v = eyeVideo(); cam.w = v.videoWidth; cam.h = v.videoHeight; cam.turned = null; cam.edit = false;
+  const v = eyeVideo(); cam.w = v.videoWidth; cam.h = v.videoHeight; cam.turned = null; cam.edit = cam.lostBoard = false;
   const views = { ...(db.cam?.views && typeof db.cam.views === 'object' ? db.cam.views : {}), [`${cam.w}x${cam.h}`]: cam.pts.map(p => [...p]) }; for (const k of Object.keys(views).slice(0, -4)) delete views[k];
   db.cam = { pts: cam.pts, w: cam.w, h: cam.h, views, mem: db.cam?.mem?.v === 2 ? db.cam.mem : { v: 2 } };      // v2: points are measured differently, so what was learned before no longer holds
   cam.eye = new DartEye.Eye(cam.pts, v.videoWidth, v.videoHeight, { dart: camDart, cleared: camCleared, status: camSay, ready: camReady, moved: camMoved,
-    stray: camStray }, wait, db.cam.mem);
+    stray: camStray, check: camCheck }, wait, db.cam.mem);
   cam.eye.pts = cam.pts.map(p => [...p]); cam.eye.carry = cam.n > 0; if (old) cam.eye.adopt(old);
   return cam.eye;
 }
@@ -287,19 +304,25 @@ function camReady(still) { if (cam.lost || cam.win) return; if (cam.asks.length)
 }
 function camMoved() { // everything looks different but nothing is moving: a knocked phone or a light switched on
   const v = eyeVideo(), px = camFrame(), q = DartEye.snap(cam.pts, px, v.videoWidth, v.videoHeight), f = q.match > GOOD_MATCH ? q : DartEye.find(px, v.videoWidth, v.videoHeight);
-  if (!f || f.match < GOOD_MATCH) return camSay('Can’t see the whole board. If the phone has moved, tap the picture.');
+  if (!f || f.match < GOOD_MATCH) { cam.lostBoard = true; return camSay('Can’t see the whole board. If the phone has moved, tap the picture.'); }
   cam.pts = f.pts; camSay('Lining up again…'); camWatch(8, cam.eye);
 }
 /** Where the board was last time the phone was held this way up. */
 function camKnown(W, H) { const q = db.cam?.views?.[`${W}x${H}`] || (db.cam?.w === W && db.cam?.h === H ? db.cam.pts : null); return Array.isArray(q) && q.length === 4 && q.every(p => Array.isArray(p) && p.every(Number.isFinite)) ? q.map(p => [...p]) : null; }
 /** The phone has been turned, so the picture is a different shape. Find the board again and carry on. */
+/** Nudge the lines back onto the board if the phone has shifted a little. True if it had, in which case a new Eye has taken over with the same darts. */
+function camCheck() {
+  const e = cam.eye, v = eyeVideo(); if ($('#dlg').open) return false; const q = DartEye.snap(e.pts, camFrame(), v.videoWidth, v.videoHeight);
+  if (q.match < GOOD_MATCH || !q.pts.some((p, i) => Math.hypot(p[0] - e.pts[i][0], p[1] - e.pts[i][1]) > 1.5)) return false;
+  cam.pts = q.pts; const n = camWatch(4, e); n.aimed = true; return true;
+}
 function camTurned(W, H) {
   const now = Date.now(), t = cam.turned;
   if (!t || t.W !== W || t.H !== H) { cam.turned = { W, H, next: now + 900, tries: 0 }; return camSay('Phone turned. Lining up again…'); }
   if (now < t.next || document.hidden) return;
   const px = camFrame(), q = camKnown(W, H); let f = q && DartEye.snap(q, px, W, H);
   if (!f || f.match < GOOD_MATCH) try { f = DartEye.find(px, W, H); } catch (e) { f = null; }
-  if (!f || f.match < GOOD_MATCH) { t.next = Date.now() + Math.min(4000, 800 * ++t.tries); if (t.tries > 1) camSay('Can’t see the whole board. Move the phone, or tap the picture.'); return; }
+  if (!f || f.match < GOOD_MATCH) { t.next = Date.now() + Math.min(4000, 800 * ++t.tries); if (t.tries > 1) cam.lostBoard = true, camSay('Can’t see the whole board. Move the phone, or tap the picture.'); return; }
   cam.pts = f.pts; cam.w = W; cam.h = H; cam.match = f.match; camWatch(9, cam.eye); camSay('Lined up again. Step back.');
 }
 function camLineUp() {
@@ -346,7 +369,7 @@ const GOOD_MATCH = 30;
 function camLook() {
   const v = eyeVideo(), e = cam.eye;
   if (!cam.on || !e) return;
-  const awake = camAwake();
+  const awake = camAwake(); camPaint();
   const up = $('#dlg').open;
   if (cam.lost) {
     const left = Math.ceil((cam.lost.until - Date.now()) / 1000), tip = $('#lostin');

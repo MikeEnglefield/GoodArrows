@@ -31,10 +31,10 @@ function render() {
     const mates = mt ? `<div class="mates">${mt.players.map((p, i) => `<div class="${i === mt.turn && !mt.done ? 'on' : ''}"><span>${esc(p.name)}</span><b>${m.match.show(p.g)}</b></div>`).join('')}</div>` : '';
     const strip = step ? `<div class="strip"><span>Today’s session</span><span>${STEP[m.id].n > 1 ? `${STEP[m.id].unit[0].toUpperCase() + STEP[m.id].unit.slice(1)} ${x.n + 1} of ${STEP[m.id].n}` : `Part ${x.i + 1} of ${x.steps.length}`}</span></div>` : '';
     const ctl = mt?.done ? `<div class="row">${key('mstart', 'Rematch', '', 'hot')}${key('home', 'Home')}</div>` : x?.show || (db.sess?.show && db.sess.done && !mt) ? key('sessshow', 'Carry on', '', 'hot') : v.ctl;
-    const eyeOn = cam.on && m.cam;
-    $('#app').innerHTML = `<div class="game${m.tone === 'ink' ? '' : ` t-${m.tone}`}">
+    const eyeOn = cam.on && m.cam, light = camLight();
+    $('#app').innerHTML = `<div class="game${m.tone === 'ink' ? '' : ` t-${m.tone}`}"${light ? ` data-light="${light}"` : ''}>
       <header class="top">${icon('leave', 'Back', 'back')}<h2>${m.name}</h2>${m.cam ? `<button class="icon" data-act="camsetup" aria-label="Camera scoring, beta"><svg viewBox="0 0 24 24">${ICON.cam}</svg><span class="beta">beta</span></button>` : ''}${icon('menu', 'Menu and how to play', 'more')}</header>
-      <section class="score">${mates}${strip}${eyeOn ? `<div class="strip cam"><span id="camstat">${esc(cam.status)}</span><button data-act="camfix"${cam.seen.length ? '' : ' disabled'}>Fix</button><button data-act="camnext"${cam.n ? '' : ' disabled'}>Next</button></div>` : ''}${v.score}<div class="sayline"><p class="say" role="status">${esc(g.msg)}</p>${m.id === 'x01' && g.vis?.length && !g.done ? '<button data-act="xscores">Scores</button>' : ''}${!m.timer && undoStack.length ? '<button data-act="undo">Undo</button>' : ''}</div></section>
+      <section class="score">${mates}${strip}${eyeOn ? `<div class="strip cam"><div><b id="camword">${light ? LIGHTS[light][0] : ''}</b><span id="camstat">${esc(cam.status)}</span></div><button data-act="camfix"${cam.seen.length ? '' : ' disabled'}>Fix</button><button data-act="camnext"${cam.n ? '' : ' disabled'}>Next</button></div>` : ''}${v.score}<div class="sayline"><p class="say" role="status">${esc(g.msg)}</p>${m.id === 'x01' && g.vis?.length && !g.done ? '<button data-act="xscores">Scores</button>' : ''}${!m.timer && undoStack.length ? '<button data-act="undo">Undo</button>' : ''}</div></section>
       <section class="brd">${v.board}${eyeOn ? '<button class="inset" data-act="camsetup" aria-label="Camera picture. Tap to line up again"></button>' : ''}</section><section class="ctl">${ctl}</section>${eyeOn ? askPanel() : ''}</div>`;
     if (eyeOn) $('.inset').append(cam.view);
     const num = $('.num'), p = num.dataset.pop;
@@ -42,6 +42,7 @@ function render() {
     popped = p;
   }
   if (db.view !== lastView) { $('#app').firstElementChild.classList.add('enter'); lastView = db.view; document.querySelector('meta[name=theme-color]').content = m?.tone === 'red' ? '#cf1f3c' : m?.tone === 'green' ? '#067a57' : db.look === 'dark' ? '#1f1d1b' : '#f1e5cb'; }
+  if (m && camLight()) document.querySelector('meta[name=theme-color]').content = LIGHTS[camLight()][1];
   botWatch();
   if (focus) document.querySelector(`#app [data-act="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }

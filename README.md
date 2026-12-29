@@ -50,6 +50,8 @@ Good Arrows is in early access: it's free, and still being finished. To say what
 
 **Checkout.** You get a random score of 170 or less and count how many darts it takes to finish on a double or the bull. The next dart to aim for lights up on the board, starting at T20, T20, Bull for 170, and changes with whatever you hit. One, two and three-dart finishes each keep their own best.
 
+**Round the Clock.** Hit every number from 1 to 20 in order, then the bull. Play Every number, where any hit moves you on one, or Skip ahead, where a double skips the next number and a treble skips the next two. It keeps your fewest darts and fastest time for each.
+
 **Barney.** Inspired by Raymond van Barneveld's practice game. Go from 1 to 20 with three darts at each number. A single is 1 point, a double 2 and a treble 3, so a perfect round is 180. As you play, it shows whether you're ahead of your best round.
 
 **Ladder.** Start on 41 with nine darts to check out. Do it and the score goes up by one, miss out and it drops by one. How high can you climb?
@@ -73,7 +75,7 @@ Tap the camera button in any game.
 
 1. Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side works better than directly below, because darts hide each other less. Keep it out of the way of bounce-outs.
 2. Pull all your darts out. It waits for the phone to stop moving, finds the board, draws the lines on it and starts by itself. If the 20 is in the wrong place, tap the camera picture and drag the rings or use **Turn it one way**.
-3. Press start and walk back. It says "Ready" once you're clear.
+3. Press start and walk back. The whole screen changes colour so you can tell from the oche what it's doing: yellow is **Wait** (you're in the way, or the phone is still wobbling), green is **Throw**, and red is **Collect** (pull your darts out, or it needs you to check something). It says "Ready" out loud too.
 4. Throw. When you pull your darts out it moves on by itself and says "Ready" again. Any it didn't see count as missed. If it doesn't move on, tap **Next**.
 
 It works with the phone upright or sideways. If you turn the phone part way through, it finds the board again and carries on.
@@ -98,10 +100,10 @@ To move scores or keep them safe, open **Settings** from the menu bar and use **
 
 In Match play, type your visit total and press `Enter`.
 
-| Key | Lock On | Checkout and Ladder | Barney | Bob's 27 | Warm up |
+| Key | Lock On | Checkout and Ladder | Barney and Round the Clock | Bob's 27 | Warm up |
 | --- | --- | --- | --- | --- | --- |
 | `0` | Missed | Miss | Miss | None hit | |
-| `1` | One dart hit | Hit the suggested dart | Single | 1 hit | Start or pause |
+| `1` | One dart hit | Hit the suggested dart | Single, or a hit | 1 hit | Start or pause |
 | `2` | | | Double | 2 hits | Swap |
 | `3` | All three hit | | Treble | 3 hits | Skip |
 | `U` or `Backspace` | Undo | Undo | Undo | Undo | |

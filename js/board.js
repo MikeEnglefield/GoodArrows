@@ -48,6 +48,7 @@ const EMBLEMS = {
   lock: i => i === 1 ? 1 : .3,                                          // one number, again and again
   check: (i, n, ring) => (n === 20 && ring === 't') || (n === 16 && ring === 'd') ? 1 : .32, // the way out
   ladder: (i, n, ring) => i / 19 >= { s1: 0, t: .3, s2: .5, d: .85 }[ring] ? 1 : .28,       // climbing outwards
+  clock: (i, n) => .2 + n / 20 * .8,                                    // brighter as you go round
   barney: (i, n) => n <= 12 ? 1 : .3,                                   // working from 1 to 20
   cricket: (i, n) => n >= 15 ? 1 : .3,                                  // 15 to 20 and the bull
   killer: (i, n, ring) => ring === 'd' && [20, 6, 3, 11].includes(n) ? 1 : .3, // everyone guards a double
@@ -58,7 +59,7 @@ const MINI = { s1: [26, 90], t: [90, 110], s2: [110, 146], d: [146, 172] };
 function emblem(id) {
   if (id === 'x01') return `<span class="mini">${board({ plain: true })}</span>`;
   let o = ''; ORDER.forEach((n, i) => { const dark = i % 2 === 0; for (const [ring, [a, b]] of Object.entries(MINI)) o += `<path d="${wedge(a, b, i)}" fill="${ring[0] === 's' ? (dark ? '#2a2725' : '#f1e6cd') : dark ? '#e0243f' : '#0a9a70'}" opacity="${EMBLEMS[id](i, n, ring).toFixed(2)}"/>`; });
-  const bull = id === 'check' || id === 'cricket' ? 1 : .3;
+  const bull = id === 'check' || id === 'cricket' || id === 'clock' ? 1 : .3;
   return `<svg class="emblem" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="198" fill="#0f0e0d"/><circle r="195" fill="none" stroke="#6b655b" stroke-width="5"/>${o}<circle r="26" fill="#0a9a70" opacity="${bull}"/><circle r="12" fill="#e0243f" opacity="${bull}"/></svg>`;
 }
 /** The AI Coach picture: a board being scanned, with a group of darts picked out. */
