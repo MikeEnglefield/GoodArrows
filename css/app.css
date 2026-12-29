@@ -220,6 +220,7 @@ button.vis{background:var(--btn);width:100%}
 .coach{position:relative;overflow:hidden}.coach>:not(.scan){position:relative;z-index:1}
 .band.coach{grid-template-columns:minmax(0,1fr);min-height:150px;padding:18px;margin-block:4px 6px}.band.coach .txt{gap:8px;justify-items:start;max-width:49%}
 .band.coach h2,.soonbox.coach h3{color:transparent;background:linear-gradient(100deg,#fff 40%,#5ff0bf 50%,#fff 60%) 120% 0/250% 100% #fff;-webkit-background-clip:text;background-clip:text;animation:sheen 4s ease-in-out infinite}
+.band.coach h2 b{font-weight:inherit;color:transparent;background:linear-gradient(100deg,#ff4a5c,#ff5a4d,#ff9d6b,#1fc48d,#5ff0bf,#1fc48d,#ff9d6b,#ff5a4d,#ff4a5c) 0 0/400% 100%;-webkit-background-clip:text;background-clip:text;animation:drift 6s linear infinite}@keyframes drift{to{background-position:-133.33% 0}}
 .band.coach h2{font-size:52px}.coach .lead{font-size:16px;line-height:1.25;color:var(--soft)}
 .chip{font:700 14px/1 var(--text);padding:7px 11px;border-radius:99px;background:#1fc48d;color:#161514}
 .scan{position:absolute;width:250px;aspect-ratio:1;right:-76px;top:50%;margin-top:-105px;border-radius:50%;pointer-events:none}
