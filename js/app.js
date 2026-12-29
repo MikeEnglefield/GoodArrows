@@ -17,7 +17,7 @@ const SYSTEM = {
     cam.on = true; cam.n = 0; cam.seen = []; cam.asks = []; cam.win = cam.lost = null; cam.due = cam.out = false; cam.wait = cam.tidy = false; cam.hunt = 0; cam.status = 'Step back. I’ll say when I’m ready.'; camWatch(); db.cam.mem.spot = [spot.x, spot.y]; closeSheet();
   },
   camnext() { camCleared(); },
-  camfind() { cam.hunt = 1; camHunt(); },
+  camfind() { cam.hunt = 1; cam.found = 0; cam.rest = null; cam.note = 0; cam.stage = 'still'; camHunt(); },
   camturn() { // the colours repeat every two numbers, so turn by two
     cam.hunt = 0; const M = DartEye.homography(cam.pts), c = Math.cos(Math.PI / 5), s = Math.sin(Math.PI / 5); if (!M) return;
     cam.pts = DartEye.ANCHORS.map(([x, y]) => DartEye.project(M, x * c - y * s, x * s + y * c)); camSnap();

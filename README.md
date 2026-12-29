@@ -72,13 +72,13 @@ It opens full screen with its own icon, and works without a connection after the
 Tap the camera button in any game.
 
 1. Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side works better than directly below, because darts hide each other less. Keep it out of the way of bounce-outs.
-2. Pull all your darts out. It finds the board and draws the lines on it. Check the 20 is in the right place, and drag the dots if it needs a tweak.
+2. Pull all your darts out. It waits for the phone to stop moving, finds the board, draws the lines on it and starts by itself. If the 20 is in the wrong place, tap the camera picture and drag the rings or use **Turn it one way**.
 3. Press start and walk back. It says "Ready" once you're clear.
 4. Throw. When you pull your darts out it moves on by itself and says "Ready" again. Any it didn't see count as missed. If it doesn't move on, tap **Next**.
 
 It works with the phone upright or sideways. If you turn the phone part way through, it finds the board again and carries on.
 
-If a dart is close to a wire, a panel shows every bed it could be, with its best guess already scored. Tap another to correct it, or **None of these** to tap the exact spot on a board. If a close dart would win the leg, it asks before calling it. If it didn't see all three darts, it asks where the others landed when you collect them, and counts them as misses if you don't answer within 12 seconds. The computer waits while you check. Tap **Fix** to change any other dart in the visit. It learns from small corrections. Darts close to a wire, or hidden behind another dart, are the hardest. It has only been measured on simulated footage so far, where it got about five darts in six exactly right, so expect mistakes. **Save a test clip**, on the camera screen after a few visits, saves pictures of what it saw and what it scored, which is the best way to help improve it.
+If a dart is close to a wire, a panel shows every bed it could be, with its best guess already scored. Tap another to correct it, or **None of these** to tap the exact spot on a board. If a close dart would win the leg, it asks before calling it. If it didn't see all three darts, it asks where the others landed when you collect them, and counts them as misses if you don't answer within 12 seconds. The computer waits while you check. Tap **Fix** to change any other dart in the visit. It learns from small corrections. Darts close to a wire, or hidden behind another dart, are the hardest. It has been checked on simulated footage and on pictures from one real board so far, so expect mistakes. **Save a test clip**, on the camera screen after a few visits, saves pictures of what it saw and what it scored, which is the best way to help improve it.
 
 Everything happens on your phone. No pictures leave it unless you save a test clip and send it yourself.
 

@@ -10,8 +10,15 @@ const DartEye = (() => {
   'use strict';
   const NUMS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
   const R = { bull: 6.35, outer: 15.9, t0: 99, t1: 107, d0: 162, d1: 170 };
-  const PX = 1.2, HALF = 262, SIZE = Math.round(HALF * 2 * PX);       // pixels per mm, half-width in mm
+  // The rules give 8 mm beds measured inside the wires, so what scores as a treble or double is a touch wider. Measured on a real board.
+  const BED = { t0: 98.4, t1: 107.4, d0: 161, d1: 170.6 };
+  const PX = 1.2, HALF = 320, SIZE = Math.round(HALF * 2 * PX);       // pixels per mm, half-width in mm
   const ANCHORS = [[0, -170], [170, 0], [0, 170], [-170, 0]];         // outer edge of double 20, 6, 3 and 11
+  const EDGE = HALF - 4;                                              // nothing further out than this is looked at
+  // Finding the very end of the point: LOW and TIMES say how much difference counts as dart, GAPS how long a break (mm) ends it,
+  // HALVE and OUT say where in the blur the end is. Tuned on real darts photographed from the side.
+  const LOW = 9, TIMES = 3, GAPS = 1.5, HALVE = .5, OUT = -.6;
+  const RIM = 228;                                                    // edge of the board itself, in mm
   const STRONG = 32, WEAK = 17, REACH = 1.5;                    // REACH: closer to a wire than this and it says so
 
   /** Homography (9 numbers) taking board mm to image pixels. */
@@ -25,6 +32,8 @@ const DartEye = (() => {
     }
     return [...A.map((r, i) => r[8] / r[i]), 1];
   }
+  /** The other way round: camera pixels to board mm. */
+  const invert = h => { const [a, b, c, d, e, f, g, i, j] = h, A = e * j - f * i, B = f * g - d * j, C = d * i - e * g, t = 1 / (a * A + b * B + c * C); return [A, c * i - b * j, b * f - c * e, B, a * j - c * g, c * d - a * f, C, b * g - a * i, a * e - b * d].map(v => v * t); };
   const project = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
 
   /** Roughly where the camera is, in board mm, assuming an ordinary phone lens. tilt is degrees away from straight-on. */
@@ -40,9 +49,9 @@ const DartEye = (() => {
   /** Board position in mm to a segment such as T20, plus how far it is from the nearest wire. */
   function segment(x, y) {
     const r = Math.hypot(x, y), deg = (Math.atan2(x, -y) * 180 / Math.PI + 360 + 9) % 360, n = NUMS[Math.floor(deg / 18)];
-    const rings = [R.bull, R.outer, R.t0, R.t1, R.d0, R.d1]; let gap = Math.min(...rings.map(k => Math.abs(k - r)));
-    if (r > R.outer && r < R.d1) { const e = deg % 18; gap = Math.min(gap, r * Math.sin(Math.min(e, 18 - e) * Math.PI / 180)); }
-    const seg = r <= R.bull ? 'D25' : r <= R.outer ? 'S25' : r > R.d1 ? 'M' : (r >= R.d0 ? 'D' : r >= R.t0 && r <= R.t1 ? 'T' : 'S') + n;
+    const { t0, t1, d0, d1 } = BED, rings = [R.bull, R.outer, t0, t1, d0, d1]; let gap = Math.min(...rings.map(k => Math.abs(k - r)));
+    if (r > R.outer && r < d1) { const e = deg % 18; gap = Math.min(gap, r * Math.sin(Math.min(e, 18 - e) * Math.PI / 180)); }
+    const seg = r <= R.bull ? 'D25' : r <= R.outer ? 'S25' : r > d1 ? 'M' : (r >= d0 ? 'D' : r >= t0 && r <= t1 ? 'T' : 'S') + n;
     return { seg, gap };
   }
 
@@ -161,6 +170,17 @@ const DartEye = (() => {
     return arcs.size > 25 ? e : null;
   }
 
+  /** How far a small grey picture has shifted since another one, in its own pixels. Used to tell when a tripod has stopped swaying. */
+  function sway(cur, base, w, h) {
+    const T = 24, xs = [], ys = [];
+    for (let ty = 1; ty + T < h; ty += T) for (let tx = 1; tx + T < w; tx += T) {
+      let a = 0, b = 0, c = 0, p = 0, q = 0;
+      for (let y = ty; y < ty + T; y++) for (let x = tx; x < tx + T; x++) { const i = y * w + x, gx = (base[i + 1] - base[i - 1]) / 2, gy = (base[i + w] - base[i - w]) / 2, d = base[i] - cur[i]; a += gx * gx; b += gx * gy; c += gy * gy; p += gx * d; q += gy * d; }
+      const D = a * c - b * b; if (a + c < 6000 || D < .02 * (a + c) ** 2) continue; xs.push((c * p - b * q) / D); ys.push((a * q - b * p) / D);
+    }
+    if (xs.length < 5) return 0; const mid = l => l.sort((m, n) => m - n)[l.length >> 1]; return Math.hypot(mid(xs), mid(ys));
+  }
+
   /** Every bed within `reach` mm of a point, other than the one it is in. */
   function nearby(x, y, reach) {
     const here = segment(x, y).seg, out = new Set();
@@ -185,12 +205,14 @@ const DartEye = (() => {
       const c = this.crop; this.at = new Int32Array(N); this.fx = new Uint8Array(N); this.fy = new Uint8Array(N);
       for (let i = 0; i < N; i++) {
         const x = mx[i] - c.x, y = my[i] - c.y, bx = i % SIZE / PX - HALF, by = Math.floor(i / SIZE) / PX - HALF;
-        if (bx * bx + by * by > 258 * 258 || mx[i] < 0 || my[i] < 0 || x < 0 || y < 0 || x >= c.w - 1 || y >= c.h - 1) { this.at[i] = -1; continue; }
+        if (bx * bx + by * by > EDGE * EDGE || mx[i] < 0 || my[i] < 0 || x < 0 || y < 0 || x >= c.w - 1 || y >= c.h - 1) { this.at[i] = -1; continue; }
         this.at[i] = (Math.floor(y) * c.w + Math.floor(x)) * 4; this.fx[i] = (x % 1) * 16; this.fy[i] = (y % 1) * 16;
       }
-      this.mask = new Uint8Array(N); this.reset();
+      this.mask = new Uint8Array(N); this.cover = new Uint8Array(N); this.reset();
     }
-    reset() { this.empty = this.ref = null; this.darts = []; this.inBoard = []; this.last = null; this.clear = 0; this.blocked = 0; this.pulling = this.stray = this.carry = false; this.steady = 0; this.busy = 0; this.quiet = 0; this.knocks = 0; this.prev = null; }
+    /** Where the darts already in the board are, slightly thickened. */
+    covers() { this.cover.fill(0); for (const b of this.inBoard) for (const i of b.pts) for (const o of [0, 1, -1, SIZE, -SIZE, 2, -2]) if (this.cover[i + o] !== undefined) this.cover[i + o] = 1; }
+    reset() { this.empty = this.ref = null; this.darts = []; this.inBoard = []; this.last = null; this.clear = 0; this.blocked = 0; this.pulling = this.stray = this.carry = false; this.steady = this.waited = this.sway = this.off = 0; this.rest = null; this.busy = 0; this.quiet = 0; this.knocks = 0; this.prev = null; }
 
     /** Flatten one frame. px is the RGBA data of the crop. */
     flatten(px) {
@@ -247,7 +269,7 @@ const DartEye = (() => {
     /** Find a dart in the current mask and return its tip in mm, or null if it doesn't look like one. */
     findDart() {
       const all = this.shapes().slice(0, 30); if (!all.length || all[0].length < 60 || all[0].length > 15000) return null;
-      const pts = [].concat(...all), n = pts.length, X = new Float32Array(n), Y = new Float32Array(n);
+      let pts = [].concat(...all); const n = pts.length, X = new Float32Array(n), Y = new Float32Array(n);
       for (let k = 0; k < n; k++) { X[k] = pts[k] % SIZE; Y[k] = Math.floor(pts[k] / SIZE); }
       const cx = (this.spot.x + HALF) * PX, cy = (this.spot.y + HALF) * PX, BIN = 2 * PX, B = 700, bins = new Uint8Array(B);
       // Longest nearly unbroken run of changed pixels along a line. A flight is wide but short, so the whole dart wins.
@@ -264,7 +286,7 @@ const DartEye = (() => {
         const a = Math.floor(rnd() * n), b = Math.floor(rnd() * n); let u = X[b] - X[a], v = Y[b] - Y[a]; const l = Math.hypot(u, v); if (l < 14 * PX) continue; u /= l; v /= l;
         const ex = X[a] - cx, ey = Y[a] - cy, e = Math.hypot(ex, ey) || 1; let d = (u * ex + v * ey) / e; if (d < 0) { u = -u; v = -v; d = -d; }
         if (d < .3 && this.spot.tilt > 15) continue;                  // darts lean away from the camera
-        const r = run(X[a], Y[a], u, v, 1.6 * PX, 7); if (!top || r.best > top.best) top = { ...r, x: X[a], y: Y[a], u, v, sure: d };
+        const r = run(X[a], Y[a], u, v, 1.6 * PX, 7), rank = r.best * (.35 + .65 * d); if (!top || rank > top.rank) top = { ...r, rank, x: X[a], y: Y[a], u, v, sure: d };
       }
       if (!top || top.best * 2 < 18) return null;
       // Refit to the thin half nearest the tip, then trace to where the point goes into the board.
@@ -277,28 +299,87 @@ const DartEye = (() => {
       }
       const hit = s => { for (let k = -1.2; k <= 1.2; k += .6) { const a = Math.round(x + u * s - v * k), b = Math.round(y + v * s + u * k); if (a >= 0 && b >= 0 && a < SIZE && b < SIZE && this.mask[b * SIZE + a] === 2) return true; } return false; };
       const trace = (from, most) => { let e = from, gap = 0; for (let s = from; gap < most * PX; s -= .5) if (hit(s)) { e = s; gap = 0; } else gap += .5; return e; };
+      const over = s => { const a = Math.round(x + u * s), b = Math.round(y + v * s); return a >= 0 && b >= 0 && a < SIZE && b < SIZE && this.cover[b * SIZE + a] > 0; };
       let end = trace(lo + 4 * PX, 6);
       // A dark band or another dart can split the shape. Carry on past a break if there's a good length of dart beyond it.
       for (let again = true, k = 0; again && k < 4; k++) {
         again = false;
-        for (let s = end - 5 * PX; s > end - 26 * PX; s -= .5) if (hit(s)) { const e = trace(s, 4); if (s - e > 11 * PX) { end = e; again = true; break; } s = e; }
+        for (let s = end - 5 * PX, most = end - 26 * PX; s > most; s -= .5) if (!hit(s)) { if (over(s) && most > end - 95 * PX) most -= .5; } else { const e = trace(s, 4); if (s - e > 11 * PX) { end = e; again = true; break; } s = e; }
+      }
+      // If it carried on past a break, the angle came from the far end. Fit it again to this end and look once more.
+      if (end < lo - 16 * PX) for (let k = 0; k < 2; k++) {
+        const half = pts.filter((_, i) => { const a = X[i] - x, b = Y[i] - y, t = a * u + b * v; return Math.abs(b * u - a * v) < 5 * PX && t > end - 8 * PX && t < end + 50 * PX; });
+        if (half.length < 20) break; const q = this.axis(half); if (q.u * u + q.v * v < 0) { q.u = -q.u; q.v = -q.v; } if (q.u * u + q.v * v < .985) break;
+        const t = (x + u * end - q.x) * q.u + (y + v * end - q.y) * q.v, w = (x + u * hi - q.x) * q.u + (y + v * hi - q.y) * q.v; ({ x, y, u, v } = q); hi = w; end = trace(t + 6 * PX, 6);
       }
       // A dart changes one place. If most of the change is elsewhere, the phone or board has been knocked.
-      let away = 0; for (let k = 0; k < n; k++) if (Math.abs((Y[k] - y) * u - (X[k] - x) * v) > 28 * PX) away++;
+      // The surround isn't part of the board and can shift on its own, so changes out there that aren't near the dart don't count.
+      let away = 0; const mine = pts.filter((_, k) => { const far = Math.abs((Y[k] - y) * u - (X[k] - x) * v) > 28 * PX, out = Math.hypot(X[k] / PX - HALF, Y[k] / PX - HALF) > RIM; if (far && !out) away++; return !(far && out); }); if (mine.length > 40) pts = mine;
       if (away > n * .65 && away > 200) return { knock: true };
       const tidy = away < n * .25;
-      let wide = 0, m = 0; for (let k = 0; k < n; k++) { const a = X[k] - x, b = Y[k] - y, t = a * u + b * v; if (t > lo && t < lo + 28 * PX && Math.abs(b * u - a * v) < 40 * PX) { wide += Math.abs(b * u - a * v); m++; } }
+      let wide = 0, m = 0; for (let k = 0; k < n; k++) { const a = X[k] - x, b = Y[k] - y, t = a * u + b * v; if (t > lo && t < lo + 28 * PX && Math.abs(b * u - a * v) < 40 * PX && (Math.abs(b * u - a * v) < 28 * PX || Math.hypot(X[k] / PX - HALF, Y[k] / PX - HALF) < RIM)) { wide += Math.abs(b * u - a * v); m++; } }
       if (m && wide / m > 13 * PX) return null;                       // a hand or an arm
       end += .7 * PX;                                                 // blur makes the tip look slightly long
       return { x: (x + u * end) / PX - HALF, y: (y + v * end) / PX - HALF, long: (hi - end) / PX, sure: top.sure, tidy, pts, u, v, fx: (x + u * hi) / PX - HALF, fy: (y + v * hi) / PX - HALF };
     }
 
+    /** How far the whole board has shifted between two flattened frames, in mm. Takes the middle answer from lots of patches, so a dart or an arm doesn't throw it. */
+    drift(cur, base) {
+      const T = 40, xs = [], ys = [], lo = Math.floor((HALF - 175) * PX), hi = Math.floor((HALF + 175) * PX);
+      for (let ty = lo; ty < hi; ty += T) for (let tx = lo; tx < hi; tx += T) {
+        let a = 0, b = 0, c = 0, p = 0, q = 0;
+        for (let y = ty; y < ty + T; y += 2) for (let x = tx; x < tx + T; x += 2) { const i = (y * SIZE + x) * 3 + 1, gx = (base[i + 3] - base[i - 3]) / 2, gy = (base[i + SIZE * 3] - base[i - SIZE * 3]) / 2, d = base[i] - cur[i]; a += gx * gx; b += gx * gy; c += gy * gy; p += gx * d; q += gy * d; }
+        const D = a * c - b * b; if (a + c < 4000 || D < .02 * (a + c) ** 2) continue; xs.push((c * p - b * q) / D); ys.push((a * q - b * p) / D);
+      }
+      if (xs.length < 8) return 0; const mid = l => l.sort((m, n) => m - n)[l.length >> 1]; return Math.hypot(mid(xs), mid(ys)) / PX;
+    }
+    /** Is there a dart in the board when it should be empty? Checked against how the bare board looked last time. */
+    leftIn(cur) { if (!this.bare) return false; this.compare(cur, this.bare); const d = this.findDart(); return !!d && !d.knock && d.tidy && d.sure > .85 && d.long > 90 && d.pts.length > 300; }
+    /** How far one full-size picture has slid from another near a spot, in camera pixels. Pixels that changed a lot (a dart) have little say. */
+    slide(px, base, X, Y, skip) {
+      const W = this.crop.w, Hh = this.crop.h, spots = [];
+      for (let y = Math.max(4, Math.round(Y) - 64); y < Math.min(Hh - 5, Y + 64); y += 3) for (let x = Math.max(4, Math.round(X) - 64); x < Math.min(W - 5, X + 64); x += 3) if (!skip || !skip(x, y)) spots.push((y * W + x) * 4);
+      const cost = (dx, dy) => { const a = Math.floor(dx), b = Math.floor(dy), f = dx - a, g = dy - b, o = (b * W + a) * 4; let t = 0;
+        for (const i of spots) { const j = i + o + 1; t += Math.min(40, Math.abs(px[i + 1] - ((base[j] * (1 - f) + base[j + 4] * f) * (1 - g) + (base[j + W * 4] * (1 - f) + base[j + W * 4 + 4] * f) * g))); } return t; };
+      let best = { x: 0, y: 0, t: cost(0, 0) }; const zero = best.t;
+      for (let step = 1; step > .1; step /= 2) for (let again = 0, better = true; better && again < 5; again++) { better = false; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = best.x + i * step, y = best.y + j * step; if (Math.abs(x) > 4 || Math.abs(y) > 4) continue; const t = cost(x, y); if (t < best.t * .995) { best = { x, y, t }; better = true; } } }
+      return best.t < zero * .93 ? best : { x: 0, y: 0 };
+    }
+    /** The point is thin and often much the same colour as the board, so the flattened picture stops short of the end of it, or runs past it.
+        Find the end properly in the full-size picture: follow the line of the dart until there's no difference from the board behind it. */
+    point(d, px, base, home) {
+      const c = this.crop, W = c.w, Hh = c.h, H = this.H, a = project(H, d.x, d.y), b = project(H, d.x + d.u * 30, d.y + d.v * 30); let u = a[0] - b[0], v = a[1] - b[1]; const l = Math.hypot(u, v), mm = l / 30; u /= l; v /= l;
+      const X = a[0] - c.x, Y = a[1] - c.y; if (X < 12 || Y < 12 || X > W - 12 || Y > Hh - 12) return null;
+      const off = (x, y) => Math.abs((y - Y) * u - (x - X) * v), m = this.slide(px, base, X, Y, (x, y) => off(x, y) < 9 && (x - X) * u + (y - Y) * v < 24);
+      const f = m.x - Math.floor(m.x), g = m.y - Math.floor(m.y), o = (Math.floor(m.y) * W + Math.floor(m.x)) * 4;
+      const under = i => { const j = i + o; return (base[j] * (1 - f) + base[j + 4] * f) * (1 - g) + (base[j + W * 4] * (1 - f) + base[j + W * 4 + 4] * f) * g; };
+      // Colour and light may have shifted since, so match this patch first.
+      const k = [0, 1, 2].map(q => { let s = 0, t = 0; for (let y = Math.max(5, Math.round(Y) - 40); y < Math.min(Hh - 6, Y + 40); y += 4) for (let x = Math.max(5, Math.round(X) - 40); x < Math.min(W - 6, X + 40); x += 4) if (off(x, y) > 14) { const i = (y * W + x) * 4 + q; s += px[i]; t += under(i); } return t ? Math.min(1.4, Math.max(.7, s / t)) : 1; });
+      const memo = new Map(), diff = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 6 || y < 6 || x > W - 7 || y > Hh - 7) return 0; const i = (y * W + x) * 4; if (memo.has(i)) return memo.get(i);
+        const p = [0, 1, 2].map(q => px[i + q]), e = [0, 1, 2].map(q => under(i + q) * k[q]), r = p.map((n, q) => (n + 5) / (e[q] + 5)), lo = Math.min(...r), hi = Math.max(...r); let t = Math.max(...p.map((n, q) => Math.abs(n - e[q])));
+        if (hi < 1.02 && lo > .55 && hi - lo < .09) t = 0;                                           // the dart's shadow, not the dart
+        memo.set(i, t); return t; };
+      // What ordinary board looks like in this picture, just beyond and beside the point.
+      const calm = []; for (let s = -10; s < 40; s += 2) for (const w of [-12, -10, -8, 8, 10, 12]) calm.push(diff(X + u * s - v * w, Y + v * s + u * w)); calm.sort((p, q) => p - q); const noise = calm[Math.floor(calm.length * .7)];
+      const need = Math.max(LOW, Math.min(30, noise * TIMES)), row = (s, w) => { let t = 0; for (const e of [-1, 0, 1]) for (const n of [-.8, 0, .8]) t += diff(X + u * (s + e) - v * (w + n), Y + v * (s + e) + u * (w + n)); return t / 9; };
+      // Track the line sideways as it goes, since the first guess at the angle can be slightly out.
+      const seen = []; let side = 0, end = null, at = 0, miss = 0; const from = -14 * mm, most = 16 * mm;
+      for (let s = from; s < most && (s < 0 || miss < GAPS * mm); s += .5) { let top = -1, w0 = side; for (const w of s < from + 4 ? [-3, -2, -1, 0, 1, 2, 3] : [-1, -.5, 0, .5, 1]) { const r = row(s, side + w) - Math.abs(w) * .8; if (r > top) { top = r; w0 = side + w; } }
+        seen.push([s, top]); if (top > need) { side += (w0 - side) * (s < from + 4 ? 1 : .4); end = s; at = side; miss = 0; } else if (end !== null || s > 0) miss += .5; }
+      if (end === null || end < -5 * mm) return null;                                                // lost it, so keep the first estimate
+      // Blur spreads the end out, so call it where the difference has fallen to half of what it was just before.
+      const near = seen.filter(q => q[0] <= end && q[0] > end - 3 * mm), half = Math.max(...near.map(q => q[1])) * HALVE; while (near.length > 1 && near.at(-1)[1] < half) near.pop(); end = near.at(-1)[0];
+      end += OUT; const h = home === base ? m : this.slide(px, home, X, Y, (x, y) => off(x, y) < 9 && (x - X) * u + (y - Y) * v < 24);
+      const B = this.back ||= invert(H), q = project(B, X + u * end - v * at + c.x + h.x, Y + v * end + u * at + c.y + h.y); q.need = need; q.end = end / mm; return q;
+    }
     /** Average of the last few frames, which cancels out most of the camera's grain. */
     blend(frames) { const n = frames.length, out = new Uint8Array(frames[0].length); for (let i = 0; i < out.length; i++) { let t = 0; for (const f of frames) t += f[i]; out[i] = t / n + .5; } return out; }
     /** How long a dart whose tip is here should look, going by the darts seen so far. 0 if not known yet. */
     looks(x, y) { const t = this.mem.tall; if (t.length < 4) return 0; const h = [...t].sort((a, b) => a - b)[t.length >> 1], d = Math.hypot(x - this.spot.x, y - this.spot.y); return h < this.spot.z * .8 ? d * h / (this.spot.z - h) : 0; }
+    /** Does the flight run off the part we can see? Then we can't judge its length. */
+    edge(d) { for (let k = -2; k <= 14; k += 4) for (const w of [-8, 0, 8]) { const x = Math.round((d.fx + d.u * k - d.v * w + HALF) * PX), y = Math.round((d.fy + d.v * k + d.u * w + HALF) * PX); if (x < 0 || y < 0 || x >= SIZE || y >= SIZE || this.at[y * SIZE + x] < 0) return true; } return false; }
     /** Remember what a dart looks like, so we can tell when it has been pulled out. */
-    keep(d, cur) { const look = new Uint8Array(d.pts.length * 3); d.pts.forEach((i, k) => { for (let c = 0; c < 3; c++) look[k * 3 + c] = cur[i * 3 + c]; }); this.inBoard.push({ pts: d.pts, look }); }
+    keep(d, cur) { const look = new Uint8Array(d.pts.length * 3); d.pts.forEach((i, k) => { for (let c = 0; c < 3; c++) look[k * 3 + c] = cur[i * 3 + c]; }); this.inBoard.push({ pts: d.pts, look, x: d.x, y: d.y, u: d.u, v: d.v }); this.covers(); }
     /** Have all the darts gone? Each spot where one was should look more like bare board than like the dart.
         The rest of the picture doesn't have to match: pulling darts nudges the board, leaves holes and changes the light. */
     gone(cur, empty = this.empty, darts = this.inBoard) {
@@ -313,26 +394,29 @@ const DartEye = (() => {
       });
     }
     /** Carry the darts over from another Eye after lining up again. */
-    adopt(old) { if (old && old.inBoard.length) this.old = { darts: old.darts, inBoard: old.inBoard, empty: old.empty }; }
+    adopt(old) { if (!old) return this; this.bare = old.bare; if (old.inBoard.length) this.old = { darts: old.darts, inBoard: old.inBoard, empty: old.empty }; else if (old.old) this.old = old.old; return this; }
 
     /** Start a fresh visit from this frame. */
-    wipe(cur) { this.darts = []; this.inBoard = []; this.pulling = this.stray = this.carry = false; this.clear = this.busy = 0; this.last = null; this.empty = this.ref = cur; this.on.cleared(); }
+    wipe(cur) { if (this.inBoard.length) this.bare = this.empty; this.darts = []; this.inBoard = []; this.cover.fill(0); this.pulling = this.stray = this.carry = false; this.clear = this.busy = 0; this.last = null; this.empty = this.ref = cur; this.raw = this.home = this.now; this.on.cleared(); }
 
     /** Give it one frame. Calls back when a dart lands or the board is cleared. */
     see(px) {
-      const cur = this.flatten(px), area = SIZE * SIZE, prev = this.prev; this.prev = cur; if (!prev) return;
+      this.now = px; const cur = this.flatten(px), area = SIZE * SIZE, prev = this.prev; this.prev = cur; if (!prev) return;
       this.film = [...(this.film || []).slice(-2), cur];
       const moved = this.compare(cur, prev);
 
       // Before the first throw: wait until nothing has moved for a while, so nobody is mistaken for a dart.
       if (!this.empty) {
-        this.steady = moved < 60 ? this.steady + 1 : 0;
+        // A tap on the phone sets a tripod swaying. That's too gentle for the check above, so measure how far the board drifts too.
+        this.waited++; const drift = this.rest ? this.drift(cur, this.rest) : 9, slid = drift > (this.waited > 100 ? 1.2 : .6); this.off = this.off * .7 + slid;          // one odd frame is forgiven, two close together aren't
+        const calm = moved < 60 && this.off < 1.2 && this.rest; if (!calm) { this.steady = this.off = 0; this.rest = cur; } else if (!slid) this.steady++;
+        if (this.steady >= this.wait && this.waited < 200 && !this.old && this.leftIn(cur)) { this.steady -= 4; this.left = true; return this.on.status('There’s still a dart in the board.'); }
         if (this.steady >= this.wait) {
-          this.empty = this.ref = cur; this.steady = 0; const o = this.old; this.old = null;
+          this.empty = this.ref = cur; this.raw = this.home = px; this.steady = 0; const o = this.old; this.old = null;
           if (o && this.gone(cur, o.empty, o.inBoard)) return this.on.cleared();
-          if (o) { this.darts = o.darts; this.inBoard = o.inBoard; this.empty = o.empty; }
+          if (o) { this.darts = o.darts; this.inBoard = o.inBoard; this.empty = o.empty; this.covers(); }
           this.on.ready(!!o);
-        } else this.on.status('Step back. I’ll say when I’m ready.');
+        } else if (!this.left || !calm) { this.left = false; this.on.status(moved < 60 && this.waited > 6 && !calm ? 'Waiting for the phone to stop moving.' : 'Step back. I’ll say when I’m ready.'); }
         return;
       }
 
@@ -342,6 +426,9 @@ const DartEye = (() => {
         this.clear = moved < 150 && this.gone(cur) ? this.clear + 1 : 0;
         if (this.clear >= 4) return this.wipe(cur);
       }
+      // Still swaying, perhaps from a tap to fix a score. Wait for it to settle before reading anything.
+      if (moved < area * .0077 && this.sway < 40 && this.drift(cur, prev) > .9) { this.sway++; this.last = null; return; }
+      this.sway = Math.max(0, this.sway - .5);
       const changed = this.compare(cur, this.ref);
       if (changed > area * .046) {
         this.last = null; this.busy = Math.max(this.busy, 8);
@@ -352,10 +439,10 @@ const DartEye = (() => {
       if (this.busy) {
         if (moved > 60 || --this.busy) return;
         // Calm again. Whatever is different now is not a dart that was just thrown.
-        this.ref = cur; if (!this.inBoard.length) { if (this.carry) return this.wipe(cur); this.empty = cur; this.pulling = false; }
+        this.ref = cur; this.raw = px; if (!this.inBoard.length) { if (this.carry) return this.wipe(cur); this.empty = cur; this.home = px; this.pulling = false; }
         return;
       }
-      if (changed < 40) { this.last = null; if (++this.quiet > 20) { this.quiet = 0; this.ref = this.blend(this.film); if (!this.inBoard.length && !this.pulling) this.empty = cur; } return; } // follow slow changes in the light
+      if (changed < 40) { this.last = null; if (++this.quiet > 20) { this.quiet = 0; this.ref = this.blend(this.film); this.raw = px; if (!this.inBoard.length && !this.pulling) { this.empty = cur; this.home = px; } } return; } // follow slow changes in the light
       this.quiet = 0;
       const d = moved > area * .0077 ? null : this.findDart();
       if (d && d.knock) { this.last = null; if (++this.knocks >= 3) { this.knocks = 0; this.on.moved(); } return; }
@@ -368,25 +455,29 @@ const DartEye = (() => {
       this.compare(this.blend(this.film), this.ref); const e = this.findDart(), first = alike.sort((a, b) => near(a) - near(b))[0];
       if (e && !e.knock && Math.hypot(e.x - first.x, e.y - first.y) < 5) Object.assign(d, e); else { d.x = first.x; d.y = first.y; }
       this.last = null;
+      { const q = this.point(d, px, this.raw, this.home); if (q) { const m = (d.x - q[0]) * d.u + (d.y - q[1]) * d.v; d.long += m; d.x = q[0]; d.y = q[1]; } }
       // If those pixels now match the empty board, a dart has been pulled out rather than thrown.
       const g = this.gain(cur, this.empty); let back = 0;
       for (const i of d.pts) { const o = i * 3; if (Math.max(Math.abs(cur[o] - this.empty[o] * g[0]), Math.abs(cur[o + 1] - this.empty[o + 1] * g[1]), Math.abs(cur[o + 2] - this.empty[o + 2] * g[2])) < STRONG) back++; }
-      this.ref = cur;
+      this.ref = cur; this.raw = px;
       if (back > d.pts.length * .6) { this.pulling = true; return; }
       if (this.pulling || this.darts.length >= 3) return;
       let x = d.x + this.mem.nudge[0], y = d.y + this.mem.nudge[1], reach = REACH;
       // Is the point tucked behind a dart that was already there? If so the dart looks too short, or its "tip" touches the other one.
       const touching = this.inBoard.some(b => b.pts.some(i => Math.hypot(i % SIZE / PX - HALF - d.x, Math.floor(i / SIZE) / PX - HALF - d.y) < 6)), full = this.looks(d.x, d.y);
-      const hidden = touching && (full ? d.long < full * .82 : segment(x, y).seg === 'M' || d.long < 60), cut = Math.hypot(d.fx, d.fy) > 248;
+      const hidden = touching && (full ? d.long < full * .82 : segment(x, y).seg === 'M' || d.long < 60), cut = this.edge(d);
       // A dart in the black has to look like a whole dart on its own. Anything less is a person, a shadow or a nudge.
       if (!hidden && segment(x, y).seg === 'M' && !((d.tidy || d.pts.length < 900) && d.sure > .35 && d.pts.length > 90 && d.long > 18)) return;
       this.keep(d, cur);
       if (hidden) {
-        if (!full || cut) { this.stray = true; this.on.stray(); return; }
+        // Lying along another dart, so the point can't be far from that one's.
+        const by = this.inBoard.slice(0, -1).filter(b => b.u * d.u + b.v * d.v > .97 && Math.abs((b.y - d.y) * d.u - (b.x - d.x) * d.v) < 14 && Math.hypot(b.x - d.x, b.y - d.y) < 95 && (d.x - b.x) * d.u + (d.y - b.y) * d.v > 0).sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y))[0];
+        if ((!full || cut) && !by) { this.stray = true; this.on.stray(); return; }
+        if (!full || cut) { const t = (d.x - by.x) * d.u + (d.y - by.y) * d.v; x = d.x - d.u * t; y = d.y - d.v * t; this.darts.push(d); return this.on.dart(segment(x, y).seg, x, y, nearby(x, y, 7)); }
         // Work back from the flight, which we can see, using the length of the other darts.
         for (let k = 0, t = full; k < 6; k++) { x = d.fx - d.u * t; y = d.fy - d.v * t; t = this.looks(x, y); }
         reach = 6;
-      } else if (!cut && !touching && d.long > 40) { // a clean look at a whole dart: learn its length
+      } else if (!cut && !touching && d.tidy && d.sure > .85 && d.long > 100) { // a clean look at a whole dart: learn its length
         const far = Math.hypot(d.x - this.spot.x, d.y - this.spot.y); if (far > 60) { this.mem.tall.push(this.spot.z * d.long / (far + d.long)); if (this.mem.tall.length > 15) this.mem.tall.shift(); }
       }
       if (d.sure < .35 || (!cut && d.long < 25)) reach = Math.max(reach, 4);
@@ -394,6 +485,6 @@ const DartEye = (() => {
       this.on.dart(segment(x, y).seg, x, y, nearby(x, y, reach));
     }
   }
-  return { Eye, snap, find, nearby, homography, project, segment, cameraSpot, ANCHORS, NUMS, R };
+  return { Eye, snap, find, sway, nearby, homography, project, segment, cameraSpot, ANCHORS, NUMS, R };
 })();
 if (typeof module !== 'undefined') module.exports = DartEye;
