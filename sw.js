@@ -1,6 +1,6 @@
 // Good Arrows: use the latest version when online, the saved copy when not.
 // VERSION and APP are filled in by tools/release.mjs.
-const VERSION = 'a411c61982';
+const VERSION = '76708ea15e';
 const APP = ['css/fonts.css', 'css/app.css', 'js/dart-eye.js', 'js/core.js', 'js/board.js', 'js/checkouts.js', 'js/games/shared.js', 'js/players.js', 'js/games/several.js', 'js/games/list.js', 'js/games/match-play.js', 'js/games/cricket.js', 'js/games/killer.js', 'js/games/warm-up.js', 'js/games/lock-on.js', 'js/games/checkout.js', 'js/games/ladder.js', 'js/games/barney.js', 'js/games/pressure.js', 'js/games/bobs-27.js', 'js/screens.js', 'js/camera-scoring.js', 'js/match-setup.js', 'js/tournament.js', 'js/progress.js', 'js/mates.js', 'js/session.js', 'js/your-board.js', 'js/goals-backup.js', 'js/home.js', 'js/settings.js', 'js/sound.js', 'js/app.js'];
 const CACHE = 'good-arrows-app-' + VERSION, SOUNDS = 'good-arrows-audio';
 const FILES = ['./', ...APP.map(f => `${f}?v=${VERSION}`), 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];

@@ -23,7 +23,7 @@ const SOON = {
 };
 function soonScreen(id) {
   const q = SOON[id]; return `<div class="page set soonpage"><header class="top">${icon('home', 'Back', 'back')}<h2>${q.name}</h2></header>
-    <div class="soon t-ink"><h3>Coming soon...</h3><p>${q.lead}</p></div>
+    <div class="soonbox t-ink${id === 'coach' ? ' soon coach' : ''}">${id === 'coach' ? coachArt() : ''}<h3>Coming soon...</h3><p>${q.lead}</p></div>
     <section><h3>What we’re building</h3><ul>${q.list.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p>${q.now}</p></section>
     <section>${feedbackLink('hot', 'Tell us what you’d want', q.name)}<p class="fine">Opens an email to ${FEEDBACK}.</p></section></div>${dock('')}`;
 }

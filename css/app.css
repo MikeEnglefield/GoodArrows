@@ -208,13 +208,29 @@ button.vis{background:var(--btn);width:100%}
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.sheet .row.add{grid-template-columns:minmax(0,1fr) 92px;grid-auto-flow:row}
 .file{display:grid;place-items:center;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;height:100%!important;cursor:pointer}
 
-/* ---------- coming soon: the one place with a moving gradient, so it stands out ---------- */
+/* ---------- AI Coach: the one place with moving light, so it stands out ---------- */
 @property --turn{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes turn{to{--turn:360deg}}
-.soon{border:4px solid transparent;color:var(--fg);animation:turn 4s linear infinite;
+@keyframes glow{50%{box-shadow:0 0 0 1px rgb(31 196 141/.25),0 6px 34px rgb(31 196 141/.6)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{0%,55%{opacity:0;transform:scale(1.9)}70%,92%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes sheen{0%,40%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+.soon{border:4px solid transparent;color:var(--fg);animation:turn 4s linear infinite,glow 4s ease-in-out infinite;box-shadow:0 0 0 1px rgb(207 31 60/.25),0 6px 26px rgb(207 31 60/.5);
   background:linear-gradient(var(--ground),var(--ground)) padding-box,conic-gradient(from var(--turn),#cf1f3c,#ff5a4d,#ff9d6b,#1fc48d,#067a57,#1fc48d,#ff9d6b,#ff5a4d,#cf1f3c) border-box}
-.band.soon{grid-template-columns:minmax(0,1fr)}.band.soon .best{font-weight:700}
-div.soon{border-radius:18px;padding:24px 20px;display:grid;gap:8px;margin-top:14px}div.soon h3{font:900 46px/.95 var(--big);color:var(--fg)}div.soon p{font-size:18px;line-height:1.4}
+.coach{position:relative;overflow:hidden}.coach>:not(.scan){position:relative;z-index:1}
+.band.coach{grid-template-columns:minmax(0,1fr);min-height:150px;padding:18px;margin-block:4px 6px}.band.coach .txt{gap:8px;justify-items:start;max-width:49%}
+.band.coach h2,.soonbox.coach h3{color:transparent;background:linear-gradient(100deg,#fff 40%,#5ff0bf 50%,#fff 60%) 120% 0/250% 100% #fff;-webkit-background-clip:text;background-clip:text;animation:sheen 4s ease-in-out infinite}
+.band.coach h2{font-size:52px}.coach .lead{font-size:16px;line-height:1.25;color:var(--soft)}
+.chip{font:700 14px/1 var(--text);padding:7px 11px;border-radius:99px;background:#1fc48d;color:#161514}
+.scan{position:absolute;width:250px;aspect-ratio:1;right:-76px;top:50%;margin-top:-105px;border-radius:50%;pointer-events:none}
+.scan svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0}
+.scan i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 62%,rgb(31 196 141/.1) 66%,rgb(95 240 191/.85) 99.6%,transparent 100%);animation:spin 4s linear infinite}
+.scan .ring{fill:none;stroke:#5ff0bf;stroke-width:7;transform-origin:-20px -107px;animation:ring 4s ease-out infinite}
+@media(max-width:374px){.band.coach h2{font-size:44px}.scan{width:220px;right:-84px;margin-top:-94px}}
+@media(min-width:600px){.band.coach{min-height:190px;padding:26px}.band.coach h2{font-size:72px}.coach .lead{font-size:19px}.chip{font-size:16px;padding:9px 14px}.band.coach .scan{width:340px;right:-40px;margin-top:-150px}}
+.soonbox{border-radius:18px;padding:24px 20px;display:grid;gap:8px;margin-top:14px;background-color:var(--ground);color:var(--fg)}.soonbox h3{font:900 46px/.95 var(--big);color:var(--fg)}.soonbox p{font-size:18px;line-height:1.4}
+.soonbox.coach{min-height:190px;align-content:center}.soonbox.coach h3,.soonbox.coach p{max-width:52%}
+@media(max-width:599px){.soonbox.coach .scan{right:-104px}.soonbox.coach p{font-size:17px}}
 .soonpage .top{justify-content:flex-start}.soonpage ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.soonpage li{display:grid;gap:3px;padding:14px 16px;border-radius:14px;background:var(--card);line-height:1.4}.soonpage li b{font-size:18px}.soonpage li span{color:var(--soft)}
 
 /* ---------- strips ---------- */
