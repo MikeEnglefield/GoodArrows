@@ -72,12 +72,12 @@ function camDart(seg, x, y, others = [], sure = false) {
     close = sure ? [] : [...new Set([...others, ...DartEye.nearby(x, y, 2.5)])].filter(changes);
   if (!cam.n) { cam.asks = []; cam.out = false; }
   const opts = close.length ? camOptions(m, g, seg, x, y, [...others, ...close]) : [seg];
-  if (!sure) camShot('dart', { seg, x: +x.toFixed(1), y: +y.toFixed(1), others: others.join(' '), game: m.id });
+  const shot = sure ? sure.shot : camShot('dart', { seg, x: +x.toFixed(1), y: +y.toFixed(1), others: others.join(' '), game: m.id });
   let line = say(seg), voice = aloud(seg); const maybe = `, or ${close.slice(0, 2).map(aloud).join(' or ')}?`;
   if (opts.length > 1 && g.visit && value(seg) === g.left && (seg[0] === 'D' || g.out === 'S') && (!match || !needIn(g) || seg[0] === 'D')) { // this would win it, so check first
-    cam.win = { seg, x, y, opts }; camWinSheet(); camSay(`${line}? It’s close`); return speak(voice + maybe);
+    cam.win = { seg, x, y, opts, shot }; camWinSheet(); camSay(`${line}? It’s close`); return speak(voice + maybe);
   }
-  const d = { seg, x, y, hit: a === true, opts, n: cam.n, all: cam.seen, snap: null }; cam.seen.push(d); callNext = '';
+  const d = { seg, x, y, hit: a === true, opts, n: cam.n, all: cam.seen, snap: null, shot, said: sure?.said || seg }; cam.seen.push(d); callNext = '';
   if (close.length) { cam.asks.push(d); cam.until = Date.now() + 60000; }
   if (bob) {
     cam.n++; line += a ? ', hit' : ', no'; voice = a ? 'hit' : 'no';
@@ -110,10 +110,10 @@ function askPanel() {
 /** Change a dart: take the score back to just before it, put the right one in, then replay whatever came after. */
 function camChange(d, to) {
   const out = cam.out, was = d.all.slice(), rest = cam.asks.filter(q => q !== d);
-  if (now().m.id === 'bob') { d.hit = !d.hit; if (d.snap) { SYSTEM.undo(); cam.seen = d.all; cam.n = 3; cam.wait = false; camBob(); } }
+  if (now().m.id === 'bob') { const h = v => v ? 'hit' : 'miss'; d.was ??= d.hit; d.hit = !d.hit; fixNote(d.shot, h(d.was), h(d.hit), { saw: d.seg, x: d.x, y: d.y, game: 'bob' }); if (d.snap) { SYSTEM.undo(); cam.seen = d.all; cam.n = 3; cam.wait = false; camBob(); } }
   else {
     const acts = []; for (let u; undoStack.length && u !== d.snap;) { u = undoStack.at(-1); acts.unshift(u); SYSTEM.undo(); }
-    camLearn(d, to); d.off = to !== d.seg && !DartEye.nearby(d.x, d.y, 9).includes(to); d.seg = to; cam.n = d.n; cam.wait = false; cam.seen = was.slice(0, d.n); callNext = '';
+    fixNote(d.shot, d.said, to, { x: d.x, y: d.y, game: now().m.id }); camLearn(d, to); d.off = to !== d.seg && !DartEye.nearby(d.x, d.y, 9).includes(to); d.seg = to; cam.n = d.n; cam.wait = false; cam.seen = was.slice(0, d.n); callNext = '';
     acts.forEach((u, i) => {
       if (i && cam.wait) return; const c = now(), q = was.find(z => z.snap === u);
       if (q) cam.seen.push(q); lastAim = ''; camRun(i ? u.act : c.m.cam(c.g, to)); if (q) { q.snap = undoStack.at(-1); q.all = cam.seen; spotAdd(q); }
@@ -154,14 +154,8 @@ function camShot(what, more = {}, c = cam.work) {
   const e = cam.eye; if (!c.width || !e) return;
   const s = { what, ...more, at: Date.now(), pts: cam.pts.map(p => p.map(v => +v.toFixed(1))), w: e.w, h: e.h, crop: c.width === e.w ? null : e.crop, pic: null };
   cam.shots.push(s); if (cam.shots.length > 30) cam.shots.shift();
-  if (what !== 'fix') try { c.toBlob(b => { s.pic = b; }, 'image/jpeg', .88); } catch (_) {}
-}
-async function camSave() {
-  const read = b => new Promise(f => { const q = new FileReader(); q.onload = () => f(q.result); q.onerror = () => f(null); q.readAsDataURL(b); }), out = [];
-  for (const s of cam.shots) out.push({ ...s, pic: s.pic ? await read(s.pic) : null });
-  const file = new File([JSON.stringify({ app: 'good-arrows-test-clip', made: today(), device: navigator.userAgent, mem: db.cam?.mem, shots: out })], 'good-arrows-test-clip.json', { type: 'application/json' });
-  const u = URL.createObjectURL(file), l = document.createElement('a'); l.href = u; l.download = file.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-  const note = 'Test clip saved to your downloads. It has pictures of your last few visits, to help improve the camera.'; if (cam.on) { closeSheet(); camSay(note); cam.touched = Date.now(); } else camSetup(note);
+  if (what !== 'fix') s.pic = new Promise(f => { try { c.toBlob(f, 'image/jpeg', .88); } catch (_) { f(null); } });
+  return s;
 }
 function camRun(a) { cam.auto = true; try { run(a); } finally { cam.auto = false; } }
 /** Darts are out of the board: any we never saw must have missed it. */
@@ -210,13 +204,13 @@ function camSetup(note = '') {
       <div class="lookside"><h2>Line up the board</h2><p id="camtip" role="status">${note || 'Pull all your darts out first.'}</p>
       ${key('camsave', 'Start now')}
       <div class="row">${key('camfind', 'Find the board', '', 'alt sm')}${key('camturn', 'Turn it one way', '', 'alt sm')}</div>
-      <div class="row">${key('camoff', 'Turn off', '', 'alt sm')}${cam.shots.length > 1 ? key('camclip', 'Save test clip', '', 'alt sm') : ''}${key('close', 'Cancel', '', 'alt sm')}</div></div>`);
+      <div class="row">${key('camoff', 'Turn off', '', 'alt sm')}${canClip() ? key('camclip', 'Save test clip', '', 'alt sm') : ''}${key('close', 'Cancel', '', 'alt sm')}</div></div>`);
     $('#dlg').className = 'lining'; cam.edit = true; cam.rest = null; cam.note = note ? Date.now() + 5000 : 0; return camLineUp();
   }
   sheet(`<div class="tag">Beta</div><h2>Camera scoring</h2>${note ? `<p role="status"><b>${note}</b></p>` : ''}
     <p>Your phone watches the board and scores for you. In a match it calls your total after three darts. In the other games it reads out each dart.</p>
       <ol class="steps2"><li>Stand the phone about 60 cm from the board, off to one side and looking across it at an angle. From the side beats directly below, because darts hide each other less. Keep it out of the way of bounce-outs.</li><li>Fill the picture with the whole board. Good, even light helps a lot.</li><li>Press start. It waits for the phone to stop moving, finds the board and starts by itself. Walk back, and it says “Ready” out loud once you’re clear and it’s watching.</li></ol>
-      <p>It’s early days and it will get some wrong. If a dart is close to a wire, or it misses one, it asks you when you collect. Tap Fix to change any other dart, or Next if it doesn’t notice you’ve pulled them out. Pictures stay on your phone unless you save and send a test clip.</p>
+      <p>It’s early days and it will get some wrong. If a dart is close to a wire, or it misses one, it asks you when you collect. Tap Fix to change any other dart, or Next if it doesn’t notice you’ve pulled them out. When you put a score right it keeps those pictures, so a test clip can show what went wrong. They stay on your phone unless you save and send one.</p>
       ${key('camstart', 'Start camera')}${key('close', 'Not now', '', 'alt sm')}`);
 }
 function camFrame() { const v = eyeVideo(), c = cam.work; c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; }

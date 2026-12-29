@@ -78,7 +78,7 @@ Tap the camera button in any game.
 
 It works with the phone upright or sideways. If you turn the phone part way through, it finds the board again and carries on.
 
-If a dart is close to a wire, a panel shows every bed it could be, with its best guess already scored. Tap another to correct it, or **None of these** to tap the exact spot on a board. If a close dart would win the leg, it asks before calling it. If it didn't see all three darts, it asks where the others landed when you collect them, and counts them as misses if you don't answer within 12 seconds. The computer waits while you check. Tap **Fix** to change any other dart in the visit. It learns from small corrections. Darts close to a wire, or hidden behind another dart, are the hardest. It has been checked on simulated footage and on pictures from one real board so far, so expect mistakes. **Save a test clip**, on the camera screen after a few visits, saves pictures of what it saw and what it scored, which is the best way to help improve it.
+If a dart is close to a wire, a panel shows every bed it could be, with its best guess already scored. Tap another to correct it, or **None of these** to tap the exact spot on a board. If a close dart would win the leg, it asks before calling it. If it didn't see all three darts, it asks where the others landed when you collect them, and counts them as misses if you don't answer within 12 seconds. The computer waits while you check. Tap **Fix** to change any other dart in the visit. It learns from small corrections. Darts close to a wire, or hidden behind another dart, are the hardest. It has been checked on simulated footage and on pictures from one real board so far, so expect mistakes. When you put a score right, it keeps the pictures from that visit on your phone with what it said and what it really was. **Save test clip**, on the camera screen or in Settings, puts all of those in one file along with your last few visits. That's the best way to help improve it.
 
 Everything happens on your phone. No pictures leave it unless you save a test clip and send it yourself.
 
@@ -151,6 +151,7 @@ A button with `data-act="name:value"` calls `act` with that name and value. `boa
 | `js/home.js`, `js/your-board.js`, `js/progress.js`, `js/session.js`, `js/settings.js`, `js/goals-backup.js` | The other screens |
 | `js/dart-eye.js` | Finds the board in the camera picture, spots new darts and works out the segment |
 | `js/camera-scoring.js` | Connects the camera to the games, and holds the caller |
+| `js/corrections.js` | Keeps the pictures behind any camera score you put right, and saves test clips |
 | `js/screens.js`, `js/sound.js` | Shared screen parts. Sounds and celebrations |
 | `tools/release.mjs` | Run before each push |
 | `audio/` | The caller's recordings, one file of clips for each voice and a list of where each clip is |

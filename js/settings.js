@@ -1,7 +1,7 @@
 'use strict';
 function settings(note = '') { setNote = note; db.view = 'settings'; render(); }
 /* ----- early access: feedback goes by email, so they see exactly what's sent ----- */
-const BUILD = '28 December 2026', FEEDBACK = 'mikeenglefield17@gmail.com'; let phone = '';
+const BUILD = '29 December 2026', FEEDBACK = 'mikeenglefield17@gmail.com'; let phone = '';
 try { navigator.userAgentData?.getHighEntropyValues(['model', 'platformVersion']).then(q => { phone = [q.model, navigator.userAgentData.platform, q.platformVersion].filter(Boolean).join(' '); }).catch(() => {}); } catch (e) {}
 function deviceText() {
   const u = navigator.userAgent, ios = /(iPhone|iPad)[^)]*OS (\d+)[_.](\d+)/.exec(u), safari = /Version\/([\d.]+)/.exec(u); if (ios) return `${ios[1]}, iOS ${ios[2]}.${ios[3]}${safari ? `, Safari ${safari[1]}` : ''}`; if (phone) return phone;
@@ -41,7 +41,8 @@ function settingsScreen() {
       <p class="fine">Or do it as text, to paste into a note or an email.</p>
       <textarea id="backup" aria-label="Backup text" placeholder="Paste a backup here to restore it" autocomplete="off" spellcheck="false"></textarea>
       <div class="row">${key('copy', 'Copy as text', '', 'sm')}${key('restore', 'Restore text', '', 'sm')}</div><p role="status"><b>${setNote}</b></p></section>
-    <section><h3>Early access</h3><p>Good Arrows is still being finished, so tell me what’s wrong, what’s missing and what you like.</p>${feedbackLink('sm')}<p class="fine">Opens an email to ${FEEDBACK} with your type of phone filled in. Your scores aren’t included.</p></section>
+    <section><h3>Early access</h3><p>Good Arrows is still being finished, so tell me what’s wrong, what’s missing and what you like.</p>${feedbackLink('sm')}<p class="fine">Opens an email to ${FEEDBACK} with your type of phone filled in. Your scores aren’t included.</p>
+      ${canClip() || fixes.note ? `<h3>Camera scoring</h3><p>${fixes.n ? `You’ve put ${plural(fixes.n, 'camera score')} right. Save a test clip and send it to me, and I can see what it got wrong and what you really hit.` : 'A test clip shows me what the camera saw.'}</p>${canClip() ? key('camclip', 'Save test clip', '', 'sm') : ''}<p class="fine">It has pictures of your board and nothing else about you. Attach it to an email to ${FEEDBACK}.</p><p role="status"><b>${fixes.note || ''}</b></p>` : ''}</section>
     <section><h3>The app</h3>${key('reload', 'Reload the app', '', 'sm')}<p class="fine">Fetches the latest version. Your scores and settings stay as they are.</p>${key('wipe', wipeArmed ? 'Tap again to delete everything' : 'Delete all scores', '', 'sm bad')}</section>
     <p class="credit">Created by Mike Englefield</p></div>${dock('settings')}`;
 }

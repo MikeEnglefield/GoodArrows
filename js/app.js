@@ -29,9 +29,9 @@ const SYSTEM = {
   askkeep() { cam.asks = []; },
   ask(k, to) { const d = camAsks()[+k]; if (!d) return; if (to === 'same' || to === d.seg) { cam.asks = cam.asks.filter(q => q !== d); return; } closeSheet(); camChange(d, to); },
   asknone(k) { const d = camAsks()[+k]; if (d) boardSheet(`Dart ${d.n + 1}`, 'Tap where it landed.', `ask:${k}`, key(`ask:${k}:M`, 'It missed') + key('close', 'Back', '', 'alt sm')); },
-  winpick(seg) { const w = cam.win; if (!w) return; cam.win = null; closeSheet(); if (seg !== w.seg) camLearn(w, seg); camDart(seg, w.x, w.y, [], true); },
+  winpick(seg) { const w = cam.win; if (!w) return; cam.win = null; closeSheet(); if (seg !== w.seg) { fixNote(w.shot, w.seg, seg, { x: w.x, y: w.y, game: db.view }); camLearn(w, seg); } camDart(seg, w.x, w.y, [], { shot: w.shot, said: w.seg }); },
   winnone() { boardSheet('Where did it land?', 'Tap the board.', 'winpick', key('winpick:M', 'It missed')); },
-  lostat(seg) { camFound(seg); },
+  lostat(seg) { const L = cam.lost; if (L) fixNote(cam.shots.filter(s => s.what !== 'fix').at(-1), 'unseen', seg, { game: db.view, key: `lost${L.until - L.n}` }); camFound(seg); },
   camclip() { camSave(); },
   early() { sheet(`<h2>Early access</h2><p>You’re one of the first to play Good Arrows. It’s free while it’s being finished, and some things will change.</p><p>If something goes wrong or gets on your nerves, please say. It opens an email with your type of phone filled in, and you can read it before you send it.</p>${feedbackLink()}${key('close', 'Not now', '', 'alt sm')}`); },
   soon(id) { if (!SOON[id]) return; db.view = id; scrollTo(0, 0); },
@@ -82,7 +82,7 @@ const SYSTEM = {
     sheet(`<h2>${m.name}</h2><p>${m.how}</p>${m.cam ? key('camsetup', 'Camera scoring (beta)', '', 'alt sm') : ''}${m.id === 'x01' && g.ids.includes('bot') && !g.kind ? `<p>How good is the computer? Change it any time.</p>${levelKeys('xlevel', g.auto ? 'auto' : g.bot)}` : ''}${m.options ? m.options(g) : ''}${recentBars(m)}
       <div class="row">${m.id === 'lock' || m.id === 'x01' ? '' : key('new', m.id === 'check' ? 'New score' : m.id === 'ladder' ? 'Back to 41' : 'Start again', '', 'alt')}${m.id === 'x01' ? '' : key('endgame', m.timer ? 'End now' : 'End game', '', 'alt')}</div>${m.id === 'x01' ? `<div class="row">${key('xsetup', 'New match', '', 'alt')}${key('endgame', 'End match', '', 'alt')}</div>` : ''}${m.crew ? key('crewset:' + m.id, 'Change players', '', 'alt sm') : ''}${key('close', 'Back to game')}`);
   },
-  settings() { SYSTEM.home(); wipeArmed = false; settings(); },
+  settings() { SYSTEM.home(); wipeArmed = false; fixes.note = ''; settings(); },
   // Clears the saved copy of the app, never the scores (those are in localStorage).
   async reload() {
     save(); settings('Getting the latest version…');
@@ -110,7 +110,7 @@ const SYSTEM = {
   },
   wipe() {
     if (!wipeArmed) { wipeArmed = true; settings('This deletes every score and best. Tap the button again to go ahead.'); return; }
-    wipeArmed = false; db = { ...fresh(), sound: db.sound, voice: db.voice, caller: db.caller, look: db.look, name: db.name }; log = {}; dirty = false; spots = []; spotsDirty = true; saveLog(); undoStack = []; settings('All scores deleted.');
+    wipeArmed = false; db = { ...fresh(), sound: db.sound, voice: db.voice, caller: db.caller, look: db.look, name: db.name }; log = {}; dirty = false; spots = []; spotsDirty = true; saveLog(); fixForget(); undoStack = []; settings('All scores deleted.');
   }
 };
 function showResult() {
